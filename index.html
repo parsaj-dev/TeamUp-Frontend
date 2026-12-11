@@ -10,8 +10,8 @@
       // Apply the saved or system colour scheme before first paint (no flash).
       try {
         var s = localStorage.getItem('mantine-color-scheme-value');
-        // Saved choice, then system preference, then dark.
-        var dark = s === 'dark' || (s !== 'light' && !matchMedia('(prefers-color-scheme: light)').matches);
+        // Saved choice wins; everyone else opens dark.
+        var dark = s !== 'light';
         document.documentElement.setAttribute('data-mantine-color-scheme', dark ? 'dark' : 'light');
       } catch (e) {}
     </script>
