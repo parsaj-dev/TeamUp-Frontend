@@ -1,73 +1,16 @@
-.cardContainer {
-    perspective: 1000px; /* Needed for the 3D flip effect */
-    width: min(86vw, 450px); /* Shrink to fit narrow screens, cap at the desktop width */
-    height: 280px; /* Match card height */
-    cursor: pointer;
-    flex-shrink: 0; /* Keep its width inside the horizontal scroll row */
-}
-
-.cardInner {
-    position: relative;
-    width: 100%;
+.card {
+    display: block;
     height: 100%;
-    transition: transform 0.6s;
-    transform-style: preserve-3d;
-    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.1); /* Optional: Add shadow to the inner flipper */
-    border-radius: var(--mantine-radius-lg); /* Match card radius */
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
-/* Flip on hover, but only on devices that actually have a hover (i.e. a mouse). */
-@media (hover: hover) {
-    .cardContainer:hover .cardInner {
-        transform: rotateY(180deg);
-    }
+.card:hover {
+    border-color: var(--mantine-color-mainBlue-6);
+    box-shadow: var(--mantine-shadow-sm);
 }
 
-/* On touch there is no hover, so the component toggles this class on tap instead. */
-.flipped .cardInner {
-    transform: rotateY(180deg);
-}
-
-.cardFace {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    -webkit-backface-visibility: hidden; /* Safari */
-    backface-visibility: hidden;
-    border-radius: var(--mantine-radius-lg); /* Match card radius */
-    overflow: hidden; /* Ensure content stays within rounded corners */
-    border: 1px solid var(--mantine-color-gray-3); /* Match card border */
-}
-
-.cardFront {
-    background-color: white;
-    /* Mantine Card styles are applied via the component inside */
-}
-
-.cardBack {
-    background-color: white; /* Or choose a different background */
-    transform: rotateY(180deg);
-    display: flex;
-    flex-direction: column;
-    padding: var(--mantine-spacing-lg); /* Add padding */
-    box-sizing: border-box; /* Include padding in height/width */
-    overflow: hidden; /* Ensure nothing spills out */
-}
-
-/* Fix the Stack container to take full height and display properly */
-.cardBack > div {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-}
-
-.descriptionText {
-    /* Style for the description text on the back */
-    flex: 1; /* Allow text to take available space */
-    overflow-y: auto; /* Add scroll if description is too long */
-    max-height: calc(100% - 70px); /* Reserve space for title and button */
-    margin-bottom: var(--mantine-spacing-md); /* Space before button */
-    color: var(--mantine-color-gray-7);
-    font-size: var(--mantine-font-size-sm);
-    line-height: 1.5;
+.card:hover .title {
+    text-decoration: underline;
 }

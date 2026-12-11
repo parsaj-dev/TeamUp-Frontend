@@ -1,42 +1,33 @@
-import { getErrorMessage } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import {
-    Container, Stack, Title, Text, Group, Avatar, SimpleGrid, Grid,
-    Loader, Alert, Center, Box, ActionIcon, Tooltip, Modal, Button,
-    TextInput, Textarea, Select, Paper, useMantineTheme, Divider
+    Container, Stack, Title, Text, Group, Avatar, SimpleGrid, Grid, Alert, Anchor, Badge, Checkbox, Skeleton,
+    ActionIcon, Modal, Button, TextInput, Textarea, Select, Paper, UnstyledButton, Loader,
 } from '@mantine/core';
-import { DateInput } from '@mantine/dates'; // Import DateInput
-import {
-    IconAlertCircle, IconPhoto, IconMail, IconArrowRight, IconTrash,
-    IconPointFilled, IconCircleDashed, IconPlus, IconUserPlus, IconCircleCheck,
-    IconPencil // Added Pencil Icon
-} from '@tabler/icons-react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useAuth } from '@contexts/AuthContext'; // Adjust path
-import { apiClient } from '@utils/apiClient'; // Adjust path
+import { DateInput } from '@mantine/dates';
+import { IconTrash, IconPlus, IconUserPlus, IconPencil } from '@tabler/icons-react';
+import { Link, useParams } from 'react-router-dom';
+import { useAuth } from '@contexts/AuthContext';
+import { apiClient, getErrorMessage } from '@utils/apiClient';
 import { getUserDisplayName } from '@utils/userDisplay';
-import {
-    ProjectDto, ProjectMemberDto, TaskDto, SimpleUserDto, MilestoneDto, // Added MilestoneDto
-    CreateTaskDto, AssignTaskDto, UpdateTaskDto, InviteUserDto, ApplicationDto,
-    UpdateMilestoneDto // Added UpdateMilestoneDto
-} from '../../../types/api'; // Adjust path
+import { useDocumentTitle } from '../../../hooks/useDocumentTitle';
+import { ApiErrorState } from '@components/shared/ApiErrorState/ApiErrorState';
+import type {
+    ProjectDto, ProjectMemberDto, TaskDto, SimpleUserDto, MilestoneDto,
+    CreateTaskDto, AssignTaskDto, UpdateTaskDto, InviteUserDto, ApplicationDto, UpdateMilestoneDto,
+} from '../../../types/api';
 import dayjs from 'dayjs';
 import { useDisclosure, useDebouncedValue } from '@mantine/hooks';
-import classes from './MyProjectDetailsPage.module.css';
-import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx"; // Adjust path
 
 export default function MyProjectDetailsPage() {
     const { projectId } = useParams<{ projectId: string }>();
-    const navigate = useNavigate();
-    const theme = useMantineTheme();
     const { userDetails, initialCheckComplete } = useAuth();
+    useDocumentTitle('Manage project');
 
     // --- State ---
     const [projectData, setProjectData] = useState<ProjectDto | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [activeMilestoneId, setActiveMilestoneId] = useState<string | null>(null);
-    const [selectedTask, setSelectedTask] = useState<TaskDto | null>(null);
 
     // Add Milestone Modal State
     const [addMilestoneModalOpened, { open: openAddMilestoneModal, close: closeAddMilestoneModal }] = useDisclosure(false);
@@ -115,15 +106,10 @@ export default function MyProjectDetailsPage() {
 
             setActiveMilestoneId(newActiveMilestoneId);
 
-            // Update selected task based on the potentially new active milestone
-            const newActiveMilestone = data.milestones?.find(m => m.id === newActiveMilestoneId);
-            setSelectedTask(newActiveMilestone?.tasks?.[0] || null);
-
-        } catch (err: any) {
+        } catch (err) {
             setError(getErrorMessage(err, 'Failed to load project details.'));
             setProjectData(null);
-            setActiveMilestoneId(null); // Reset on error
-            setSelectedTask(null);
+            setActiveMilestoneId(null);
         } finally {
             if (showLoader) setIsLoading(false);
         }
@@ -141,7 +127,7 @@ export default function MyProjectDetailsPage() {
             const ownerId = projectData?.owner.id;
             const filteredUsers = users.filter(u => !currentMemberIds.has(u.id) && u.id !== ownerId);
             setInviteSearchResults(filteredUsers);
-        } catch (err: any) {
+        } catch (err) {
             setInviteError(getErrorMessage(err, 'Failed to search users.'));
             setInviteSearchResults([]);
         } finally { setIsSearchingUsers(false); }
@@ -153,18 +139,6 @@ export default function MyProjectDetailsPage() {
     }, [fetchProjectDetails, initialCheckComplete]);
 
     useEffect(() => { searchUsers(); }, [searchUsers]);
-
-    // Update selected task when active milestone changes *or* project data reloads
-    useEffect(() => {
-        const currentActiveMilestone = projectData?.milestones?.find(m => m.id === activeMilestoneId);
-        if (currentActiveMilestone) {
-            // If the currently selected task is still in the active milestone's tasks, keep it. Otherwise, select the first task or null.
-            const taskStillExists = currentActiveMilestone.tasks?.some(t => t.id === selectedTask?.id);
-            setSelectedTask(taskStillExists ? selectedTask : (currentActiveMilestone.tasks?.[0] || null));
-        } else {
-            setSelectedTask(null); // No active milestone, no selected task
-        }
-    }, [activeMilestoneId, projectData, selectedTask]); // Add selectedTask dependency
 
     // --- Action Handlers ---
     const handleMilestoneClick = (milestoneId: string) => {
@@ -189,14 +163,13 @@ export default function MyProjectDetailsPage() {
             closeAddMilestoneModal();
             setNewMilestoneData({ title: '', date: null }); // Reset form
             fetchProjectDetails(false); // Refetch
-        } catch (err: any) {
+        } catch (err) {
             setAddMilestoneError(getErrorMessage(err, 'Failed to add milestone.'));
         } finally {
             setIsAddingMilestone(false);
         }
     };
 
-    const handleTaskClick = (task: TaskDto) => { setSelectedTask(task); };
     const handleRemoveMember = async (memberUserId: string) => {
         if (!projectId || !isOwner) return;
         if (window.confirm('Are you sure you want to remove this member?')) {
@@ -204,7 +177,7 @@ export default function MyProjectDetailsPage() {
             try {
                 await apiClient<void>(`/projects/${projectId}/members/${memberUserId}`, { method: 'DELETE' });
                 fetchProjectDetails(false);
-            } catch (err: any) { setError(getErrorMessage(err, 'Failed to remove team member.')); }
+            } catch (err) { setError(getErrorMessage(err, 'Failed to remove team member.')); }
             finally { setIsProcessingMember(null); }
         }
     };
@@ -215,7 +188,7 @@ export default function MyProjectDetailsPage() {
             const payload: InviteUserDto = { userId: inviteUserId };
             await apiClient<ApplicationDto>(`/projects/${projectId}/invite`, { method: 'POST', body: payload });
             closeInviteModal(); setInviteSearchQuery(''); setInviteUserId(null); setInviteSearchResults([]);
-        } catch (err: any) { setInviteError(getErrorMessage(err, 'Failed to send invitation.')); }
+        } catch (err) { setInviteError(getErrorMessage(err, 'Failed to send invitation.')); }
         finally { setIsInvitingUser(false); }
     };
     const handleAddTask = async () => {
@@ -225,7 +198,7 @@ export default function MyProjectDetailsPage() {
             const payload: CreateTaskDto = { name: newTaskName.trim(), description: newTaskDescription.trim() || 'No description.' };
             await apiClient<TaskDto>(`/projects/${projectId}/milestones/${activeMilestoneId}/tasks`, { method: 'POST', body: payload });
             closeAddTaskModal(); setNewTaskName(''); setNewTaskDescription(''); fetchProjectDetails(false);
-        } catch (err: any) { setAddTaskError(getErrorMessage(err, 'Failed to add task.')); }
+        } catch (err) { setAddTaskError(getErrorMessage(err, 'Failed to add task.')); }
         finally { setIsAddingTask(false); }
     };
     const handleOpenAssignTaskModal = (taskId: string, currentAssigneeId: string | null | undefined) => {
@@ -238,7 +211,7 @@ export default function MyProjectDetailsPage() {
             const payload: AssignTaskDto = { assigneeId: assignTaskUserId || null };
             await apiClient<TaskDto>(`/projects/${projectId}/milestones/${activeMilestoneId}/tasks/${assigningTaskId}/assign`, { method: 'PATCH', body: payload });
             closeAssignTaskModal(); fetchProjectDetails(false);
-        } catch (err: any) { setAssignTaskError(getErrorMessage(err, 'Failed to assign task.')); }
+        } catch (err) { setAssignTaskError(getErrorMessage(err, 'Failed to assign task.')); }
         finally { setIsAssigningTask(false); }
     };
     const handleToggleTaskStatus = async (task: TaskDto) => {
@@ -249,7 +222,7 @@ export default function MyProjectDetailsPage() {
             const payload: UpdateTaskDto = { status: newStatus };
             await apiClient<TaskDto>(`/projects/${projectId}/milestones/${activeMilestoneId}/tasks/${task.id}`, { method: 'PATCH', body: payload });
             fetchProjectDetails(false);
-        } catch (err: any) { setError(getErrorMessage(err, 'Failed to update task status.')); }
+        } catch (err) { setError(getErrorMessage(err, 'Failed to update task status.')); }
         finally { setIsProcessingTask(null); }
     };
     const handleDeleteTask = async (taskId: string) => {
@@ -261,7 +234,7 @@ export default function MyProjectDetailsPage() {
             try {
                 await apiClient<void>(`/projects/${projectId}/milestones/${activeMilestoneId}/tasks/${taskId}`, { method: 'DELETE' });
                 fetchProjectDetails(false);
-            } catch (err: any) { setError(getErrorMessage(err, 'Failed to delete task.')); }
+            } catch (err) { setError(getErrorMessage(err, 'Failed to delete task.')); }
             finally { setIsProcessingTask(null); }
         }
     };
@@ -288,7 +261,7 @@ export default function MyProjectDetailsPage() {
             await apiClient<MilestoneDto>(`/projects/${projectId}/milestones/${editingMilestone.id}`, { method: 'PATCH', body: payload });
             closeEditMilestoneModal();
             fetchProjectDetails(false); // Refetch
-        } catch (err: any) {
+        } catch (err) {
             setEditMilestoneError(getErrorMessage(err, 'Failed to update milestone.'));
         } finally {
             setIsSavingMilestone(false);
@@ -306,7 +279,7 @@ export default function MyProjectDetailsPage() {
                     setActiveMilestoneId(null);
                 }
                 fetchProjectDetails(false); // Refetch
-            } catch (err: any) {
+            } catch (err) {
                 setError(getErrorMessage(err, 'Failed to delete milestone.'));
             } finally {
                 setIsProcessingMilestone(null);
@@ -314,229 +287,236 @@ export default function MyProjectDetailsPage() {
         }
     };
 
+    const handleActivateMilestone = async (milestoneId: string) => {
+        if (!projectId || !isOwner) return;
+        setIsProcessingMilestone(milestoneId); setError(null);
+        try {
+            await apiClient<MilestoneDto>(`/projects/${projectId}/milestones/${milestoneId}/activate`, { method: 'PATCH' });
+            fetchProjectDetails(false);
+        } catch (err) {
+            setError(getErrorMessage(err, 'The milestone could not be set as current.'));
+        } finally {
+            setIsProcessingMilestone(null);
+        }
+    };
+
     // --- Render Loading/Error ---
-    if (isLoading || !initialCheckComplete) { return (<Center style={{ height: '80vh' }}><Loader /></Center>); }
-    if (error && !projectData) { return (<Container mt="xl"><Alert title="Error" color="red" icon={<IconAlertCircle />}>{error}</Alert></Container>); }
-    if (!projectData) { return (<Container mt="xl"><Alert title="Not Found" color="orange" icon={<IconAlertCircle />}>Project not found or you do not have access.</Alert></Container>); }
+    if (isLoading || !initialCheckComplete) {
+        return (
+            <Container size="lg" py="xl">
+                <Stack gap="md" aria-busy="true" aria-label="Loading project">
+                    <Skeleton height={36} width="50%" /><Skeleton height={16} width="70%" /><Skeleton height={140} /><Skeleton height={260} />
+                </Stack>
+            </Container>
+        );
+    }
+    if (!projectData) {
+        return (
+            <Container size="lg" py="xl">
+                <ApiErrorState message={error ?? 'Project not found or you do not have access.'} onRetry={() => fetchProjectDetails()} />
+            </Container>
+        );
+    }
 
     // --- Render Page ---
+    const milestones = projectData.milestones ?? [];
     return (
-        <GradientBackground className={classes.pageWrapper} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.15) 0%, rgba(255, 255, 255, 1) 40%, rgba(255, 255, 255, 1) 100%)" py="10px">
-            <Container size="xl" px="var(--page-gutter)" style={{ maxWidth: '100%' }}>
-                <Title order={1} className={classes.pageTitle}>My Project Details</Title>
-
-                {error && !editMilestoneModalOpened && !addTaskModalOpened && !assignTaskModalOpened && !inviteModalOpened && ( // Hide general error if a modal has specific error
-                    <Alert title="Error" color="red" icon={<IconAlertCircle />} withCloseButton onClose={() => setError(null)} mb="lg"> {error} </Alert>
-                )}
-
-                {/* Project Header */}
-                <Box className={classes.sectionCardGlass}>
-                    <Title order={2} className={classes.projectHeaderTitle}>{projectData.title}</Title>
-                    <Text className={classes.projectHeaderDescription}>{projectData.description}</Text>
-                </Box>
-
-                {/* Team Members */}
-                <Box className={`${classes.greySection} ${classes.fullWidth}`}>
-                    <Container size="xl">
-                        <Group justify="space-between" mb="lg">
-                            <Title order={3} className={classes.sectionTitle} mb={0}>Team Members</Title>
-                            {isOwner && (<Button size="xs" variant="filled" color="mainBlue.6" onClick={openInviteModal} leftSection={<IconUserPlus size={16} />}> Invite Member </Button>)}
+        <Container size="lg" py="xl">
+            <Stack gap="xl">
+                <Stack gap="xs">
+                    <Anchor component={Link} to="/my-projects" fz="sm">Back to my projects</Anchor>
+                    <Group justify="space-between" align="flex-start">
+                        <Title order={1} fz="h2">{projectData.title}</Title>
+                        <Group gap="xs">
+                            <Button component={Link} to={`/project/${projectData.id}`} variant="default" size="sm">View public page</Button>
+                            {isOwner && <Button component={Link} to="/my-applications" variant="default" size="sm">Review applicants</Button>}
                         </Group>
-                        <SimpleGrid cols={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing="xl">
-                            {projectData.members.map((member: ProjectMemberDto) => (
-                                <Stack key={member.userId} className={classes.memberCard} gap="xs">
-                                    <Avatar src={member.user.avatarUrl || undefined} size={80} radius="50%" className={classes.memberAvatar}> <IconPhoto size="2rem" color={theme.colors.gray[5]} /> </Avatar>
-                                    <Text
-                                        className={classes.memberName}
-                                        style={{ cursor: 'pointer' }}
-                                        onClick={() => navigate(`/profile/${member.userId}`)}
-                                    >
-                                        {getUserDisplayName(member.user)}
-                                    </Text>
-                                    <Text className={classes.memberRole}>{member.role}</Text>
-                                    {member.user.bio && <Text className={classes.memberDescription}>{member.user.bio}</Text>}
-                                    <Group justify="center" gap="sm" className={classes.memberActions}>
-                                        <Tooltip label="Send Message (Not Implemented)"><ActionIcon variant="subtle" color="gray"><IconMail size={18} /></ActionIcon></Tooltip>
-                                        <Tooltip label="View Profile"><ActionIcon variant="subtle" color="gray" onClick={() => navigate(`/profile/${member.userId}`)}><IconArrowRight size={18} /></ActionIcon></Tooltip>
-                                        {isOwner && member.userId !== projectData.owner.id && (
-                                            <Tooltip label="Remove Member">
-                                                <ActionIcon variant="subtle" color="red" onClick={() => handleRemoveMember(member.userId)} loading={isProcessingMember === member.userId} disabled={!!isProcessingMember}> <IconTrash size={18} /> </ActionIcon>
-                                            </Tooltip>
-                                        )}
+                    </Group>
+                    <Text c="gray.8" lh={1.6} maw={760}>{projectData.description}</Text>
+                    {!isOwner && <Text c="gray.7" fz="sm">You are a member of this project. Only the owner can change milestones, tasks and members.</Text>}
+                </Stack>
+
+                {error && <Alert color="red" variant="light" role="alert" withCloseButton onClose={() => setError(null)}>{error}</Alert>}
+
+                <Stack gap="md" component="section" aria-labelledby="team-heading">
+                    <Group justify="space-between">
+                        <Title order={2} fz="h4" id="team-heading">Team</Title>
+                        {isOwner && <Button size="sm" variant="default" onClick={openInviteModal} leftSection={<IconUserPlus size={16} />}>Invite a member</Button>}
+                    </Group>
+                    <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="sm" component="ul" p={0} m={0} style={{ listStyle: 'none' }}>
+                        {projectData.members.map((member: ProjectMemberDto) => (
+                            <Paper key={member.userId} withBorder p="sm" radius="md" component="li">
+                                <Group justify="space-between" wrap="nowrap">
+                                    <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+                                        <Avatar src={member.user.avatarUrl || undefined} alt="" radius="xl" />
+                                        <div style={{ minWidth: 0 }}>
+                                            <Anchor component={Link} to={`/profile/${member.userId}`} c="dark" fw={500} lineClamp={1}>{getUserDisplayName(member.user)}</Anchor>
+                                            <Text c="gray.7" fz="sm">{member.role}</Text>
+                                        </div>
                                     </Group>
-                                </Stack>
-                            ))}
-                        </SimpleGrid>
-                    </Container>
-                </Box>
-
-                {/* Project Scope and Milestones / Tasks */}
-                <Box className={classes.sectionCard}>
-                    <Title order={3} className={classes.sectionTitle}>Project Scope and Milestones</Title>
-                    <Grid gutter="xl">
-                        {/* Left Column: Milestones List */}
-                        <Grid.Col span={{ base: 12, md: 5 }}>
-                            <Stack gap="xs" className={classes.milestoneListContainer}>
-                                {(projectData.milestones?.length ?? 0) > 0 ? (
-                                    projectData.milestones!.map((milestone) => (
-                                        <Group // Use Group to place icons at the end
-                                            key={milestone.id}
-                                            onClick={() => handleMilestoneClick(milestone.id)}
-                                            className={`${classes.milestoneItem} ${activeMilestoneId === milestone.id ? classes.milestoneItemActive : ''}`}
-                                            justify="space-between" // Push content and actions apart
-                                            wrap="nowrap" // Prevent wrapping
-                                        >
-                                            {/* Milestone Info */}
-                                            <Group gap="sm" wrap="nowrap" style={{ flexGrow: 1, overflow: 'hidden' }}>
-                                                <Box className={classes.milestoneIcon}>
-                                                    {activeMilestoneId === milestone.id ? (<IconPointFilled size={20} />) : (<IconCircleDashed size={20} />)}
-                                                </Box>
-                                                <Box className={classes.milestoneContent}>
-                                                    <Text className={classes.milestoneDate}>{dayjs(milestone.date).format('DD.MM.YYYY')}</Text>
-                                                    <Text className={classes.milestoneTitle} lineClamp={2}>{milestone.title}</Text>
-                                                </Box>
-                                            </Group>
-
-                                            {/* Milestone Actions (Owner Only) - Appear on hover via CSS */}
-                                            {isOwner && (
-                                                <Group gap={2} className={classes.milestoneActions} wrap="nowrap">
-                                                    <Tooltip label="Edit Milestone" withArrow position="top">
-                                                        <ActionIcon
-                                                            variant="subtle" color="blue" size="sm"
-                                                            onClick={(e) => { e.stopPropagation(); handleOpenEditMilestoneModal(milestone); }}
-                                                            disabled={isProcessingMilestone === milestone.id}
-                                                        > <IconPencil size={16} /> </ActionIcon>
-                                                    </Tooltip>
-                                                    <Tooltip label="Delete Milestone" withArrow position="top">
-                                                        <ActionIcon
-                                                            variant="subtle" color="red" size="sm"
-                                                            onClick={(e) => { e.stopPropagation(); handleDeleteMilestone(milestone.id); }}
-                                                            loading={isProcessingMilestone === milestone.id}
-                                                            disabled={!!isProcessingMilestone}
-                                                        > <IconTrash size={16} /> </ActionIcon>
-                                                    </Tooltip>
-                                                </Group>
-                                            )}
-                                        </Group>
-                                    ))
-                                ) : (<Text c="dimmed" size="sm">No milestones defined yet.</Text>)}
-                                {isOwner && (
-                                    <Tooltip label="Add Milestone" withArrow position="right">
-                                        <ActionIcon
-                                            mt="sm"
-                                            variant="light"
-                                            color="green"
-                                            size="lg"
-                                            radius="md"
-                                            onClick={() => {
-                                                setNewMilestoneData({ title: '', date: null });
-                                                setAddMilestoneError(null);
-                                                openAddMilestoneModal();
-                                            }}
-                                            // Center the icon within the ActionIcon's container
-                                            style={{ alignSelf: 'center' }} // Or adjust layout as needed
-                                        >
-                                            <IconPlus size={18} />
+                                    {isOwner && member.userId !== projectData.owner.id && (
+                                        <ActionIcon variant="subtle" color="red" aria-label={`Remove ${getUserDisplayName(member.user)}`}
+                                                    onClick={() => handleRemoveMember(member.userId)} loading={isProcessingMember === member.userId} disabled={!!isProcessingMember}>
+                                            <IconTrash size={18} />
                                         </ActionIcon>
-                                    </Tooltip>
-                                )}
-                            </Stack>
-                        </Grid.Col>
+                                    )}
+                                </Group>
+                            </Paper>
+                        ))}
+                    </SimpleGrid>
+                </Stack>
 
-                        {/* Right Column: Task Details */}
-                        <Grid.Col span={{ base: 12, md: 7 }}>
-                            <Stack className={classes.taskDetailsContainer}>
+                <Stack gap="md" component="section" aria-labelledby="milestones-heading">
+                    <Group justify="space-between">
+                        <Title order={2} fz="h4" id="milestones-heading">Milestones and tasks</Title>
+                        {isOwner && (
+                            <Button size="sm" variant="default" leftSection={<IconPlus size={16} />}
+                                    onClick={() => { setNewMilestoneData({ title: '', date: null }); setAddMilestoneError(null); openAddMilestoneModal(); }}>
+                                Add milestone
+                            </Button>
+                        )}
+                    </Group>
+
+                    {milestones.length === 0 ? (
+                        <Text c="gray.7">No milestones yet.{isOwner ? ' Add one to start planning tasks.' : ''}</Text>
+                    ) : (
+                        <Grid gutter="lg">
+                            <Grid.Col span={{ base: 12, md: 5 }}>
+                                <Stack gap="xs" component="ul" p={0} m={0} style={{ listStyle: 'none' }}>
+                                    {milestones.map((milestone) => {
+                                        const selected = activeMilestoneId === milestone.id;
+                                        return (
+                                            <Paper key={milestone.id} component="li" withBorder radius="md" p="xs"
+                                                   style={{ borderColor: selected ? 'var(--mantine-color-mainBlue-7)' : undefined, borderWidth: selected ? 2 : 1 }}>
+                                                <Group justify="space-between" wrap="nowrap" gap="xs">
+                                                    <UnstyledButton onClick={() => handleMilestoneClick(milestone.id)} aria-pressed={selected} style={{ flex: 1, minWidth: 0, padding: 4 }}>
+                                                        <Text fz="xs" c="gray.7">{dayjs(milestone.date).format('D MMM YYYY')}{milestone.active ? ' - current' : ''}</Text>
+                                                        <Text fw={500} lineClamp={2}>{milestone.title}</Text>
+                                                    </UnstyledButton>
+                                                    {isOwner && (
+                                                        <Group gap={2} wrap="nowrap">
+                                                            <ActionIcon variant="subtle" color="gray" aria-label={`Edit ${milestone.title}`} onClick={() => handleOpenEditMilestoneModal(milestone)} disabled={isProcessingMilestone === milestone.id}>
+                                                                <IconPencil size={16} />
+                                                            </ActionIcon>
+                                                            <ActionIcon variant="subtle" color="red" aria-label={`Delete ${milestone.title}`} onClick={() => handleDeleteMilestone(milestone.id)} loading={isProcessingMilestone === milestone.id} disabled={!!isProcessingMilestone}>
+                                                                <IconTrash size={16} />
+                                                            </ActionIcon>
+                                                        </Group>
+                                                    )}
+                                                </Group>
+                                            </Paper>
+                                        );
+                                    })}
+                                </Stack>
+                            </Grid.Col>
+
+                            <Grid.Col span={{ base: 12, md: 7 }}>
                                 {activeMilestone ? (
-                                    <>
-                                        <Text className={classes.taskStatus}>{selectedTask ? selectedTask.status : 'Select a task'}</Text>
-                                        <Title order={2} className={classes.taskTitle}>{selectedTask ? selectedTask.name : activeMilestone.title}</Title>
-                                        <Text className={classes.taskDescription}>{selectedTask ? selectedTask.description : 'Select a task from the list below to see details.'}</Text>
-                                        <Divider />
-                                        <Title order={4} mt="md" mb="sm">Tasks</Title>
-                                        {(activeMilestone.tasks?.length ?? 0) > 0 ? (
-                                            <Stack gap="xs">
-                                                {activeMilestone.tasks!.map(task => (
-                                                    <Paper key={task.id} withBorder p="sm" radius="sm" style={{ cursor: 'pointer' }} onClick={() => handleTaskClick(task)}>
-                                                        <Group justify='space-between' wrap='nowrap'>
-                                                            <Stack gap={2} className={classes.taskItemContent}>
-                                                                <Text fw={500} lineClamp={1} className={classes.taskItemName}>{task.name}</Text>
-                                                                {task.assignee && (<Text className={classes.taskAssignee}> Assigned to: {getUserDisplayName(task.assignee)} </Text>)}
-                                                            </Stack>
+                                    <Stack gap="sm">
+                                        <Group justify="space-between" align="flex-start">
+                                            <Title order={3} fz="h5">{activeMilestone.title}</Title>
+                                            <Group gap="xs">
+                                                {isOwner && !activeMilestone.active && (
+                                                    <Button size="xs" variant="default" onClick={() => handleActivateMilestone(activeMilestone.id)} loading={isProcessingMilestone === activeMilestone.id}>Set as current</Button>
+                                                )}
+                                                {isOwner && <Button size="xs" variant="default" onClick={openAddTaskModal} leftSection={<IconPlus size={14} />}>Add task</Button>}
+                                            </Group>
+                                        </Group>
+                                        {(activeMilestone.tasks?.length ?? 0) === 0 ? (
+                                            <Text c="gray.7" fz="sm">No tasks in this milestone yet.</Text>
+                                        ) : (
+                                            <Stack gap="xs" component="ul" p={0} m={0} style={{ listStyle: 'none' }}>
+                                                {activeMilestone.tasks!.map((task) => (
+                                                    <Paper key={task.id} component="li" withBorder p="sm" radius="md">
+                                                        <Group justify="space-between" wrap="nowrap" align="flex-start">
+                                                            <Group gap="sm" wrap="nowrap" align="flex-start" style={{ minWidth: 0 }}>
+                                                                {isOwner ? (
+                                                                    <Checkbox mt={2} checked={task.status === 'Done'} aria-label={`Mark ${task.name} ${task.status === 'Done' ? 'to do' : 'done'}`}
+                                                                              onChange={() => handleToggleTaskStatus(task)} disabled={!!isProcessingTask} />
+                                                                ) : (
+                                                                    <Badge variant="light" color={task.status === 'Done' ? 'green' : 'gray'} c="dark" tt="none">{task.status}</Badge>
+                                                                )}
+                                                                <div style={{ minWidth: 0 }}>
+                                                                    <Text fw={500} td={task.status === 'Done' ? 'line-through' : undefined}>{task.name}</Text>
+                                                                    {task.description && task.description !== 'No description.' && <Text fz="sm" c="gray.7">{task.description}</Text>}
+                                                                    <Text fz="xs" c="gray.7" mt={2}>{task.assignee ? `Assigned to ${getUserDisplayName(task.assignee)}` : 'Unassigned'}</Text>
+                                                                </div>
+                                                            </Group>
                                                             {isOwner && (
-                                                                <Group gap="xs" className={classes.taskActions}>
-                                                                    <Tooltip label={task.status === 'Done' ? 'Mark To Do' : 'Mark Done'} withArrow><ActionIcon variant='subtle' color={task.status === 'Done' ? 'gray' : 'green'} onClick={(e) => { e.stopPropagation(); handleToggleTaskStatus(task); }} loading={isProcessingTask === task.id} disabled={!!isProcessingTask}> {task.status === 'Done' ? <IconCircleDashed size={18} /> : <IconCircleCheck size={18} />} </ActionIcon></Tooltip>
-                                                                    <Tooltip label="Assign User" withArrow><ActionIcon variant='subtle' color='blue' onClick={(e) => { e.stopPropagation(); handleOpenAssignTaskModal(task.id, task.assigneeId); }}> <IconUserPlus size={18} /> </ActionIcon></Tooltip>
-                                                                    <Tooltip label="Delete Task" withArrow><ActionIcon variant='subtle' color='red' onClick={(e) => { e.stopPropagation(); handleDeleteTask(task.id); }} loading={isProcessingTask === task.id} disabled={!!isProcessingTask}> <IconTrash size={18} /> </ActionIcon></Tooltip>
+                                                                <Group gap={2} wrap="nowrap">
+                                                                    <ActionIcon variant="subtle" color="gray" aria-label={`Assign ${task.name}`} onClick={() => handleOpenAssignTaskModal(task.id, task.assigneeId)}><IconUserPlus size={18} /></ActionIcon>
+                                                                    <ActionIcon variant="subtle" color="red" aria-label={`Delete ${task.name}`} onClick={() => handleDeleteTask(task.id)} loading={isProcessingTask === task.id} disabled={!!isProcessingTask}><IconTrash size={18} /></ActionIcon>
                                                                 </Group>
                                                             )}
                                                         </Group>
                                                     </Paper>
                                                 ))}
                                             </Stack>
-                                        ) : (<Text c="dimmed" size="sm">No tasks for this milestone yet.</Text>)}
-                                        {isOwner && (<Button mt="sm" size="xs" variant='light' onClick={openAddTaskModal} leftSection={<IconPlus size={14} />}> Add Task </Button>)}
-                                    </>
-                                ) : (<Text c="dimmed" size="sm">Select a milestone to view its tasks.</Text>)}
-                            </Stack>
-                        </Grid.Col>
-                    </Grid>
-                </Box>
+                                        )}
+                                    </Stack>
+                                ) : (
+                                    <Text c="gray.7" fz="sm">Select a milestone to see its tasks.</Text>
+                                )}
+                            </Grid.Col>
+                        </Grid>
+                    )}
+                </Stack>
 
                 {/* --- Modals --- */}
                 {/* Invite Member Modal */}
-                <Modal radius="md" opened={inviteModalOpened} onClose={closeInviteModal} title="Invite Member" centered>
+                <Modal radius="md" opened={inviteModalOpened} onClose={closeInviteModal} title="Invite a member" centered>
                     <Stack>
-                        {inviteError && <Alert color="red" title="Invite Error" icon={<IconAlertCircle />} withCloseButton onClose={() => setInviteError(null)}>{inviteError}</Alert>}
-                        <Select label="Search User by Name" placeholder="Start typing a name..." data={inviteSearchResults.map(u => ({ value: u.id, label: getUserDisplayName(u) }))} searchable onSearchChange={setInviteSearchQuery} searchValue={inviteSearchQuery} value={inviteUserId} onChange={setInviteUserId} rightSection={isSearchingUsers ? <Loader size="xs" /> : null} nothingFoundMessage="No users found" />
-                        <Group justify="flex-end" mt="md"><Button variant="outline" color="mainBlue.6" radius="md" onClick={closeInviteModal} disabled={isInvitingUser}>Cancel</Button><Button color="mainBlue.6" radius="md" onClick={handleInviteMember} loading={isInvitingUser} disabled={!inviteUserId || isInvitingUser}>Send Invitation</Button></Group>
+                        {inviteError && <Alert color="red" variant="light" role="alert" title="The invitation was not sent" withCloseButton onClose={() => setInviteError(null)}>{inviteError}</Alert>}
+                        <Select label="Find a person by name" placeholder="Type at least two letters" data={inviteSearchResults.map(u => ({ value: u.id, label: getUserDisplayName(u) }))} searchable onSearchChange={setInviteSearchQuery} searchValue={inviteSearchQuery} value={inviteUserId} onChange={setInviteUserId} rightSection={isSearchingUsers ? <Loader size="xs" /> : null} nothingFoundMessage="No users found" />
+                        <Group justify="flex-end" mt="md"><Button variant="default" onClick={closeInviteModal} disabled={isInvitingUser}>Cancel</Button><Button onClick={handleInviteMember} loading={isInvitingUser} disabled={!inviteUserId || isInvitingUser}>Send invitation</Button></Group>
                     </Stack>
                 </Modal>
 
                 {/* Add Task Modal */}
-                <Modal radius="md" opened={addTaskModalOpened} onClose={closeAddTaskModal} title="Add New Task" centered>
+                <Modal radius="md" opened={addTaskModalOpened} onClose={closeAddTaskModal} title="Add a task" centered>
                     <Stack>
-                        {addTaskError && <Alert color="red" title="Add Task Error" icon={<IconAlertCircle />} withCloseButton onClose={() => setAddTaskError(null)}>{addTaskError}</Alert>}
-                        <TextInput required label="Task Name" placeholder="Enter task name" value={newTaskName} onChange={(e) => setNewTaskName(e.currentTarget.value)} />
-                        <Textarea label="Task Description" placeholder="Enter task description" value={newTaskDescription} onChange={(e) => setNewTaskDescription(e.currentTarget.value)} minRows={3} />
-                        <Group justify="flex-end" mt="md"><Button variant="outline" color="mainBlue.6" radius="md" onClick={closeAddTaskModal} disabled={isAddingTask}>Cancel</Button><Button color="mainBlue.6" onClick={handleAddTask} loading={isAddingTask}>Add Task</Button></Group>
+                        {addTaskError && <Alert color="red" variant="light" role="alert" title="The task was not added" withCloseButton onClose={() => setAddTaskError(null)}>{addTaskError}</Alert>}
+                        <TextInput required label="Task name" value={newTaskName} onChange={(e) => setNewTaskName(e.currentTarget.value)} />
+                        <Textarea label="Description (optional)" value={newTaskDescription} onChange={(e) => setNewTaskDescription(e.currentTarget.value)} minRows={3} />
+                        <Group justify="flex-end" mt="md"><Button variant="default" onClick={closeAddTaskModal} disabled={isAddingTask}>Cancel</Button><Button onClick={handleAddTask} loading={isAddingTask}>Add task</Button></Group>
                     </Stack>
                 </Modal>
 
                 {/* Assign Task Modal */}
                 <Modal radius="md" opened={assignTaskModalOpened} onClose={closeAssignTaskModal} title="Assign Task" centered>
                     <Stack>
-                        {assignTaskError && <Alert color="red" title="Assign Task Error" icon={<IconAlertCircle />} withCloseButton onClose={() => setAssignTaskError(null)}>{assignTaskError}</Alert>}
-                        <Select label="Assign To" placeholder="Select member or Unassigned" data={memberOptions} value={assignTaskUserId} onChange={setAssignTaskUserId} clearable />
-                        <Group justify="flex-end" mt="md"><Button variant="outline" color="mainBlue.6" radius="md" onClick={closeAssignTaskModal} disabled={isAssigningTask}>Cancel</Button><Button color="mainBlue.6" radius="md" onClick={handleAssignTaskSave} loading={isAssigningTask}>Save Assignment</Button></Group>
+                        {assignTaskError && <Alert color="red" variant="light" role="alert" title="The task was not assigned" withCloseButton onClose={() => setAssignTaskError(null)}>{assignTaskError}</Alert>}
+                        <Select label="Assign to" placeholder="Unassigned" data={memberOptions} value={assignTaskUserId} onChange={setAssignTaskUserId} clearable />
+                        <Group justify="flex-end" mt="md"><Button variant="default" onClick={closeAssignTaskModal} disabled={isAssigningTask}>Cancel</Button><Button onClick={handleAssignTaskSave} loading={isAssigningTask}>Save</Button></Group>
                     </Stack>
                 </Modal>
 
                 {/* Edit Milestone Modal */}
                 <Modal opened={editMilestoneModalOpened} onClose={closeEditMilestoneModal} title="Edit Milestone" centered radius="md">
                     <Stack>
-                        {editMilestoneError && <Alert color="red" title="Save Error" icon={<IconAlertCircle />} withCloseButton onClose={() => setEditMilestoneError(null)}>{editMilestoneError}</Alert>}
+                        {editMilestoneError && <Alert color="red" variant="light" role="alert" title="Not saved" withCloseButton onClose={() => setEditMilestoneError(null)}>{editMilestoneError}</Alert>}
                         <TextInput
-                            required label="Milestone Title" placeholder="Enter milestone title"
+                            required label="Title"
                             value={editMilestoneData.title}
                             onChange={(e) => setEditMilestoneData(d => ({ ...d, title: e.currentTarget.value }))}
                         />
                         <DateInput
-                            required label="Milestone Date" placeholder="Select date"
+                            required label="Date" placeholder="Pick a date"
                             value={editMilestoneData.date}
                             onChange={(date) => setEditMilestoneData(d => ({ ...d, date: date }))}
-                            valueFormat="YYYY-MM-DD"
+                            valueFormat="D MMM YYYY"
                         />
                         <Group justify="flex-end" mt="md">
-                            <Button variant="outline" color="mainBlue.6" radius="md" onClick={closeEditMilestoneModal} disabled={isSavingMilestone}>Cancel</Button>
-                            <Button color="mainBlue.6" radius="md" onClick={handleEditMilestoneSave} loading={isSavingMilestone}>Save Changes</Button>
+                            <Button variant="default" onClick={closeEditMilestoneModal} disabled={isSavingMilestone}>Cancel</Button>
+                            <Button onClick={handleEditMilestoneSave} loading={isSavingMilestone}>Save</Button>
                         </Group>
                     </Stack>
                 </Modal>
-                <Modal radius="md" opened={addMilestoneModalOpened} onClose={closeAddMilestoneModal} title="Add New Milestone" centered>
+                <Modal radius="md" opened={addMilestoneModalOpened} onClose={closeAddMilestoneModal} title="Add a milestone" centered>
                     <Stack>
-                        {addMilestoneError && <Alert color="red" title="Save Error" icon={<IconAlertCircle />} withCloseButton onClose={() => setAddMilestoneError(null)}>{addMilestoneError}</Alert>}
+                        {addMilestoneError && <Alert color="red" variant="light" role="alert" title="Not saved" withCloseButton onClose={() => setAddMilestoneError(null)}>{addMilestoneError}</Alert>}
                         <TextInput
-                            required label="Milestone Title" placeholder="Enter milestone title"
+                            required label="Title"
                             value={newMilestoneData.title}
                             onChange={(e) => {
                                 const newTitle = e.currentTarget.value;
@@ -547,20 +527,20 @@ export default function MyProjectDetailsPage() {
                             }}
                         />
                         <DateInput
-                            required label="Milestone Date" placeholder="Select date"
+                            required label="Date" placeholder="Pick a date"
                             value={newMilestoneData.date}
                             onChange={(date) => setNewMilestoneData(d => ({ ...d, date: date }))}
-                            valueFormat="YYYY-MM-DD"
+                            valueFormat="D MMM YYYY"
                         />
                         <Group justify="flex-end" mt="md">
-                            <Button variant="outline" color="mainBlue.6" radius="md" onClick={closeAddMilestoneModal} disabled={isAddingMilestone}>Cancel</Button>
-                            <Button color="mainBlue.6" radius="md" onClick={handleAddMilestoneSave} loading={isAddingMilestone}>Add Milestone</Button>
+                            <Button variant="default" onClick={closeAddMilestoneModal} disabled={isAddingMilestone}>Cancel</Button>
+                            <Button onClick={handleAddMilestoneSave} loading={isAddingMilestone}>Add Milestone</Button>
                         </Group>
                     </Stack>
                 </Modal>
 
-            </Container>
-        </GradientBackground>
+            </Stack>
+        </Container>
     );
 }
 

@@ -1,11 +1,22 @@
 import { createTheme } from "@mantine/core";
-import '@fonts/Altivo/Altivo.css';
+import '@fontsource/roboto/latin-400.css';
+import '@fontsource/roboto/latin-500.css';
+import '@fontsource/roboto/latin-700.css';
 
 export const theme = createTheme({
-    fontFamily: 'Roboto, sans-serif',
+    fontFamily: 'Roboto, system-ui, -apple-system, "Segoe UI", sans-serif',
     headings: {
-        fontFamily: 'Roboto, sans-serif',
+        fontFamily: 'Roboto, system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontWeight: '600',
     },
+    primaryColor: 'mainBlue',
+    primaryShade: 6,
+    // The brand blue is light; pick dark text on it so filled buttons meet contrast requirements.
+    autoContrast: true,
+    luminanceThreshold: 0.35,
+    defaultRadius: 'md',
+    focusRing: 'auto',
+    cursorType: 'pointer',
     colors: {
         mainPurple: [
             '#EBE5FD',

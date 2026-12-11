@@ -1,255 +1,222 @@
-import { getErrorMessage } from '@utils/apiClient';
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-    Avatar, Badge, Box, Button, Container, Group, Paper, SimpleGrid, Stack, Text, Title,
-    useMantineTheme, Loader, Alert, Center
+    Alert, Anchor, Avatar, Badge, Button, Container, Divider, Group, Paper, SimpleGrid, Skeleton, Stack, Text, Title,
 } from '@mantine/core';
-import { IconAlertCircle, IconBookmark, IconBookmarkFilled } from '@tabler/icons-react';
-import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { ProjectSectionCard } from './components/ProjectSectionCard';
-import { apiClient } from '@utils/apiClient';
+import { IconBookmark, IconBookmarkFilled } from '@tabler/icons-react';
+import { ApiError, apiClient, getErrorMessage } from '@utils/apiClient';
 import { getUserDisplayName } from '@utils/userDisplay';
-import { ProjectDto, ApplicationDto, BookmarkDto } from '../../../types/api'; // Ensure correct path
 import { useAuth } from '@contexts/AuthContext';
-import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx"; // Ensure correct path
+import { useDocumentTitle } from '../../../hooks/useDocumentTitle';
+import { ApiErrorState } from '@components/shared/ApiErrorState/ApiErrorState';
+import type { ApplicationDto, BookmarkDto, ProjectDto } from '../../../types/api';
 
+const MENTOR_TEXT: Record<string, string> = {
+    looking: 'The team is looking for a mentor.',
+    open: 'The team is open to feedback from mentors.',
+    'one-time': 'The team would like a one-time chat with a mentor.',
+};
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+    return (
+        <Stack gap="xs" component="section">
+            <Title order={2} fz="h4">{title}</Title>
+            {children}
+        </Stack>
+    );
+}
 
 export default function ProjectPage() {
-    const theme = useMantineTheme();
     const navigate = useNavigate();
-    const location = useLocation(); // Get location for redirect state
+    const location = useLocation();
     const { projectId } = useParams<{ projectId: string }>();
-    const { isAuthenticated, userDetails, isLoading: isAuthLoading, initialCheckComplete } = useAuth();
+    const { isAuthenticated, userDetails, initialCheckComplete } = useAuth();
 
-    const [projectData, setProjectData] = useState<ProjectDto | null>(null);
-    const [isLoading, setIsLoading] = useState(true); // Loading state for project fetch
-    const [error, setError] = useState<string | null>(null);
+    const [project, setProject] = useState<ProjectDto | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [loadError, setLoadError] = useState<ApiError | string | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
     const [isApplying, setIsApplying] = useState(false);
     const [isBookmarking, setIsBookmarking] = useState(false);
-    const [isBookmarked, setIsBookmarked] = useState(false); // Track bookmark status
+    const [isBookmarked, setIsBookmarked] = useState(false);
+    const [hasApplied, setHasApplied] = useState(false);
 
-    const lgPadding = theme.spacing.lg;
+    useDocumentTitle(project?.title ?? (loadError ? 'Project not found' : undefined));
 
-    // --- Fetch Project Data ---
-    const fetchProject = useCallback(async () => {
-        if (!projectId) {
-            setError("Project ID not found in URL.");
-            setIsLoading(false);
-            return;
-        }
-        setIsLoading(true); setError(null);
+    const loadProject = useCallback(async () => {
+        setIsLoading(true);
+        setLoadError(null);
         try {
-            const data = await apiClient<ProjectDto>(`/projects/${projectId}`);
-            setProjectData(data);
-        } catch (err: any) {
-            setError(getErrorMessage(err, 'Failed to load project details.'));
+            setProject(await apiClient<ProjectDto>(`/projects/${projectId}`));
+        } catch (e) {
+            setLoadError(e instanceof ApiError ? e : getErrorMessage(e));
         } finally {
             setIsLoading(false);
         }
     }, [projectId]);
 
-    // --- Fetch Initial Bookmark Status ---
-    const fetchInitialBookmarkStatus = useCallback(async () => {
-        if (!projectId || !isAuthenticated || !initialCheckComplete) {
-            setIsBookmarked(false); // Ensure it's false if not logged in or check not complete
-            return;
-        }
-        try {
-            const bookmarks = await apiClient<BookmarkDto[]>('/users/me/bookmarks');
-            const bookmarked = bookmarks.some(b => b.projectId === projectId);
-            setIsBookmarked(bookmarked);
-        } catch (err: any) {
-            // Don't block page load for bookmark status error, just log it
-            setIsBookmarked(false); // Assume not bookmarked on error
-        }
-    }, [projectId, isAuthenticated, initialCheckComplete]);
+    useEffect(() => { loadProject(); }, [loadProject]);
 
-
+    // Bookmark and application state only matter for signed-in users; failures are not worth a banner.
     useEffect(() => {
-        // Fetch project data once projectId is available
-        fetchProject();
-    }, [fetchProject]); // Re-run if projectId changes
+        if (!initialCheckComplete || !isAuthenticated || !projectId) { setIsBookmarked(false); setHasApplied(false); return; }
+        let cancelled = false;
+        apiClient<BookmarkDto[]>('/users/me/bookmarks')
+            .then((b) => { if (!cancelled) setIsBookmarked(b.some((x) => x.projectId === projectId)); })
+            .catch(() => undefined);
+        apiClient<{ applications: ApplicationDto[] }>('/applications?filter=sent&take=100')
+            .then((a) => { if (!cancelled) setHasApplied(a.applications.some((x) => x.projectId === projectId)); })
+            .catch(() => undefined);
+        return () => { cancelled = true; };
+    }, [isAuthenticated, initialCheckComplete, projectId]);
 
-    useEffect(() => {
-        // Fetch bookmark status when projectId or auth status changes
-        fetchInitialBookmarkStatus();
-    }, [fetchInitialBookmarkStatus]); // Dependencies handle re-fetching
+    const requireLogin = () => navigate('/login', { state: { from: location } });
 
-    // --- Event Handlers ---
-    const handleApplyClick = async () => {
-        if (!projectId) return;
-        if (!isAuthenticated) {
-            navigate('/login', { state: { from: location }, replace: true }); // Pass current location
-            return;
-        }
-        setIsApplying(true); setError(null);
+    const apply = async () => {
+        if (!isAuthenticated) return requireLogin();
+        setIsApplying(true);
+        setActionError(null);
         try {
-            // Use empty object {} for body as CreateApplicationDto is optional/empty
-            await apiClient<ApplicationDto>(`/applications/apply/${projectId}`, {
-                method: 'POST',
-                body: {}
-            });
+            await apiClient<ApplicationDto>(`/applications/apply/${projectId}`, { method: 'POST', body: {} });
             navigate('/submitted', { state: { action: 'Applied' } });
-        } catch (err: any) {
-            setError(getErrorMessage(err, 'Failed to submit application.'));
+        } catch (e) {
+            if (e instanceof ApiError && e.status === 409) setHasApplied(true);
+            else setActionError(getErrorMessage(e, 'Your application could not be sent.'));
             setIsApplying(false);
         }
-        // No finally block needed for setIsApplying(false) here because we navigate away on success
     };
 
-    const handleBookmarkClick = async () => {
-        if (!projectId) return;
-        if (!isAuthenticated) {
-            navigate('/login', { state: { from: location }, replace: true });
-            return;
-        }
-        setIsBookmarking(true); setError(null);
-        const currentBookmarkStatus = isBookmarked; // Store current status before API call
+    const toggleBookmark = async () => {
+        if (!isAuthenticated) return requireLogin();
+        setIsBookmarking(true);
+        setActionError(null);
         try {
-            if (currentBookmarkStatus) {
-                // --- Unbookmark ---
-                await apiClient<void>(`/users/me/bookmarks/project/${projectId}`, {
-                    method: 'DELETE',
-                });
-                setIsBookmarked(false);
-            } else {
-                // --- Bookmark ---
-                await apiClient<BookmarkDto>(`/users/me/bookmarks/project/${projectId}`, {
-                    method: 'POST',
-                });
-                setIsBookmarked(true);
-            }
-        } catch (err: any) {
-            // Handle potential errors (e.g., 404 on delete if already removed)
-            setError(getErrorMessage(err, 'Failed to update bookmark.'));
-            // Optionally revert optimistic UI update: setIsBookmarked(currentBookmarkStatus);
+            await apiClient<void>(`/users/me/bookmarks/project/${projectId}`, { method: isBookmarked ? 'DELETE' : 'POST' });
+            setIsBookmarked(!isBookmarked);
+        } catch (e) {
+            setActionError(getErrorMessage(e, 'The bookmark could not be updated.'));
         } finally {
             setIsBookmarking(false);
         }
     };
 
-    // --- Render Loading/Error ---
-    // Wait for auth check AND project fetch
-    if (isAuthLoading || isLoading || !initialCheckComplete) {
-        return ( <Center style={{ height: '80vh' }}> <Loader color="mainBlue.6" /> </Center> );
-    }
-    if (error && !projectData) { // Only show full page error if project data failed to load initially
-        return ( <Container style={{ paddingTop: '5vh' }}> <Alert icon={<IconAlertCircle size="1rem" />} title="Error" color="red" radius="md"> {error} </Alert> </Container> );
-    }
-    if (!projectData) {
-        return ( <Container style={{ paddingTop: '5vh' }}> <Alert icon={<IconAlertCircle size="1rem" />} title="Not Found" color="orange" radius="md"> Project details could not be loaded or the project does not exist. </Alert> </Container> );
+    if (isLoading) {
+        return (
+            <Container size="md" py="xl">
+                <Stack gap="md" aria-busy="true" aria-label="Loading project">
+                    <Skeleton height={40} width="60%" />
+                    <Skeleton height={20} width="30%" />
+                    <Skeleton height={160} />
+                    <Skeleton height={100} />
+                </Stack>
+            </Container>
+        );
     }
 
-    // --- Prepare data for rendering ---
-    const { title, tags = [], owner, members = [], description, requiredRoles, requiredSkills = [] } = projectData;
-    const currentUserId = userDetails?.id; // Use the backend ID from userDetails
-    const isOwner = !!currentUserId && currentUserId === owner.id;
-    const isMember = !!currentUserId && members.some(m => m.userId === currentUserId);
-    const ownerName = getUserDisplayName(owner) || 'Owner Name';
+    if (loadError || !project) {
+        const notFound = loadError instanceof ApiError && loadError.status === 404;
+        const message = typeof loadError === 'string' ? loadError : loadError?.message ?? 'Project not found.';
+        return (
+            <Container size="md" py="xl">
+                {notFound ? (
+                    <Stack align="flex-start" gap="sm">
+                        <Title order={1} fz="h2">Project not found</Title>
+                        <Text c="gray.7">It may have been removed, or the link may be wrong.</Text>
+                        <Button component={Link} to="/discover" variant="default">Browse projects</Button>
+                    </Stack>
+                ) : (
+                    <ApiErrorState message={message} onRetry={loadProject} />
+                )}
+            </Container>
+        );
+    }
 
-    // --- Render Logic ---
+    const { title, tags = [], owner, members = [], description, requiredRoles, requiredSkills = [], mentorRequest, numOfMembers } = project;
+    const isOwner = !!userDetails && userDetails.id === owner.id;
+    const isMember = !!userDetails && members.some((m) => m.userId === userDetails.id);
+    const canApply = !isOwner && !isMember && !hasApplied;
+    const applyLabel = hasApplied ? 'Application sent' : isOwner ? 'Your project' : isMember ? 'You are a member' : 'Apply to join';
+
     return (
-        <GradientBackground gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
-                rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
-            <Box p="clamp(12px, 3vw, 32px)">
-                <Container size="md" py="xl" px="clamp(16px, 4vw, 32px)" bg="rgba(217, 217, 217, 0.40)" style={{ borderRadius: theme.radius.md }} >
-                    {/* Display API error for actions (e.g., apply/bookmark failure) */}
-                    {error && ( <Alert icon={<IconAlertCircle size="1rem" />} title="Action Error" color="red" withCloseButton onClose={() => setError(null)} mb="lg"> {error} </Alert> )}
+        <Container size="md" py="xl">
+            <Stack gap="xl">
+                <Stack gap="xs">
+                    <Anchor component={Link} to="/discover" fz="sm">Back to projects</Anchor>
+                    <Title order={1} fz="h2">{title}</Title>
+                    <Group gap="xs">
+                        {numOfMembers && <Text c="gray.7" fz="sm">Team size {numOfMembers}</Text>}
+                        {tags.map((tag) => <Badge key={tag} variant="light" color="gray" c="gray.8" tt="none" fw={500}>{tag}</Badge>)}
+                    </Group>
+                </Stack>
 
-                    {/* Project Header */}
-                    <Group justify="flex-start" gap="xl" align="center" mb="xl">
-                        <Title order={1} c="black" fw={500}> {title} </Title>
-                        <Group gap="lg">
-                            {tags.map((tag) => ( <Badge key={tag} color="mainBlue.6" c="black" fw={500} variant="filled" size="lg" radius="sm"> {tag} </Badge> ))}
+                <Paper withBorder p="md" radius="md">
+                    <Group justify="space-between" gap="sm">
+                        <Group gap="sm">
+                            <Avatar src={owner.avatarUrl || undefined} alt="" radius="xl" />
+                            <div>
+                                <Text c="gray.7" fz="xs">Project owner</Text>
+                                <Anchor component={Link} to={`/profile/${owner.id}`} fw={500} c="dark">{getUserDisplayName(owner)}</Anchor>
+                            </div>
+                        </Group>
+                        <Group gap="sm">
+                            <Button
+                                variant="default"
+                                onClick={toggleBookmark}
+                                loading={isBookmarking}
+                                aria-pressed={isBookmarked}
+                                leftSection={isBookmarked ? <IconBookmarkFilled size={16} /> : <IconBookmark size={16} />}
+                            >
+                                {isBookmarked ? 'Bookmarked' : 'Bookmark'}
+                            </Button>
+                            <Button onClick={apply} loading={isApplying} disabled={!canApply}>{applyLabel}</Button>
                         </Group>
                     </Group>
+                    {!isAuthenticated && initialCheckComplete && (
+                        <Text c="gray.7" fz="sm" mt="sm">
+                            <Anchor component={Link} to="/LogIn" state={{ from: location }} fz="sm">Sign in</Anchor> to apply or bookmark this project.
+                        </Text>
+                    )}
+                    {actionError && <Alert color="red" variant="light" mt="sm" role="alert" withCloseButton onClose={() => setActionError(null)}>{actionError}</Alert>}
+                </Paper>
 
-                    {/* Content Sections */}
-                    <Stack gap="lg">
-                        {/* Project Owner Section */}
-                        <Paper shadow="sm" radius="md">
-                            <Group pt={lgPadding} pb={lgPadding} pr={lgPadding} pl="9%">
-                                <Avatar src={owner.avatarUrl || undefined} radius="xl" size="lg" color="gray" />
-                                <Stack gap={0}>
-                                    <Text size="sm" c="dimmed">Project Owner</Text>
-                                    <Text fw={500}>{ownerName}</Text> {/* Updated name format */}
-                                </Stack>
-                            </Group>
-                        </Paper>
+                <Section title="About this project">
+                    <Text lh={1.6} style={{ whiteSpace: 'pre-line' }}>{description}</Text>
+                </Section>
 
-                        {/* Current Members Section */}
-                        <ProjectSectionCard title="Current Members" contentGap="md">
-                            {members.length === 0 ? (
-                                <Text size="sm" c="dimmed">No members yet.</Text>
-                            ) : (
-                                <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="sm">
-                                    {members.map((member) => (
-                                        <Stack key={member.id} align="left" ta="left" gap="xs">
-                                            <Avatar src={member.user.avatarUrl || undefined} radius="xl" size="lg" color="gray" />
-                                            <Text
-                                                fw={500} 
-                                                mt="xs" 
-                                                lh={1.2}
-                                                style={{ cursor: 'pointer' }}
-                                                onClick={() => navigate(`/profile/${member.userId}`)}
-                                            >
-                                                {getUserDisplayName(member.user)}
-                                            </Text>
-                                            <Text size="sm" c="dimmed">{member.role}</Text>
-                                        </Stack>
-                                    ))}
-                                </SimpleGrid>
-                            )}
-                        </ProjectSectionCard>
+                <Divider />
 
-                        {/* Project Description Section */}
-                        <ProjectSectionCard title="Project Description" contentGap="xs">
-                            <Text size="sm">{description}</Text>
-                        </ProjectSectionCard>
+                <Section title="Who they are looking for">
+                    <Text lh={1.6} style={{ whiteSpace: 'pre-line' }}>{requiredRoles || 'The team has not listed specific roles.'}</Text>
+                    {requiredSkills.length > 0 && (
+                        <Group gap={6} aria-label="Required skills">
+                            {requiredSkills.map((s) => <Badge key={s} variant="default" tt="none" fw={500}>{s}</Badge>)}
+                        </Group>
+                    )}
+                    {mentorRequest && MENTOR_TEXT[mentorRequest] && <Text c="gray.7" fz="sm">{MENTOR_TEXT[mentorRequest]}</Text>}
+                </Section>
 
-                        {/* Required Roles Section */}
-                        <ProjectSectionCard title="Required Roles and Descriptions" contentGap="xs" titleWeight={400}>
-                            <Text size="sm">{requiredRoles || 'No specific roles listed.'}</Text>
-                        </ProjectSectionCard>
+                <Divider />
 
-                        {/* Required Skills & Actions Section */}
-                        <ProjectSectionCard title="Required Skills" contentGap="md">
-                            {requiredSkills.length === 0 ? (
-                                <Text size="sm" c="dimmed">No specific skills listed.</Text>
-                            ) : (
-                                <Group gap="sm">
-                                    {requiredSkills.map((skill) => ( <Badge key={skill} color="mainBlue.6" c="black" fw={400} variant="filled" size="lg" radius="xl"> {skill} </Badge> ))}
-                                </Group>
-                            )}
-                            <Group justify="flex-end" mt="md">
-                                <Button
-                                    variant="outline"
-                                    radius="xl"
-                                    color="mainBlue.6"
-                                    fw={400}
-                                    onClick={handleBookmarkClick}
-                                    loading={isBookmarking}
-                                    disabled={!isAuthenticated || isBookmarking} // Disable if not logged in or action in progress
-                                    leftSection={isBookmarked ? <IconBookmarkFilled size={16} /> : <IconBookmark size={16} />}
-                                >
-                                    {isBookmarked ? 'Bookmarked' : 'Bookmark'}
-                                </Button>
-                                <Button
-                                    color="mainBlue.6"
-                                    variant="filled"
-                                    radius="xl"
-                                    fw={400}
-                                    onClick={handleApplyClick}
-                                    loading={isApplying}
-                                    disabled={!isAuthenticated || isOwner || isMember || isApplying} // Disable if not logged in, owner, member, or applying
-                                >
-                                    Apply
-                                </Button>
-                            </Group>
-                        </ProjectSectionCard>
-                    </Stack>
-                </Container>
-            </Box>
-        </GradientBackground>
+                <Section title={`Team (${members.length})`}>
+                    {members.length === 0 ? (
+                        <Text c="gray.7">No members yet.</Text>
+                    ) : (
+                        <SimpleGrid cols={{ base: 1, xs: 2, md: 3 }} spacing="sm" component="ul" p={0} m={0} style={{ listStyle: 'none' }}>
+                            {members.map((m) => (
+                                <li key={m.id}>
+                                    <Group gap="sm" wrap="nowrap">
+                                        <Avatar src={m.user.avatarUrl || undefined} alt="" radius="xl" />
+                                        <div>
+                                            <Anchor component={Link} to={`/profile/${m.userId}`} fw={500} c="dark">{getUserDisplayName(m.user)}</Anchor>
+                                            <Text c="gray.7" fz="sm">{m.role}</Text>
+                                        </div>
+                                    </Group>
+                                </li>
+                            ))}
+                        </SimpleGrid>
+                    )}
+                </Section>
+            </Stack>
+        </Container>
     );
 }

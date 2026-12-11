@@ -1664,6 +1664,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/roboto@npm:^5.3.1":
+  version: 5.3.1
+  resolution: "@fontsource/roboto@npm:5.3.1"
+  checksum: 10c0/f16d810cf234b42fe5de8663bb81bb4629b7714d6dd9fdb6ce1e363645b2a419eb52ae3a18e526248f979845a11e306610dc575a0e4e04b8bc6eabac91954d46
+  languageName: node
+  linkType: hard
+
 "@humanfs/core@npm:^0.19.2":
   version: 0.19.2
   resolution: "@humanfs/core@npm:0.19.2"
@@ -7124,6 +7131,7 @@ __metadata:
   dependencies:
     "@axe-core/playwright": "npm:^4.14.1"
     "@eslint/js": "npm:^10.0.1"
+    "@fontsource/roboto": "npm:^5.3.1"
     "@mantine/core": "npm:7.17.2"
     "@mantine/dates": "npm:^7.17.4"
     "@mantine/hooks": "npm:7.17.2"

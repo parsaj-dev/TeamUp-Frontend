@@ -1,123 +1,43 @@
-import { Paper, Group, Stack, Text, Title, Badge, Avatar, ActionIcon, useMantineTheme } from '@mantine/core';
-import { IconPalette, IconChevronRight, IconPhoto } from '@tabler/icons-react';
-import { useNavigate } from 'react-router-dom';
+import { Avatar, Badge, Card, Group, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { Link } from 'react-router-dom';
 import { getUserDisplayName } from '@utils/userDisplay';
-import { ProjectMemberDto } from '../../../types/api';
+import type { ProjectMemberDto } from '../../../types/api';
 
 export interface MyProjectItemCardProps {
     id: string;
     title: string;
-    date: string; // Formatted date string
+    /** Already formatted creation date. */
+    date: string;
     category: string;
     isOngoing: boolean;
-    members: ProjectMemberDto[]; // Use the DTO for members
+    members: ProjectMemberDto[];
+    /** Shown as a badge when known, e.g. "Owner". */
+    role?: string;
 }
 
-export function MyProjectItemCard({ id, title, date, category, isOngoing, members }: MyProjectItemCardProps) {
-    const theme = useMantineTheme();
-    const navigate = useNavigate();
-
-    const handleNavigate = () => {
-        navigate(`/my-project-details/${id}`);
-    };
-
-    // Determine category icon (can be expanded later)
-    const CategoryIcon = IconPalette; // Placeholder
-
+/** A project the signed-in user owns or belongs to. Links to the management page. */
+export function MyProjectItemCard({ id, title, date, category, isOngoing, members, role }: MyProjectItemCardProps) {
+    const shown = members.slice(0, 4);
     return (
-        <Paper
-            // component="button" // Make it clickable
-            onClick={handleNavigate}
-            shadow="xxl"
-            radius="lg"
-            p="md"
-            pt="xl"
-            // Height follows content; width fills the grid cell it sits in.
-            style={{
-                position: 'relative', // Needed for absolute positioning of the badge
-                width: '100%', // Allow card to take available width in grid
-                cursor: 'pointer',
-                textAlign: 'left', // Ensure text aligns left by default for button
-                overflow: 'hidden', // Hide potential badge overflow before positioning
-            }}
-        >
-            {/* Ongoing Badge - Absolutely Positioned */}
-            {isOngoing && (
-                <Badge
-                    color="#ffd1cc"
-                    c="black"
-                    variant="filled"
-                    size="md"
-                    fw={500}
-                    radius="md"
-                    style={{
-                        position: 'absolute',
-                        top: theme.spacing.sm, // Adjust spacing from top
-                        right: theme.spacing.sm, // Adjust spacing from right
-                        zIndex: 1, // Ensure badge is above other content if needed
-                        textTransform: 'none',
-                    }}
-                >
-                    Ongoing
-                </Badge>
-            )}
-
-            {/* Main Content Stack */}
-            <Stack justify="space-between" style={{ height: '100%' }}> {/* Make stack fill height */}
-
-                {/* Top Section: Icon, Title, Date/Category */}
-                <Group wrap="nowrap" align="flex-start"> {/* Align items to the start */}
-                    {/* Icon Container */}
-                    <Paper
-                        withBorder
-                        p={6}
-                        shadow="md" // Use less prominent shadow than 'xl'
-                        radius="md"
-                        style={{ flexShrink: 0 }} // Prevent icon box from shrinking
-                    >
-                        {/* Center Icon within Paper */}
-                        <Stack justify="center" align="center" h={48} w={48}>
-                            <CategoryIcon size={40} color={theme.colors.mainBlue[6]} stroke={1.5} />
-                        </Stack>
-                    </Paper>
-
-                    {/* Title and Date/Category Stack */}
-                    <Stack gap={2} style={{ overflow: 'hidden' }} pt="xs"> {/* Prevent text overflow issues */}
-                        <Title order={4} fw={500} lineClamp={1}>{title}</Title>
-                        <Text size="xs" c="dimmed" lineClamp={1}>{date} • {category}</Text>
-                    </Stack>
+        <Card withBorder radius="md" padding="md" component={Link} to={`/my-project-details/${id}`} style={{ color: 'inherit', textDecoration: 'none' }} data-testid="my-project-card">
+            <Stack gap="sm">
+                <Group justify="space-between" wrap="nowrap" align="flex-start">
+                    <Title order={3} fz="h4" lineClamp={2}>{title}</Title>
+                    {role && <Badge variant="light" color="gray" c="gray.8" tt="none" fw={500}>{role}</Badge>}
                 </Group>
-
-                {/* Bottom Section: Avatars and Chevron (Pushed to the right) */}
-                <Group justify="flex-end" wrap="nowrap"> {/* Justify content to the end */}
-                    {/* Member Avatars */}
-                    <Group gap={-8} style={{ marginRight: '0px' }}>
-                        {members?.slice(0, 4).map((member, index) => (
-                            <Avatar
-                                key={member.userId}
-                                src={"/avatar-blue.svg"} // Use actual avatar if available
-                                alt={getUserDisplayName(member.user)}
-                                radius="xl" size="sm" color={theme.colors.gray[3]}
-                                style={{ marginLeft: index > 0 ? '-10px' : undefined, border: `1px solid ${theme.white}` }}
-                                title={getUserDisplayName(member.user)}
-                            >
-                                {/* Placeholder icon if no image */}
-                                <IconPhoto size="0.8rem" color={theme.colors.gray[6]} />
-                            </Avatar>
+                <Text fz="sm" c="gray.7">{date} - {category}{isOngoing ? ' - ongoing' : ''}</Text>
+                <Group gap={0}>
+                    <Avatar.Group>
+                        {shown.map((m) => (
+                            <Tooltip key={m.userId} label={getUserDisplayName(m.user)}>
+                                <Avatar src={m.user.avatarUrl || undefined} alt={getUserDisplayName(m.user)} size="sm" radius="xl" />
+                            </Tooltip>
                         ))}
-                        {(members?.length ?? 0) > 4 && (
-                            <Avatar radius="xl" size="sm" color={theme.colors.gray[2]} style={{ marginLeft: '-10px', border: `1px solid ${theme.white}` }}>
-                                <Text size="xs" c="dimmed">+{ (members?.length ?? 0) - 4}</Text>
-                            </Avatar>
-                        )}
-                    </Group>
-                    {/* Chevron Icon */}
-                    <ActionIcon variant="transparent" color="gray" size="lg">
-                        <IconChevronRight size={20} stroke={1.5} />
-                    </ActionIcon>
+                        {members.length > shown.length && <Avatar size="sm" radius="xl">+{members.length - shown.length}</Avatar>}
+                    </Avatar.Group>
+                    <Text fz="sm" c="gray.7" ml="xs">{members.length} {members.length === 1 ? 'member' : 'members'}</Text>
                 </Group>
-
             </Stack>
-        </Paper>
+        </Card>
     );
 }
