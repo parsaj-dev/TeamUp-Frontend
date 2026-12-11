@@ -25,7 +25,7 @@ export function NavBar() {
     return (
         <AppShell.Header>
             <Group h="100%" px="var(--page-gutter)" justify="space-between" wrap="nowrap">
-                <Image fit="contain" h={57}
+                <Image fit="contain" h={40} w="auto"
                        src="/TeamUpLogo.svg" alt="TeamUp Logo"
                        style={{ cursor: 'pointer' }}
                        onClick={handleLogoClick}/>
@@ -40,9 +40,11 @@ export function NavBar() {
                 </Group>
 
                 {/* Mobile: collapse everything behind a burger */}
-                <DemoBanner placement="inline" />
-                <ThemeToggle hiddenFrom="sm" mr="xs" />
-                <Burger opened={drawerOpened} onClick={open} hiddenFrom="sm" aria-label="Open navigation" />
+                <Group gap="xs" wrap="nowrap" hiddenFrom="sm">
+                    <DemoBanner placement="inline" />
+                    <ThemeToggle />
+                    <Burger opened={drawerOpened} onClick={open} aria-label="Open navigation" />
+                </Group>
             </Group>
 
             <Drawer

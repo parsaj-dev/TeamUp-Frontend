@@ -57,7 +57,7 @@ export function DemoBanner({ placement = 'floating' }: { placement?: 'floating' 
     );
 
     if (placement === 'inline') {
-        return <Box hiddenFrom="sm" ml="auto" mr="xs">{pill}</Box>;
+        return <Box hiddenFrom="sm">{pill}</Box>;
     }
     return (
         <Box visibleFrom="sm" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1000 }}>
