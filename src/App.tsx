@@ -12,15 +12,10 @@ import { DemoBanner } from '@components/shared/DemoBanner/DemoBanner';
 import './global.css';
 
 /*
- * Theme precedence: a saved toggle choice (handled by Mantine), then the system
- * preference, then dark. "auto" follows the system; when the browser reports no
- * preference either way the app opens dark. index.html mirrors this before first paint.
+ * Theme: a saved toggle choice (handled by Mantine) wins; everyone else opens dark,
+ * whatever their system says (owner's call). index.html mirrors this before first paint.
  */
-const systemHasPreference =
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
-    (window.matchMedia('(prefers-color-scheme: light)').matches ||
-        window.matchMedia('(prefers-color-scheme: dark)').matches);
-const defaultColorScheme = systemHasPreference ? 'auto' : 'dark';
+const defaultColorScheme = 'dark';
 
 const AppContent = () => {
     const pinned = useHeadroom({ fixedAt: 120 });
