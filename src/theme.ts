@@ -17,6 +17,9 @@ export const theme = createTheme({
     defaultRadius: 'md',
     focusRing: 'auto',
     cursorType: 'pointer',
+    components: {
+        Anchor: { defaultProps: { c: 'mainBlue.8' } },
+    },
     colors: {
         mainPurple: [
             '#EBE5FD',

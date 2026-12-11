@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TextInput, TextInputProps, rem } from '@mantine/core';
+import { ActionIcon, TextInput, TextInputProps, rem } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -25,21 +25,19 @@ export function ProjectSearchInput({ onSearch, ...props }: ProjectSearchInputPro
 
     return (
         <TextInput
-            placeholder="Search Projects..."
+            placeholder="Search projects" aria-label="Search projects"
             radius="md"
             value={value}
             onChange={(event) => setValue(event.currentTarget.value)}
             onKeyDown={(event) => { if (event.key === 'Enter') submit(); }}
             rightSection={
-                <IconSearch
-                    style={{ width: rem(19), height: rem(19), cursor: 'pointer', color: 'var(--mantine-color-mainBlue-6)' }}
-                    stroke={3}
-                    onClick={submit}
-                />
+                <ActionIcon variant="subtle" color="mainBlue.8" aria-label="Search" onClick={submit}>
+                    <IconSearch style={{ width: rem(19), height: rem(19) }} stroke={2.5} />
+                </ActionIcon>
             }
             styles={(theme) => ({
                 input: {
-                    borderColor: theme.colors.mainBlue[6],
+                    borderColor: theme.colors.mainBlue[7],
                     borderWidth: 2,
                 },
                 section: {

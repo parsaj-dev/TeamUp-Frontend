@@ -9,12 +9,11 @@ import {
     Badge,
     Box,
     Button,
-    Center,
     Container,
     Divider,
     Flex,
     Group,
-    Loader,
+    Skeleton,
     Modal,
     Paper,
     ScrollArea,
@@ -27,7 +26,8 @@ import {
     useMantineTheme
 } from '@mantine/core';
 import {IconAlertCircle, IconArrowRight, IconClock, IconPencil, IconPhoto, IconPlus, IconX} from '@tabler/icons-react';
-import GradientBackground from '@components/shared/GradientBackground/GradientBackground';
+import { ApiErrorState } from '@components/shared/ApiErrorState/ApiErrorState';
+import { useDocumentTitle } from '../../../hooks/useDocumentTitle';
 import {useDisclosure} from '@mantine/hooks';
 import {apiClient} from '@utils/apiClient';
 import {getUserDisplayName} from '@utils/userDisplay';
@@ -67,15 +67,15 @@ function SectionCard({
                      }: SectionCardProps) {
     const displayShowAll = showAllLink && onShowAll && totalItemCount !== undefined && itemCount !== undefined && totalItemCount > itemCount;
     return (
-        <Paper withBorder radius="md" p="lg" shadow="sm">
+        <Paper withBorder radius="md" p="lg">
             <Stack gap="md">
                 <Group justify="space-between">
-                    <Title order={3} fw={500}>{title}</Title>
+                    <Title order={2} fz="h4" fw={600}>{title}</Title>
                     {/* Only show edit icon if it's own profile and onEdit is provided */}
-                    {isOwnProfile && onEdit && (<ActionIcon variant="filled" color="gray" onClick={onEdit}><IconPencil
+                    {isOwnProfile && onEdit && (<ActionIcon variant="default" aria-label={`Edit ${title.toLowerCase()}`} onClick={onEdit}><IconPencil
                         size={18}/></ActionIcon>)}
                 </Group>
-                <Divider color="black"/>
+                <Divider/>
                 {children}
                 {displayShowAll && (
                     <Button variant="transparent" color="dark" rightSection={<IconArrowRight size={16}/>} p={0}
@@ -419,26 +419,25 @@ export default function ProfilePage() {
         setProfileEditData(prev => ({...prev, [name]: value}));
     };
 
+    useDocumentTitle(profileUserData ? getUserDisplayName(profileUserData) || 'Profile' : 'Profile');
     const initialItemsToShow = 2;
 
     // --- Render Loading/Error States ---
-    if (isAuthLoading || !initialCheckComplete) {
-        return (<Center style={{height: '80vh'}}> <Loader color="mainBlue.6"/> </Center>);
-    }
-    // Don't check isAuthenticated here, allow viewing public profiles
-    if (isLoading) {
-        return (<Center style={{height: '80vh'}}> <Loader color="mainBlue.6"/> </Center>);
-    }
-    if (error && !profileUserData) {
-        return (<Container style={{paddingTop: '5vh'}}> <Alert icon={<IconAlertCircle size="1rem"/>}
-                                                               title="Error Loading Profile" color="red"
-                                                               radius="md"> {error} <Button
-            onClick={() => fetchData(true)} mt="sm">Retry</Button> </Alert> </Container>);
+    if (isAuthLoading || !initialCheckComplete || isLoading) {
+        return (
+            <Container size="md" py="xl">
+                <Stack gap="md" aria-busy="true" aria-label="Loading profile">
+                    <Skeleton height={190} /><Skeleton height={120} /><Skeleton height={120} />
+                </Stack>
+            </Container>
+        );
     }
     if (!profileUserData || !profileUserData.profile) {
-        return (<Container style={{paddingTop: '5vh'}}> <Alert icon={<IconAlertCircle size="1rem"/>}
-                                                               title="Profile Not Found" color="orange" radius="md"> The
-            requested user profile could not be loaded or does not exist. </Alert> </Container>);
+        return (
+            <Container size="md" py="xl">
+                <ApiErrorState message={error ?? 'Profile not found.'} onRetry={() => fetchData(true)} />
+            </Container>
+        );
     }
 
     // --- Destructure data ---
@@ -458,9 +457,8 @@ export default function ProfilePage() {
 
     // --- Render Main Content ---
     return (
-        <GradientBackground
-            gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%, rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
-            <Container mx="var(--page-gutter)" size="100%" style={{borderRadius: theme.radius.md}} p="xl">
+        <>
+            <Container size="md" py="xl">
                 {/* General Page Error */}
                 {error && !profileEditOpened && !skillsEditOpened && !interestsEditOpened && !experienceEditOpened && !portfolioProjectAddOpened && !portfolioProjectEditOpened && (
                     <Alert icon={<IconAlertCircle size="1rem"/>} title="Operation Error" color="red" radius="md"
@@ -494,22 +492,19 @@ export default function ProfilePage() {
                             <Group justify="space-between" align="flex-start" mt="md">
                                 <Stack gap="xs" style={{flexGrow: 1}}>
                                     <Group justify='space-between' wrap="nowrap">
-                                        <Title order={2} fw={500}>{displayName || 'User Name'}</Title>
+                                        <Title order={1} fz="h2" fw={600}>{displayName || 'Unnamed user'}</Title>
                                         {/* Only show edit icon if it's own profile */}
-                                        {isOwnProfile && <ActionIcon variant="subtle" color="gray"
+                                        {isOwnProfile && <ActionIcon variant="default" aria-label="Edit profile"
                                                                      onClick={handleOpenProfileEdit}><IconPencil
                                             size={18}/></ActionIcon>}
                                     </Group>
                                     <Group gap="sm">
-                                        {status && <Badge color="mainBlue.6" variant="filled" radius="xl"
-                                                          size="sm">{status}</Badge>}
-                                        {institution && <Text size="sm" c="dimmed">{institution}</Text>}
+                                        {status && <Badge color="mainBlue.6" variant="filled" radius="xl" size="md" tt="none">{status}</Badge>}
+                                        {institution && <Text size="sm" c="gray.7">{institution}</Text>}
                                     </Group>
-                                    {bio && <Text size="sm" c="dimmed" mt="xs" maw={500}>{bio}</Text>}
+                                    {bio && <Text size="sm" c="gray.8" mt="xs" maw={560}>{bio}</Text>}
                                 </Stack>
                                 {/* Only show message button if NOT own profile */}
-                                {!isOwnProfile && <Button color="mainBlue.6" radius="xl" mt={5} fw={400}
-                                                          style={{flexShrink: 0}}> Message </Button>}
                             </Group>
                         </Box>
                     </Paper>
@@ -519,13 +514,13 @@ export default function ProfilePage() {
                                  itemCount={initialItemsToShow} totalItemCount={skills.length}
                                  isOwnProfile={isOwnProfile}>
                         <Stack gap="md">
-                            {skills.length === 0 && <Text size="sm" c="dimmed">No skills added yet.</Text>}
+                            {skills.length === 0 && <Text size="sm" c="gray.7">No skills added yet.</Text>}
                             {skills.slice(0, initialItemsToShow).map((skill, index) => (
                                 <Stack key={skill.id} gap="xs"> <Title order={5}
                                                                        fw={500}>{skill.name}</Title> {skill.description &&
                                     <Text size="sm"
                                           c="black">{skill.description}</Text>} {index < initialItemsToShow - 1 && index < skills.length - 1 &&
-                                    <Divider color="black" mt="xs"/>} </Stack>))}
+                                    <Divider mt="xs"/>} </Stack>))}
                         </Stack>
                     </SectionCard>
 
@@ -534,13 +529,13 @@ export default function ProfilePage() {
                                  showAllLink itemCount={initialItemsToShow} totalItemCount={interests.length}
                                  isOwnProfile={isOwnProfile}>
                         <Stack gap="md">
-                            {interests.length === 0 && <Text size="sm" c="dimmed">No interests added yet.</Text>}
+                            {interests.length === 0 && <Text size="sm" c="gray.7">No interests added yet.</Text>}
                             {interests.slice(0, initialItemsToShow).map((interest, index) => (
                                 <Stack key={interest.id} gap="xs"> <Title order={5}
                                                                           fw={500}>{interest.name}</Title> {interest.description &&
                                     <Text size="sm"
                                           c="black">{interest.description}</Text>} {index < initialItemsToShow - 1 && index < interests.length - 1 &&
-                                    <Divider color="black" mt="xs"/>} </Stack>))}
+                                    <Divider mt="xs"/>} </Stack>))}
                         </Stack>
                     </SectionCard>
 
@@ -549,7 +544,7 @@ export default function ProfilePage() {
                                  showAllLink itemCount={initialItemsToShow} totalItemCount={workExperiences.length}
                                  isOwnProfile={isOwnProfile}>
                         <Stack gap="md">
-                            {workExperiences.length === 0 && <Text size="sm" c="dimmed">No experience added yet.</Text>}
+                            {workExperiences.length === 0 && <Text size="sm" c="gray.7">No experience added yet.</Text>}
                             {workExperiences.slice(0, initialItemsToShow).map((exp, index) => (
                                 <Stack key={exp.id} gap="xs">
                                     <Group justify="space-between">
@@ -558,10 +553,10 @@ export default function ProfilePage() {
                                         {/* Only show edit/delete icons if own profile */}
                                         {isOwnProfile && (
                                             <Group gap="xs">
-                                                <ActionIcon size="xs" variant="subtle"
+                                                <ActionIcon size="sm" variant="subtle" color="gray" aria-label={`Edit ${exp.workName}`}
                                                             onClick={() => handleOpenExperienceEdit(exp)}><IconPencil
                                                     size={14}/></ActionIcon>
-                                                <ActionIcon size="xs" variant="subtle" color="red"
+                                                <ActionIcon size="sm" variant="subtle" color="red" aria-label={`Delete ${exp.workName}`}
                                                             onClick={() => handleExperienceDelete(exp.id)}><IconX
                                                     size={14}/></ActionIcon>
                                             </Group>
@@ -570,7 +565,7 @@ export default function ProfilePage() {
                                     <Title order={5} fw={500}>{exp.workName}</Title>
                                     <Text size="sm" c="black">{exp.description}</Text>
                                     {index < initialItemsToShow - 1 && index < workExperiences.length - 1 &&
-                                        <Divider color="black" mt="xs"/>}
+                                        <Divider mt="xs"/>}
                                 </Stack>
                             ))}
                         </Stack>
@@ -579,12 +574,12 @@ export default function ProfilePage() {
             </Container>
 
             {/* --- Portfolio Projects Section --- */}
-            <Container mx="var(--page-gutter)" size="100%" mt="lg" p="xl" pt="0">
-                <Paper radius="md" p="lg" shadow="sm">
+            <Container size="md" pb="xl">
+                <Paper withBorder radius="md" p="lg">
                     <Stack gap="lg">
-                        <Title order={3} fw={500}>Portfolio Projects</Title>
+                        <Title order={2} fz="h4" fw={600}>Portfolio projects</Title>
                         {portfolioProjects.length === 0 &&
-                            <Text size="sm" c="dimmed">No portfolio projects added yet.</Text>}
+                            <Text size="sm" c="gray.7">No portfolio projects added yet.</Text>}
                         {portfolioProjects.map((project) => (
                             <Paper key={project.id} withBorder radius="md" p="lg" shadow="xs"
                                    style={{position: 'relative'}}>
@@ -600,8 +595,7 @@ export default function ProfilePage() {
                                     <Stack gap="md" style={{flex: 1}}>
                                         <Title order={4} fw={500}>{project.title}</Title>
                                         <Group gap="xs"> {project.tags?.map(tag => (
-                                            <Badge key={tag} color="mainBlue.6" variant="light" radius="sm"
-                                                   size="sm">{tag}</Badge>))} </Group>
+                                            <Badge key={tag} color="gray" c="gray.8" variant="light" radius="sm" tt="none">{tag}</Badge>))} </Group>
                                         <Text size="sm" c="black" lineClamp={3}>{project.description}</Text>
                                     </Stack>
                                     <Box w={200} miw={150}>
@@ -634,7 +628,7 @@ export default function ProfilePage() {
                         {/* Only show add button if own profile */}
                         {isOwnProfile &&
                             <Button variant='outline' color='mainBlue.6' onClick={handleOpenPortfolioProjectAdd}
-                                    leftSection={<IconPlus size={16}/>} radius="md"> Add Portfolio Project </Button>}
+                                    leftSection={<IconPlus size={16}/>} radius="md"> Add portfolio project </Button>}
                     </Stack>
                 </Paper>
             </Container>
@@ -682,7 +676,7 @@ export default function ProfilePage() {
                 <ScrollArea h={400}> <Stack gap="md"> {(profileUserData?.profile?.skills || []).map((skill, index) => (
                     <React.Fragment key={skill.id}> <Stack gap="xs"> <Title order={5} fw={500}>{skill.name}</Title>
                         <Text size="sm" c="black">{skill.description || 'No description provided.'}</Text>
-                    </Stack> {index < (profileUserData?.profile?.skills?.length || 0) - 1 && <Divider color="black"/>}
+                    </Stack> {index < (profileUserData?.profile?.skills?.length || 0) - 1 && <Divider/>}
                     </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end' mt="md"><Button
                 variant="default" onClick={closeSkillsShowAll}>Close</Button></Group>
             </Modal>
@@ -710,7 +704,7 @@ export default function ProfilePage() {
                                                                                fw={500}>{interest.name}</Title> <Text
                         size="sm" c="black">{interest.description || 'No description provided.'}</Text>
                     </Stack> {index < (profileUserData?.profile?.interests?.length || 0) - 1 &&
-                        <Divider color="black"/>} </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end'
+                        <Divider/>} </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end'
                                                                                                      mt="md"><Button
                 variant="default" onClick={closeInterestsShowAll}>Close</Button></Group>
             </Modal>
@@ -748,7 +742,7 @@ export default function ProfilePage() {
                                                                                          fw={500}>{exp.workName}</Title>
                         <Text size="sm" c="black">{exp.description}</Text>
                     </Stack> {index < (profileUserData?.profile?.workExperiences?.length || 0) - 1 &&
-                        <Divider color="black"/>} </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end'
+                        <Divider/>} </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end'
                                                                                                      mt="md"><Button
                 variant="default" onClick={closeExperienceShowAll}>Close</Button></Group>
             </Modal>
@@ -779,14 +773,14 @@ export default function ProfilePage() {
                                                                                           backgroundColor: theme.colors.gray[0]
                                                                                       }}> <IconPhoto size="3rem"
                                                                                                      color={theme.colors.gray[5]}/>
-                        <Text size="sm" c="dimmed" mt="xs">Image Upload Not Implemented</Text> </Paper> </Box> <Group
+                        <Text size="sm" c="gray.7" mt="xs">Image Upload Not Implemented</Text> </Paper> </Box> <Group
                         justify="flex-end" mt="md"> <Button color="mainBlue.6" variant="outline"
                                                             onClick={closePortfolioProjectEdit}
                                                             disabled={isSavingEditedPortfolioProject}>Cancel</Button>
                         <Button color="mainBlue.6" onClick={handlePortfolioProjectEditSave}
                                 loading={isSavingEditedPortfolioProject}>Save Changes</Button> </Group> </Stack>)}
             </Modal>
-            <Modal opened={portfolioProjectAddOpened} onClose={closePortfolioProjectAdd} title="Add Portfolio Project"
+            <Modal opened={portfolioProjectAddOpened} onClose={closePortfolioProjectAdd} title="Add portfolio project"
                    centered size="lg" radius="md">
                 <Stack> {portfolioAddModalError &&
                     <Alert color="red" title="Save Error" icon={<IconAlertCircle size="1rem"/>} withCloseButton
@@ -813,7 +807,7 @@ export default function ProfilePage() {
                                                                                           backgroundColor: theme.colors.gray[0]
                                                                                       }}> <IconPhoto size="3rem"
                                                                                                      color={theme.colors.gray[5]}/>
-                        <Text size="sm" c="dimmed" mt="xs">Image Upload Not Implemented</Text> </Paper> </Box> <Group
+                        <Text size="sm" c="gray.7" mt="xs">Image Upload Not Implemented</Text> </Paper> </Box> <Group
                         justify="flex-end" mt="md"> <Button color="mainBlue.6" variant="outline"
                                                             onClick={closePortfolioProjectAdd}
                                                             disabled={isSavingNewPortfolioProject}>Cancel</Button>
@@ -821,7 +815,7 @@ export default function ProfilePage() {
                                 loading={isSavingNewPortfolioProject}>Add Project</Button> </Group> </Stack>
             </Modal>
 
-        </GradientBackground>
+        </>
     );
 }
 

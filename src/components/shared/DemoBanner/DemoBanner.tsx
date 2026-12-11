@@ -1,36 +1,28 @@
 import { useState } from 'react';
-import { Badge, ActionIcon, Group, Box } from '@mantine/core';
+import { ActionIcon, Group, Text } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 import { useAuth } from '@contexts/AuthContext';
 
 const DISMISSED_KEY = 'demoBannerDismissed';
 
+/** Shown while signed in to the shared demo account, so visitors know what they are looking at. */
 export function DemoBanner() {
     const { userDetails } = useAuth();
-    const [dismissed, setDismissed] = useState(
-        () => sessionStorage.getItem(DISMISSED_KEY) === 'true'
-    );
+    const [dismissed, setDismissed] = useState(() => sessionStorage.getItem(DISMISSED_KEY) === 'true');
 
     const demoEmail = import.meta.env.VITE_DEMO_EMAIL;
-    const isDemo = demoEmail && userDetails?.email === demoEmail;
-
-    if (!isDemo || dismissed) return null;
-
-    const handleDismiss = () => {
-        sessionStorage.setItem(DISMISSED_KEY, 'true');
-        setDismissed(true);
-    };
+    if (!demoEmail || userDetails?.email !== demoEmail || dismissed) return null;
 
     return (
-        <Box style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1000 }}>
-            <Group gap={6} p="xs" bg="blue.1" style={{ borderRadius: 999, boxShadow: '0 2px 8px rgba(0,0,0,0.12)' }}>
-                <Badge color="blue" variant="white" radius="xl" size="md">
-                    Demo mode
-                </Badge>
-                <ActionIcon variant="subtle" color="blue" size="sm" onClick={handleDismiss} aria-label="Dismiss">
-                    <IconX size={12} />
-                </ActionIcon>
-            </Group>
-        </Box>
+        <Group justify="space-between" wrap="nowrap" gap="sm" px="md" py={6} bg="mainBlue.0" data-testid="demo-banner"
+               style={{ borderBottom: '1px solid var(--mantine-color-mainBlue-2)', marginInline: 'calc(var(--page-gutter) * -1)' }}>
+            <Text fz="sm" c="dark.9">You are using the shared demo account. Anything you change is visible to other visitors.</Text>
+            <ActionIcon
+                variant="subtle" color="dark" size="sm" aria-label="Dismiss demo notice"
+                onClick={() => { sessionStorage.setItem(DISMISSED_KEY, 'true'); setDismissed(true); }}
+            >
+                <IconX size={14} />
+            </ActionIcon>
+        </Group>
     );
 }

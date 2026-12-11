@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
-import {
-    Paper, Stack, Title, Text, TextInput, Group, PasswordInput,
-} from '@mantine/core';
-import styles from './LogInPage.module.css';
-import RoundedButton from "@components/shared/RoundedButton/RoundedButton.tsx";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Anchor, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { signIn } from 'aws-amplify/auth';
-import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx";
 
 interface LogInData {
     email?: string;
@@ -107,30 +102,28 @@ export default function LogInPage() {
     };
     // --- END MODIFIED ---
 
-    const handleCancel = () => { navigate("/"); };
+    const submit = (e: React.FormEvent) => {
+        e.preventDefault();
+        handleLogin();
+    };
 
     return (
-        <GradientBackground className={styles.container}
-                            gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%, rgba(55, 197, 231, 0.3) 35%,
-                             rgba(255, 255, 255, 1) 100%">
-            <Paper my="xl" px="clamp(20px, 5vw, 32px)" shadow="sm" w="min(600px, calc(100vw - 32px))" radius="lg" pt="50px" pb="40px">
-                <Stack justify="flex-end" align="center" mt="lg" mb="xl" pb="xs">
-                    <Title order={2} size="30px" fw={600}>Sign In</Title>
-                    {/* Display message from confirmation page if present */}
-                    <Text size="15px" lh="1.5" ta="center">
-                        {displayMessage}
+        <Container size={440} py="xl">
+            <Paper withBorder radius="md" p="xl" component="form" onSubmit={submit} noValidate>
+                <Stack gap="md">
+                    <div>
+                        <Title order={1} fz="h2">Sign in</Title>
+                        {displayMessage && <Text c="gray.8" fz="sm" mt={4} role="status">{displayMessage}</Text>}
+                    </div>
+                    <TextInput label="Email" name="email" type="email" autoComplete="email" required value={email} onChange={handleInputChange} error={errors.email} />
+                    <PasswordInput label="Password" name="password" autoComplete="current-password" required value={password} onChange={handleInputChange} error={errors.password} />
+                    {errors.apiError && <Text c="red.8" fz="sm" role="alert">{errors.apiError}</Text>}
+                    <Button type="submit" loading={isSubmitting} fullWidth>Sign in</Button>
+                    <Text fz="sm" c="gray.8" ta="center">
+                        New to TeamUp? <Anchor component={Link} to="/SignUp" fz="sm">Create an account</Anchor>
                     </Text>
                 </Stack>
-                <Stack mt="xl" gap="xl">
-                    <TextInput variant="unstyled" label="Email" placeholder="Enter your email" name="email" type="email" required value={email} onChange={handleInputChange} error={errors.email} classNames={{ wrapper: styles.inputWrapper }} />
-                    <PasswordInput variant="unstyled" label="Password" placeholder="Enter your password" name="password" required value={password} onChange={handleInputChange} error={errors.password} classNames={{ wrapper: styles.inputWrapper, innerInput: styles.passwordInnerInput }} />
-                    {errors.apiError && <Text c="red" size="sm" ta="center">{errors.apiError}</Text>}
-                </Stack>
-                <Group justify="space-between" mt="100px">
-                    <RoundedButton color="mainBlue.6" textColor="mainBlue.6" variant="outline" size="md" fw="400" w="110px" borderWidth="2" onClick={handleCancel} disabled={isSubmitting}> Cancel </RoundedButton>
-                    <RoundedButton color="mainBlue.6" textColor="white" variant="filled" size="md" fw="500" w="110px" borderWidth="2" onClick={handleLogin} loading={isSubmitting} disabled={isSubmitting}> Log In </RoundedButton>
-                </Group>
             </Paper>
-        </GradientBackground>
+        </Container>
     );
 }

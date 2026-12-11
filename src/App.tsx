@@ -15,12 +15,7 @@ const AppContent = () => {
     const pinned = useHeadroom({ fixedAt: 120 });
     const location = useLocation();
 
-    const routesWithoutNavbar = ['/login',];
-    const shouldShowNavbar = !routesWithoutNavbar.includes(location.pathname);
-    const routesWithoutFooter = ['/login',];
-    const shouldShowFooter = !routesWithoutFooter.includes(location.pathname);
-
-    // Temporary for CapCon
+    // The CapCon page is a standalone showcase without the app shell.
     const standaloneRoutes = ['/CapCon'];
     const isStandalone = standaloneRoutes.some(route =>
         location.pathname === route || location.pathname.startsWith(`${route}/`)
@@ -29,7 +24,6 @@ const AppContent = () => {
     if (isStandalone) {
         return <AppRouter />;
     }
-    // End of temporary for CapCon
 
     return (
         <AppShell
@@ -39,9 +33,9 @@ const AppContent = () => {
                 offset: false
             }}
             padding="md"
-            footer={shouldShowFooter ? {height: 60 } : {height: 0}}
+            footer={{ height: 60 }}
         >
-            {shouldShowNavbar && <NavBar />}
+            <NavBar />
             <AppShell.Main px="var(--page-gutter)" pt={`calc(60px + var(--mantine-spacing-xs))`} pb="0">
                 <DemoBanner />
                 <AppRouter />
