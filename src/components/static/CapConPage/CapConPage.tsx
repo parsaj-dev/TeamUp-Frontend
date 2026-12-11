@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Text, Button, Image } from '@mantine/core';
 import classes from './CapConPage.module.css';
-import { IconBrandLinkedinFilled, IconBrandFigma, IconWorld } from '@tabler/icons-react';
+import { IconBrandLinkedinFilled, IconBrandFigma } from '@tabler/icons-react';
 
 // Wave decoration for header
 const HeaderWave = () => (
@@ -78,18 +78,6 @@ const CapConPage: React.FC = () => {
                             Figma Prototype - Mobile
                         </Button>
 
-
-                        <Button
-                            component="a"
-                            href="https://TeamUpSAIT.tech/landing"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            py="1px"
-                            className={classes.headerButton}
-                            leftSection={<IconWorld size={18} />}
-                        >
-                            Our Website - Desktop
-                        </Button>
                     </Box>
 
                     <HeaderWave />
@@ -115,7 +103,8 @@ const CapConPage: React.FC = () => {
                                         justifyContent: 'center'
                                     }}>
                                         <Image
-                                            src={`/${member.name}.png`}
+                                            src={`/team-${member.name.toLowerCase().replace(' ', '-')}.webp`}
+                                            loading="lazy"
                                             alt={member.name}
                                             style={{
                                                 width: '140%',

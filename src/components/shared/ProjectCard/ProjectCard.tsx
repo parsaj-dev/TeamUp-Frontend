@@ -51,11 +51,7 @@ export function ProjectCard({
 
     const openProject = (e: React.MouseEvent) => {
         e.stopPropagation();
-        if (id) {
-            navigate(`/project/${id}`);
-        } else {
-            console.warn('ProjectCard: Missing project ID, cannot navigate.');
-        }
+        if (id) navigate(`/project/${id}`);
     };
 
     // --- Mentor Badge Logic ---

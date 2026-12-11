@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -61,7 +62,6 @@ export default function DiscoverPage() {
 
     // --- Fetch Skills for Dropdown ---
     const fetchSkills = useCallback(async () => {
-        console.log('[DiscoverPage] Fetching skills for filter...');
         setIsLoadingSkills(true);
         setSkillsError(null);
         try {
@@ -69,7 +69,6 @@ export default function DiscoverPage() {
             const skillOptions = skillsData.map(skill => ({ value: skill.name, label: skill.name }));
             setAllSkills([{ value: '', label: 'Any Skill' }, ...skillOptions]);
         } catch (err: any) {
-            console.error("Error fetching skills:", err);
             setSkillsError("Could not load skills filter.");
             setAllSkills([{ value: '', label: 'Error loading skills' }]);
         } finally {
@@ -84,14 +83,12 @@ export default function DiscoverPage() {
             setRecommendedProjects([]);
             return;
         }
-        console.log('[DiscoverPage] Fetching recommendations...');
         setIsLoadingRecommendations(true);
         setRecommendationsError(null);
         try {
             const response = await apiClient<RecommendedProjectDto[]>('/recommendations/projects');
             setRecommendedProjects(response);
         } catch (err: any) {
-            console.error("Error fetching recommendations:", err);
             if (err.status !== 401) {
                 setRecommendationsError("Could not load recommendations at this time.");
             }
@@ -105,7 +102,6 @@ export default function DiscoverPage() {
     const fetchProjects = useCallback(async () => {
         // --- Check for "Closed" status filter ---
         if (projectStatus === 'Closed') {
-            console.log("[DiscoverPage] 'Closed' status selected. Skipping API call and clearing results.");
             setSearchResults([]);
             setIsLoadingSearch(false); // Ensure loading stops
             setSearchError(null); // Clear any previous errors
@@ -120,12 +116,6 @@ export default function DiscoverPage() {
             return;
         }
 
-        console.log("Fetching relevant projects with:", {
-            search: searchTermFromUrl,
-            skill: selectedSkill || undefined,
-            tag: selectedTag || undefined,
-            mentorRequest: mentoringFeedback || undefined,
-        });
         setIsLoadingSearch(true); // Set loading true *after* the "Closed" check
         setSearchError(null);
 
@@ -144,8 +134,7 @@ export default function DiscoverPage() {
             const response = await apiClient<{ projects: ProjectDto[], total: number }>(`/projects?${params}`);
             setSearchResults(response.projects);
         } catch (err: any) {
-            console.error("Error fetching search results:", err);
-            setSearchError(err.data?.message || err.message || "Failed to fetch projects.");
+            setSearchError(getErrorMessage(err, "Failed to fetch projects."));
             setSearchResults([]);
         } finally {
             setIsLoadingSearch(false);

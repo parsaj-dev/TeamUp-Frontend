@@ -33,7 +33,6 @@ export default function ConfirmSignUpPage() {
 
     useEffect(() => {
         if (!username) {
-            console.error("[ConfirmSignUpPage] Username not found in location state. Redirecting to sign up.");
             navigate('/signup', { replace: true, state: { error: 'Verification requires a username.' } });
         }
     }, [username, navigate]);
@@ -64,13 +63,11 @@ export default function ConfirmSignUpPage() {
         setResendMessage('');
 
         try {
-            console.log('[ConfirmSignUpPage] Attempting Cognito confirmSignUp for:', username);
             await confirmSignUp({
                 username: username,
                 confirmationCode: code,
             });
 
-            console.log('[ConfirmSignUpPage] Account confirmed successfully!');
             // --- CHANGE: Navigate to LOGIN page, passing state to indicate next step ---
             navigate('/login', {
                 replace: true, // Replace history entry
@@ -86,8 +83,7 @@ export default function ConfirmSignUpPage() {
             // --- END CHANGE ---
 
         } catch (error: any) {
-            console.error('[ConfirmSignUpPage] Cognito Confirmation failed:', error);
-            let apiErrorMessage = 'Confirmation failed. Please check the code and try again.';
+            let apiErrorMessage: string;
             if (error.name === 'CodeMismatchException') { apiErrorMessage = 'Invalid verification code.'; }
             else if (error.name === 'ExpiredCodeException') { apiErrorMessage = 'Verification code has expired. Please request a new one.'; }
             else if (error.name === 'UserNotFoundException') { apiErrorMessage = 'User not found. Please sign up again.'; }
@@ -103,11 +99,9 @@ export default function ConfirmSignUpPage() {
         if (isResending || !username) return;
         setIsResending(true); setResendMessage(''); setErrors(prev => ({ ...prev, apiError: null }));
         try {
-            console.log('[ConfirmSignUpPage] Attempting Cognito resendSignUpCode for:', username);
             await resendSignUpCode({ username: username });
             setResendMessage('Verification code resent successfully. Check your email.');
         } catch (error: any) {
-            console.error('[ConfirmSignUpPage] Cognito Resend code failed:', error);
             setResendMessage(`Failed to resend code: ${error.message || 'Please try again later.'}`);
         } finally { setIsResending(false); }
     };
@@ -135,7 +129,7 @@ export default function ConfirmSignUpPage() {
                     <Anchor component="button" type="button" onClick={handleChangeEmail} size="sm"> Click here </Anchor>
                     {' '}if this is not the correct email address.
                 </Text>
-                <PinInput type="number" length={6} size={isNarrow ? 'sm' : 'lg'} value={code} onChange={handleCodeChange} error={!!errors.code || !!errors.apiError} autoFocus aria-label="Verification Code" />
+                <PinInput type="number" length={6} size={isNarrow ? 'sm' : 'lg'} value={code} onChange={handleCodeChange} error={!!errors.code || !!errors.apiError} aria-label="Verification Code" />
                 {errors.code && <Text c="red" size="sm" ta="center" mt="xs">{errors.code}</Text>}
                 {errors.apiError && <Text c="red" size="sm" ta="center" mt="xs">{errors.apiError}</Text>}
                 {resendMessage && <Text c={resendMessage.startsWith('Failed') ? 'red' : 'green'} size="sm" ta="center" mt="xs">{resendMessage}</Text>}

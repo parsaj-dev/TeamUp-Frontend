@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@utils/apiClient';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -88,7 +89,6 @@ export function CreateProjectForm() {
     const handleCreate = async () => {
         setError(null);
         if (!validateForm()) {
-            console.log("Form validation failed:", validationErrors);
             return;
         }
         setIsSubmitting(true);
@@ -108,11 +108,9 @@ export function CreateProjectForm() {
             milestones: milestonesToSend.length > 0 ? milestonesToSend : undefined,
         };
 
-        console.log('Submitting project creation payload:', payload);
 
         try {
             const newProject = await apiClient<ProjectDto>('/projects', { method: 'POST', body: payload });
-            console.log('Project created successfully:', newProject);
             navigate('/my-projects', {
                 replace: true,
                 state: {
@@ -121,8 +119,7 @@ export function CreateProjectForm() {
                 }
             });
         } catch (err: any) {
-            console.error('Project creation failed:', err);
-            setError(err.data?.message || err.message || 'Failed to create project. Please try again.');
+            setError(getErrorMessage(err, 'Failed to create project. Please try again.'));
             setIsSubmitting(false);
         }
     };

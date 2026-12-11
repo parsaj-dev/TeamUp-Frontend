@@ -14,11 +14,11 @@ import React from 'react';
 
 // Mock data for team members
 const teamMembers = [
-    { name: 'Shubo Zhang', role: 'Graphic Designer', avatarUrl: '/Shubo Zhang.png' },
-    { name: 'Yunna Jeon', role: 'UX/UI Designer', avatarUrl: '/Yunna Jeon.png' },
-    { name: 'Danika Lieu', role: 'Interactive Designer', avatarUrl: '/Danika Lieu.png' },
-    { name: 'Yeonseo Hong', role: 'User Experience/Interface Designer', avatarUrl: '/Yeonseo Hong.png' },
-    { name: 'Parsa Jafari', role: 'Software Developer', avatarUrl: '/Parsa Jafari.png' },
+    { name: 'Shubo Zhang', role: 'Graphic Designer', avatarUrl: '/team-shubo-zhang.webp' },
+    { name: 'Yunna Jeon', role: 'UX/UI Designer', avatarUrl: '/team-yunna-jeon.webp' },
+    { name: 'Danika Lieu', role: 'Interactive Designer', avatarUrl: '/team-danika-lieu.webp' },
+    { name: 'Yeonseo Hong', role: 'User Experience/Interface Designer', avatarUrl: '/team-yeonseo-hong.webp' },
+    { name: 'Parsa Jafari', role: 'Software Developer', avatarUrl: '/team-parsa-jafari.webp' },
 ];
 
 // Gradient Background Component
@@ -74,6 +74,8 @@ export default function AboutUsPage() {
                                         size={100}
                                         radius="50%"
                                         color="gray.3"
+                                        alt={member.name}
+                                        imageProps={{ loading: 'lazy', width: 100, height: 100 }}
                                     >
                                         {!member.avatarUrl && <IconPhoto size="3rem" color={theme.colors.gray[6]} />}
                                     </Avatar>

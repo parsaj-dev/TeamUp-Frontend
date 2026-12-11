@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import {
     Container, Stack, Title, Text, Group, Avatar, Button, Divider,
@@ -40,7 +41,6 @@ export default function MyApplicationsPage() {
         }
         setIsLoadingApplications(true);
         setApplicationsError(null);
-        console.log(`Fetching applications: filter=${activeTab}, projectId=${selectedProjectId}`);
         try {
             const queryParams: FindApplicationsQueryDto = {
                 filter: activeTab,
@@ -54,9 +54,8 @@ export default function MyApplicationsPage() {
             const data = await apiClient<{ applications: ApplicationDto[], total: number }>(`/applications?${params}`);
             setApplications(data.applications);
         } catch (err: any) {
-            console.error('[MyApplicationsPage] Error fetching applications:', err);
             // Ensure the error message reflects the actual backend response if available
-            setApplicationsError(err.data?.message || err.message || 'Failed to load applications.');
+            setApplicationsError(getErrorMessage(err, 'Failed to load applications.'));
             setApplications([]);
         } finally {
             setIsLoadingApplications(false);
@@ -74,7 +73,6 @@ export default function MyApplicationsPage() {
                 ...projects.map(p => ({ value: p.id, label: p.title }))
             ]);
         } catch (err) {
-            console.error("Failed to fetch projects for filter dropdown:", err);
             setProjectOptions([{ value: '', label: 'All projects' }]);
         } finally {
             setIsLoadingProjects(false);
@@ -108,8 +106,7 @@ export default function MyApplicationsPage() {
             await apiClient<ApplicationDto>(`/applications/${applicationId}/status`, { method: 'PATCH', body: payload });
             fetchApplications();
         } catch (err: any) {
-            console.error(`[MyApplicationsPage] Error ${status.toLowerCase()}ing application ${applicationId}:`, err);
-            setApplicationsError(err.data?.message || err.message || `Failed to ${status.toLowerCase()} application.`);
+            setApplicationsError(getErrorMessage(err, `Failed to ${status.toLowerCase()} application.`));
         } finally {
             setIsProcessingAction(null);
         }

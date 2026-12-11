@@ -27,7 +27,6 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
     // Redirect only if initial check is complete AND user is not authenticated
     if (initialCheckComplete && !isAuthenticated) {
-        console.log('[ProtectedRoute] Initial check complete, not authenticated, redirecting to login.');
         return <Navigate to={redirectPath} state={{ from: location }} replace />;
     }
 

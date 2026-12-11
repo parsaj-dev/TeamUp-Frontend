@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@utils/apiClient';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
     Paper, Title, Text, Button, Group, Stack, Divider, ActionIcon, Box, Flex, rem, Avatar,
@@ -97,7 +98,6 @@ function MyProjectList({ onSelectProject, selectedProjectId }: MyProjectListProp
 
     // Fetch projects associated with the current user
     const fetchMyProjects = useCallback(async () => {
-        console.log('[MyProjectList] Fetching projects...', { selectedProjectId });
         setIsLoading(true); setError(null);
         try {
             const data = await apiClient<ProjectDto[]>('/projects/me');
@@ -107,11 +107,9 @@ function MyProjectList({ onSelectProject, selectedProjectId }: MyProjectListProp
             if (onSelectProject && data.length > 0 && !hasAutoSelectedRef.current) {
                 if (selectedProjectId) {
                     // The Dashboard already has a selection (likely from navigation state)
-                    console.log(`[MyProjectList] Dashboard already has selection: ${selectedProjectId}`);
                     hasAutoSelectedRef.current = true;
                 } else {
                     // No selection, select the first project
-                    console.log('[MyProjectList] Auto-selecting first project');
                     onSelectProject(data[0].id);
                     hasAutoSelectedRef.current = true;
                 }
@@ -119,8 +117,7 @@ function MyProjectList({ onSelectProject, selectedProjectId }: MyProjectListProp
                 onSelectProject(null); // Inform parent if no projects
             }
         } catch (err: any) {
-            console.error('[MyProjectList] Error fetching projects:', err);
-            setError(err.data?.message || err.message || 'Failed to load projects.');
+            setError(getErrorMessage(err, 'Failed to load projects.'));
             if (onSelectProject) onSelectProject(null); // Inform parent on error
         } finally {
             setIsLoading(false);
@@ -145,7 +142,6 @@ function MyProjectList({ onSelectProject, selectedProjectId }: MyProjectListProp
             onSelectProject(projectId);
         } else {
             // If used elsewhere (like Landing Page), navigate to Dashboard with state
-            console.log(`[MyProjectList] Navigating to Dashboard for project: ${projectId}`);
             navigate('/my-projects', { state: { selectedProjectId: projectId } });
         }
     };

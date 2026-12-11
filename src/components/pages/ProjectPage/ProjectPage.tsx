@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import {
     Avatar, Badge, Box, Button, Container, Group, Paper, SimpleGrid, Stack, Text, Title,
@@ -36,14 +37,12 @@ export default function ProjectPage() {
             setIsLoading(false);
             return;
         }
-        console.log(`[ProjectPage] Fetching project data for ID: ${projectId}`);
         setIsLoading(true); setError(null);
         try {
             const data = await apiClient<ProjectDto>(`/projects/${projectId}`);
             setProjectData(data);
         } catch (err: any) {
-            console.error('[ProjectPage] Error fetching project data:', err);
-            setError(err.data?.message || err.message || 'Failed to load project details.');
+            setError(getErrorMessage(err, 'Failed to load project details.'));
         } finally {
             setIsLoading(false);
         }
@@ -55,15 +54,12 @@ export default function ProjectPage() {
             setIsBookmarked(false); // Ensure it's false if not logged in or check not complete
             return;
         }
-        console.log(`[ProjectPage] Fetching initial bookmark status for project: ${projectId}`);
         try {
             const bookmarks = await apiClient<BookmarkDto[]>('/users/me/bookmarks');
             const bookmarked = bookmarks.some(b => b.projectId === projectId);
             setIsBookmarked(bookmarked);
-            console.log(`[ProjectPage] Project ${projectId} is initially bookmarked: ${bookmarked}`);
         } catch (err: any) {
             // Don't block page load for bookmark status error, just log it
-            console.error('[ProjectPage] Error fetching initial bookmark status:', err);
             setIsBookmarked(false); // Assume not bookmarked on error
         }
     }, [projectId, isAuthenticated, initialCheckComplete]);
@@ -87,7 +83,6 @@ export default function ProjectPage() {
             return;
         }
         setIsApplying(true); setError(null);
-        console.log(`[ProjectPage] Applying to project: ${projectId}`);
         try {
             // Use empty object {} for body as CreateApplicationDto is optional/empty
             await apiClient<ApplicationDto>(`/applications/apply/${projectId}`, {
@@ -96,8 +91,7 @@ export default function ProjectPage() {
             });
             navigate('/submitted', { state: { action: 'Applied' } });
         } catch (err: any) {
-            console.error('[ProjectPage] Error applying to project:', err);
-            setError(err.data?.message || err.message || 'Failed to submit application.');
+            setError(getErrorMessage(err, 'Failed to submit application.'));
             setIsApplying(false);
         }
         // No finally block needed for setIsApplying(false) here because we navigate away on success
@@ -111,7 +105,6 @@ export default function ProjectPage() {
         }
         setIsBookmarking(true); setError(null);
         const currentBookmarkStatus = isBookmarked; // Store current status before API call
-        console.log(`[ProjectPage] Toggling bookmark for project: ${projectId}. Currently bookmarked: ${currentBookmarkStatus}`);
         try {
             if (currentBookmarkStatus) {
                 // --- Unbookmark ---
@@ -119,19 +112,16 @@ export default function ProjectPage() {
                     method: 'DELETE',
                 });
                 setIsBookmarked(false);
-                console.log('[ProjectPage] Bookmark removed.');
             } else {
                 // --- Bookmark ---
                 await apiClient<BookmarkDto>(`/users/me/bookmarks/project/${projectId}`, {
                     method: 'POST',
                 });
                 setIsBookmarked(true);
-                console.log('[ProjectPage] Bookmark added.');
             }
         } catch (err: any) {
-            console.error('[ProjectPage] Error toggling bookmark:', err);
             // Handle potential errors (e.g., 404 on delete if already removed)
-            setError(err.data?.message || err.message || 'Failed to update bookmark.');
+            setError(getErrorMessage(err, 'Failed to update bookmark.'));
             // Optionally revert optimistic UI update: setIsBookmarked(currentBookmarkStatus);
         } finally {
             setIsBookmarking(false);

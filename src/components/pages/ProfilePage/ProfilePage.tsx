@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@utils/apiClient';
 import React, {useCallback, useEffect, useState} from 'react';
 import {useParams} from 'react-router-dom';
 import {
@@ -175,19 +176,16 @@ export default function ProfilePage() {
         try {
             let data: UserDto;
             if (isOwn && isAuthenticated) {
-                console.log(`[ProfilePage] Fetching own profile (/users/me)`);
                 data = await apiClient<UserDto>('/users/me');
             } else {
-                console.log(`[ProfilePage] Fetching profile for user ID: ${profileUserId}`);
                 data = await apiClient<UserDto>(`/users/${profileUserId}`);
             }
             setProfileUserData(data);
         } catch (err: any) {
-            console.error(`[ProfilePage] Error fetching profile data for ${profileUserId}:`, err);
             if (err.status === 404) {
                 setError("Profile not found.");
             } else {
-                setError(err.data?.message || err.message || 'Failed to load profile data.');
+                setError(getErrorMessage(err, 'Failed to load profile data.'));
             }
             setProfileUserData(null); // Clear data on error
         } finally {
@@ -263,7 +261,7 @@ export default function ProfilePage() {
             closeProfileEdit();
             fetchData(false);
         } catch (err: any) {
-            setProfileModalError(err.data?.message || err.message || 'Failed to save profile information.');
+            setProfileModalError(getErrorMessage(err, 'Failed to save profile information.'));
         } finally {
             setIsSavingProfile(false);
         }
@@ -276,7 +274,7 @@ export default function ProfilePage() {
             closeSkillsEdit();
             fetchData(false);
         } catch (err: any) {
-            setSkillsModalError(err.data?.message || err.message || 'Failed to save skills.');
+            setSkillsModalError(getErrorMessage(err, 'Failed to save skills.'));
         } finally {
             setIsSavingSkills(false);
         }
@@ -289,7 +287,7 @@ export default function ProfilePage() {
             closeInterestsEdit();
             fetchData(false);
         } catch (err: any) {
-            setInterestsModalError(err.data?.message || err.message || 'Failed to save interests.');
+            setInterestsModalError(getErrorMessage(err, 'Failed to save interests.'));
         } finally {
             setIsSavingInterests(false);
         }
@@ -320,7 +318,7 @@ export default function ProfilePage() {
             closeExperienceEdit();
             fetchData(false);
         } catch (err: any) {
-            setExperienceModalError(err.data?.message || err.message || 'Failed to save experience.');
+            setExperienceModalError(getErrorMessage(err, 'Failed to save experience.'));
         } finally {
             setIsSavingExperience(false);
         }
@@ -332,7 +330,7 @@ export default function ProfilePage() {
             await apiClient<void>(`/profiles/me/work-experiences/${experienceId}`, {method: 'DELETE'});
             fetchData(false);
         } catch (err: any) {
-            setExperienceModalError(err.data?.message || err.message || 'Failed to delete experience.');
+            setExperienceModalError(getErrorMessage(err, 'Failed to delete experience.'));
         } finally {
             setIsSavingExperience(false);
         }
@@ -355,7 +353,7 @@ export default function ProfilePage() {
             closePortfolioProjectAdd();
             fetchData(false);
         } catch (err: any) {
-            setPortfolioAddModalError(err.data?.message || err.message || 'Failed to add portfolio project.');
+            setPortfolioAddModalError(getErrorMessage(err, 'Failed to add portfolio project.'));
         } finally {
             setIsSavingNewPortfolioProject(false);
         }
@@ -382,7 +380,7 @@ export default function ProfilePage() {
             closePortfolioProjectEdit();
             fetchData(false);
         } catch (err: any) {
-            setPortfolioEditModalError(err.data?.message || err.message || 'Failed to update portfolio project.');
+            setPortfolioEditModalError(getErrorMessage(err, 'Failed to update portfolio project.'));
         } finally {
             setIsSavingEditedPortfolioProject(false);
         }
@@ -397,7 +395,7 @@ export default function ProfilePage() {
                 closePortfolioProjectEdit();
             }
         } catch (err: any) {
-            setPortfolioEditModalError(err.data?.message || err.message || 'Failed to delete portfolio project.');
+            setPortfolioEditModalError(getErrorMessage(err, 'Failed to delete portfolio project.'));
         } finally {
             setIsSavingEditedPortfolioProject(false);
         }

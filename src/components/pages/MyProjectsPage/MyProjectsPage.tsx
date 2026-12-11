@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import {
     Container, Stack, Title, Text, Group, Button,
@@ -28,7 +29,6 @@ export default function MyProjectsPage() {
             setMyProjects([]); // Ensure it's empty if not authenticated
             return;
         }
-        console.log('[MyProjectsPage] Fetching my projects...');
         setIsLoading(true);
         setError(null);
         try {
@@ -36,8 +36,7 @@ export default function MyProjectsPage() {
             const data = await apiClient<ProjectDto[]>('/projects/me');
             setMyProjects(data);
         } catch (err: any) {
-            console.error('[MyProjectsPage] Error fetching my projects:', err);
-            setError(err.data?.message || err.message || 'Failed to load your projects.');
+            setError(getErrorMessage(err, 'Failed to load your projects.'));
             setMyProjects([]);
         } finally {
             setIsLoading(false);

@@ -27,20 +27,20 @@ function GradientBackground({ gradient, children }: { gradient: string; children
   );
 }
 
+// One numbered policy or term
+const PolicyItem = ({ number, title, children }: { number: number; title: string; children: React.ReactNode }) => (
+    <Stack gap="xs">
+        <Text fw={500} component="span" size="md"> {/* Bolder weight for titles */}
+            {number}. {title}
+        </Text>
+        <Text size="sm" lh={1.6}> {/* Standard text size for paragraphs */}
+            {children}
+        </Text>
+    </Stack>
+);
+
 // Main Privacy and Terms Page Component
 export default function PrivacyAndTermsPage() {
-    // Helper component for rendering policy/term items
-    const PolicyItem = ({ number, title, children }: { number: number; title: string; children: React.ReactNode }) => (
-        <Stack gap="xs">
-            <Text fw={500} component="span" size="md"> {/* Bolder weight for titles */}
-                {number}. {title}
-            </Text>
-            <Text size="sm" lh={1.6}> {/* Standard text size for paragraphs */}
-                {children}
-            </Text>
-        </Stack>
-    );
-
     return (
         <GradientBackground gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%,
                 rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
@@ -95,10 +95,10 @@ export default function PrivacyAndTermsPage() {
                             TeamUp provides services "as is" without warranties. We are not liable for any issues arising from the use of the platform.
                         </PolicyItem>
                         <PolicyItem number={6} title="Governing Law">
-                            These terms are governed by the laws of [Jurisdiction], without regard to conflict of law principles.
+                            These terms are governed by the laws of Alberta, Canada, without regard to conflict of law principles.
                         </PolicyItem>
                         <PolicyItem number={7} title="Contact Information">
-                            For any privacy or legal concerns, please contact us at <Anchor href="mailto:support@teamup.com" target="_blank" size="sm">support@teamup.com</Anchor>.
+                            For any privacy or legal concerns, please open an issue on <Anchor href="https://github.com/parsaj-dev/TeamUp-Frontend/issues" target="_blank" rel="noopener noreferrer" size="sm">the project&apos;s GitHub repository</Anchor>.
                         </PolicyItem>
                     </Stack>
                 </Stack>

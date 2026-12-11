@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import { signIn } from 'aws-amplify/auth';
 import {
@@ -63,15 +64,13 @@ export default function LandingPage() {
 
     // --- Fetch Latest Projects (Fallback) ---
     const fetchLatestProjects = useCallback(async () => {
-        console.log('[LandingPage] Fetching latest projects (fallback)...');
         setIsLoadingLatest(true);
         setLatestError(null);
         try {
             const response = await apiClient<{ projects: ProjectDto[], total: number }>('/projects?take=10&skip=0');
             setLatestProjects(response.projects);
         } catch (err: any) {
-            console.error('[LandingPage] Error fetching latest projects:', err);
-            setLatestError(err.data?.message || err.message || 'Failed to load latest projects.');
+            setLatestError(getErrorMessage(err, 'Failed to load latest projects.'));
             setLatestProjects([]);
         } finally {
             setIsLoadingLatest(false);
@@ -85,16 +84,14 @@ export default function LandingPage() {
             setRecommendedProjectsAI([]);
             return; // Don't fetch if not authenticated
         }
-        console.log('[LandingPage] Fetching AI recommendations...');
         setIsLoadingRecommendations(true); // Use separate loading state
         setRecommendationsError(null);
         try {
             const response = await apiClient<RecommendedProjectDto[]>('/recommendations/projects');
             setRecommendedProjectsAI(response);
         } catch (err: any) {
-            console.error('[LandingPage] Error fetching recommendations:', err);
             if (err.status !== 401) {
-                setRecommendationsError(err.data?.message || err.message || 'Could not load recommendations.');
+                setRecommendationsError(getErrorMessage(err, 'Could not load recommendations.'));
             }
             setRecommendedProjectsAI([]);
         } finally {
@@ -109,15 +106,13 @@ export default function LandingPage() {
             setMyProjects([]); // Ensure it's empty
             return;
         }
-        console.log('[LandingPage] Fetching my projects...');
         setIsLoadingMyProjects(true); // Start loading only if authenticated
         setMyProjectsError(null);
         try {
             const data = await apiClient<ProjectDto[]>('/projects/me');
             setMyProjects(data);
         } catch (err: any) {
-            console.error('[LandingPage] Error fetching my projects:', err);
-            setMyProjectsError(err.data?.message || err.message || 'Failed to load your projects.');
+            setMyProjectsError(getErrorMessage(err, 'Failed to load your projects.'));
             setMyProjects([]);
         } finally {
             setIsLoadingMyProjects(false);

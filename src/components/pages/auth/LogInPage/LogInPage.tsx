@@ -65,21 +65,17 @@ export default function LogInPage() {
         setErrors((prev) => ({ ...prev, apiError: null }));
 
         try {
-            console.log('[LoginPage] Attempting Cognito sign in for:', email);
-            const { isSignedIn, nextStep } = await signIn({
+            const { isSignedIn } = await signIn({
                 username: email,
                 password: password,
             });
 
-            console.log('[LoginPage] Cognito signIn result:', { isSignedIn, nextStep });
 
             if (isSignedIn) {
                 // AuthContext Hub listener will update the global state.
-                console.log('[LoginPage] Login successful!');
 
                 // --- CHANGE: Check if we need to redirect to profile completion ---
                 if (locationState?.nextPath === '/signup' && locationState?.nextPathState) {
-                    console.log('[LoginPage] Redirecting to signup profile completion...');
                     navigate(locationState.nextPath, {
                         replace: true,
                         state: locationState.nextPathState // Pass the state along
@@ -87,20 +83,17 @@ export default function LogInPage() {
                 } else {
                     // Default redirect (e.g., to dashboard or original intended page)
                     const from = locationState?.from?.pathname || '/my-projects';
-                    console.log(`[LoginPage] Redirecting to default location: ${from}`);
                     navigate(from, { replace: true });
                 }
                 // --- END CHANGE ---
 
             } else {
-                console.warn('[LoginPage] Unhandled signIn next step:', nextStep);
                 setErrors({ apiError: 'Login requires additional steps (MFA not implemented).' });
                 setIsSubmitting(false);
             }
 
         } catch (error: any) {
-            console.error('[LoginPage] Cognito Login failed:', error);
-            let errorMessage = 'Login failed. Please check your credentials or sign up.';
+            let errorMessage: string;
             if (error.name === 'UserNotFoundException') { errorMessage = 'User does not exist. Please sign up.'; }
             else if (error.name === 'NotAuthorizedException') { errorMessage = 'Incorrect email or password.'; }
             else if (error.name === 'UserNotConfirmedException') {

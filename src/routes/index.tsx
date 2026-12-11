@@ -1,25 +1,34 @@
-import React from 'react';
-import {Routes, Route, Navigate, useLocation} from 'react-router-dom';
+import React, { lazy, Suspense } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { ProtectedRoute } from '../components/ProtectedRoute';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { PageSkeleton } from '@components/shared/PageSkeleton/PageSkeleton';
+import { ErrorBoundary } from '@components/shared/ErrorBoundary/ErrorBoundary';
 
-import LogInPage from '@components/pages/auth/LogInPage/LogInPage';
-import LandingPage from "@components/pages/LandingPage/LandingPage.tsx";
-import ProjectPage from "@components/pages/ProjectPage/ProjectPage.tsx";
-import SuccessPage from "@components/pages/SuccessPage/SuccessPage.tsx";
-import CreateProjectPage from "@components/pages/CreateProjectPage/CreateProjectPage.tsx";
-import ProfilePage from "@components/pages/ProfilePage/ProfilePage.tsx";
-import AboutUsPage from "@components/static/AboutUs/AboutUs.tsx";
-import PrivacyAndTermsPage from "@components/static/PrivacyAndTerms/PrivacyAndTerms.tsx";
-import CapConPage from "@components/static/CapConPage/CapConPage.tsx";
-import SignUpPage from "@components/pages/auth/SignUpPage/SignUpPage.tsx";
-import ConfirmSignUpPage from "@components/pages/auth/ConfirmSignUpPage/ConfirmSignUpPage.tsx";
-import DiscoverPage from '@components/pages/DiscoverPage/DiscoverPage';
-import MyProjectsPage from "@components/pages/MyProjectsPage/MyProjectsPage.tsx";
-import MyApplicationsPage from "@components/pages/MyApplicationsPage/MyApplicationsPage.tsx";
-import MyProjectDetailsPage from "@components/pages/MyProjectDetailsPage/MyProjectDetailsPage.tsx";
+const LogInPage = lazy(() => import('@components/pages/auth/LogInPage/LogInPage'));
+const LandingPage = lazy(() => import('@components/pages/LandingPage/LandingPage'));
+const ProjectPage = lazy(() => import('@components/pages/ProjectPage/ProjectPage'));
+const SuccessPage = lazy(() => import('@components/pages/SuccessPage/SuccessPage'));
+const CreateProjectPage = lazy(() => import('@components/pages/CreateProjectPage/CreateProjectPage'));
+const ProfilePage = lazy(() => import('@components/pages/ProfilePage/ProfilePage'));
+const AboutUsPage = lazy(() => import('@components/static/AboutUs/AboutUs'));
+const PrivacyAndTermsPage = lazy(() => import('@components/static/PrivacyAndTerms/PrivacyAndTerms'));
+const CapConPage = lazy(() => import('@components/static/CapConPage/CapConPage'));
+const SignUpPage = lazy(() => import('@components/pages/auth/SignUpPage/SignUpPage'));
+const ConfirmSignUpPage = lazy(() => import('@components/pages/auth/ConfirmSignUpPage/ConfirmSignUpPage'));
+const DiscoverPage = lazy(() => import('@components/pages/DiscoverPage/DiscoverPage'));
+const MyProjectsPage = lazy(() => import('@components/pages/MyProjectsPage/MyProjectsPage'));
+const MyApplicationsPage = lazy(() => import('@components/pages/MyApplicationsPage/MyApplicationsPage'));
+const NotFoundPage = lazy(() => import('@components/pages/NotFoundPage/NotFoundPage'));
+const MyProjectDetailsPage = lazy(() => import('@components/pages/MyProjectDetailsPage/MyProjectDetailsPage'));
+
+function Titled({ title, children }: { title: string; children: React.ReactNode }) {
+    useDocumentTitle(title);
+    return <>{children}</>;
+}
 
 export const AppRouter: React.FC = () => {
-    // Temporary for CapCon
+    // The CapCon page is a standalone showcase without the app shell.
     const standaloneRoutes = ['/CapCon'];
     const location = useLocation();
     const isStandalone = standaloneRoutes.some(route =>
@@ -27,38 +36,37 @@ export const AppRouter: React.FC = () => {
     );
 
     if (isStandalone) {
-        return <Routes><Route path="/CapCon" element={<CapConPage />} /></Routes>
+        return <Suspense fallback={<PageSkeleton />}><Routes><Route path="/CapCon" element={<Titled title="Capstone showcase"><CapConPage /></Titled>} /></Routes></Suspense>
     }
-    // End of Temporary for CapCon
 
     return (
+        <ErrorBoundary resetKey={location.pathname}>
+        <Suspense fallback={<PageSkeleton />}>
         <Routes>
             {/* Public routes */}
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/AboutUs" element={<AboutUsPage />} />
-            <Route path="/Privacy" element={<PrivacyAndTermsPage />} />
-            <Route path="/SignUp" element={<SignUpPage />} />
-            <Route path="/confirm-signup" element={<ConfirmSignUpPage />} />
-            <Route path="/LogIn" element={<LogInPage />} />
-            <Route path="/discover" element={<DiscoverPage />} />
+            <Route path="/" element={<Titled title="Find a project and the people to build it with"><LandingPage /></Titled>} />
+            <Route path="/AboutUs" element={<Titled title="About"><AboutUsPage /></Titled>} />
+            <Route path="/Privacy" element={<Titled title="Privacy and terms"><PrivacyAndTermsPage /></Titled>} />
+            <Route path="/SignUp" element={<Titled title="Sign up"><SignUpPage /></Titled>} />
+            <Route path="/confirm-signup" element={<Titled title="Confirm your email"><ConfirmSignUpPage /></Titled>} />
+            <Route path="/LogIn" element={<Titled title="Sign in"><LogInPage /></Titled>} />
+            <Route path="/discover" element={<Titled title="Discover projects"><DiscoverPage /></Titled>} />
             <Route path="/project/:projectId" element={<ProjectPage />} />
-            <Route path="/profile/:userId" element={<ProfilePage />} />
+            <Route path="/profile/:userId" element={<Titled title="Profile"><ProfilePage /></Titled>} />
 
             {/* Protected routes */}
             <Route element={<ProtectedRoute />}>
-                <Route path="/submitted" element={<SuccessPage />} />
-                <Route path="/create-project" element={<CreateProjectPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/my-projects" element={<MyProjectsPage/>} />
-                <Route path="/my-applications" element={<MyApplicationsPage/>} />
-                <Route path="/my-project-details/:projectId" element={<MyProjectDetailsPage />} />
+                <Route path="/submitted" element={<Titled title="Project submitted"><SuccessPage /></Titled>} />
+                <Route path="/create-project" element={<Titled title="Create a project"><CreateProjectPage /></Titled>} />
+                <Route path="/profile" element={<Titled title="Profile"><ProfilePage /></Titled>} />
+                <Route path="/my-projects" element={<Titled title="My projects"><MyProjectsPage /></Titled>} />
+                <Route path="/my-applications" element={<Titled title="My applications"><MyApplicationsPage /></Titled>} />
+                <Route path="/my-project-details/:projectId" element={<Titled title="Manage project"><MyProjectDetailsPage /></Titled>} />
             </Route>
 
-            {/* Unknown routes -> landing */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-
-            {/* 404 route */}
-            {/*<Route path="*" element={<NotFound />} />*/}
+            <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
+        </ErrorBoundary>
     );
 };
