@@ -7,7 +7,7 @@ import {
     Container, SimpleGrid, Paper, Anchor
 } from '@mantine/core';
 import { useNavigate } from "react-router-dom";
-import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx";
+import FullBleed from "@components/shared/FullBleed/FullBleed.tsx";
 import { ProjectCardProps } from "@components/shared/ProjectCard/ProjectCard.tsx";
 import HorizontalProjectScroll from "@components/shared/HorizontalProjectScroll/HorizontalProjectScroll";
 import { apiClient } from '@utils/apiClient';
@@ -179,7 +179,7 @@ export default function LandingPage() {
     return (
         <Stack gap={0}>
             {/* Top Section */}
-            <GradientBackground gradient="linear-gradient(270deg, rgba(255, 255, 255, 1) 0%, rgba(55, 197, 231, 0.3) 50%, rgba(255, 255, 255, 1) 100%)">
+            <FullBleed>
                 <Box pt="clamp(48px, 8vw, 80px)" pb="clamp(48px, 8vw, 80px)" mb="xl" px="var(--page-gutter)">
                     <Flex
                         justify="center"
@@ -222,10 +222,10 @@ export default function LandingPage() {
                         <Image src="/landing-hero.webp" width={760} height={750} fetchPriority="high" alt="" className={classes.heroImage} />
                     </Flex>
                 </Box>
-            </GradientBackground>
+            </FullBleed>
 
             {/* Recommended / Latest Section - UPDATED */}
-            <GradientBackground gradient="linear-gradient(0deg, rgba(255, 255, 255, 1) 0%, rgba(55, 197, 231, 0.3) 30%, rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
+            <FullBleed>
                 <Stack pt={48} pb={48} px="var(--page-gutter)" gap="xl">
                     {/* Use dynamic title */}
                     <Title order={2} className={classes.sectionTitle}>{sectionTitle}</Title>
@@ -248,7 +248,7 @@ export default function LandingPage() {
                         <HorizontalProjectScroll projects={projectsToDisplay} />
                     )}
                 </Stack>
-            </GradientBackground>
+            </FullBleed>
 
             {/* Explore Project By Category Section */}
             <Container py="xl" mt={64} mb={64}>
@@ -284,7 +284,7 @@ export default function LandingPage() {
 
             {/* My Current Projects Section (Conditional) */}
             {isAuthenticated && initialCheckComplete && !isLoadingMyProjects && myProjects && myProjects.length > 0 && (
-                <GradientBackground gradient="">
+                <FullBleed>
                     <Container py="xl" mt="xl" mb="xl">
                         <Stack gap="lg">
                             <Group justify="space-between" mb="xl">
@@ -310,7 +310,7 @@ export default function LandingPage() {
                                 FULL PAGE <IconArrowRight size={16} style={{ verticalAlign: 'middle' }} />
                             </Anchor></Group>
                     </Container>
-                </GradientBackground>
+                </FullBleed>
             )}
             {/* Render error for My Projects if applicable and user is logged in */}
             {isAuthenticated && initialCheckComplete && myProjectsError && !isUnreachableMessage(myProjectsError) && (
@@ -320,8 +320,8 @@ export default function LandingPage() {
             )}
 
             {/* What is TeamUp? Section */}
-            <GradientBackground gradient="">
-                <Box bg={theme.colors.gray[1]} py={64}>
+            <FullBleed tone="band">
+                <Box py={64}>
                     <Container>
                         <Stack align="center" gap="lg">
                             <Title order={2} ta="center" className={classes.sectionTitle}>What is TeamUp?</Title>
@@ -333,12 +333,10 @@ export default function LandingPage() {
                         </Stack>
                     </Container>
                 </Box>
-            </GradientBackground>
+            </FullBleed>
 
             {/* Final CTA Section */}
-            <GradientBackground
-                gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%,
-                rgba(255, 255, 255, 1) 100%)"
+            <FullBleed
                 py={80}
             >
                 <Container>
@@ -355,7 +353,7 @@ export default function LandingPage() {
                         </Button>
                     </Stack>
                 </Container>
-            </GradientBackground>
+            </FullBleed>
 
         </Stack>
     );

@@ -7,7 +7,6 @@ import {
     Stack,
     Text,
     Title,
-    useMantineTheme,
 } from '@mantine/core';
 import { IconPhoto } from '@tabler/icons-react';
 import React from 'react';
@@ -21,11 +20,10 @@ const teamMembers = [
     { name: 'Parsa Jafari', role: 'Software Developer', avatarUrl: '/team-parsa-jafari.webp' },
 ];
 
-// Gradient Background Component
-function GradientBackground({ gradient, children }: { gradient: string; children?: React.ReactNode }) {return (
+// Full-bleed wrapper; the page canvas shows through
+function PageBleed({ children }: { children?: React.ReactNode }) {return (
     <Box
       style={{
-        background: gradient,
         position: 'relative',
         minHeight: '100%',
         width: '100vw',
@@ -41,11 +39,9 @@ function GradientBackground({ gradient, children }: { gradient: string; children
 
 // Main About Us Page Component
 export default function AboutUsPage() {
-    const theme = useMantineTheme();
 
     return (
-        <GradientBackground gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%,
-                rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
+        <PageBleed>
             {/* Content Area Container */}
             <Container py="clamp(56px, 10vw, 120px)" px="var(--page-gutter)" maw="none" style={{ position: 'relative', zIndex: 1, flexGrow: 1 }}>
                 {/* Main stack for content sections, increased gap */}
@@ -75,7 +71,7 @@ export default function AboutUsPage() {
                                         color="gray.3"
                                         alt={member.name}
                                         imageProps={{ loading: 'lazy', width: 100, height: 100 }}>
-                                        {!member.avatarUrl && <IconPhoto size="3rem" color={theme.colors.gray[6]} />}
+                                        {!member.avatarUrl && <IconPhoto size="3rem" color={'var(--mantine-color-gray-6)'} />}
                                     </Avatar>
                                     <Text size="lg" fw={500} ta="center">{member.name}</Text> {/* Kept name slightly bolder */}
                                     <Text size="md" c="dimmed" ta="center">{member.role}</Text>
@@ -125,7 +121,7 @@ export default function AboutUsPage() {
                     </Stack>
                 </Stack>
             </Container>
-        </GradientBackground>
+        </PageBleed>
     );
 }
 

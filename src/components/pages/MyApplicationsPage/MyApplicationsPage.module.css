@@ -3,7 +3,6 @@
 
 .pageWrapper {
     padding-block: clamp(var(--tu-space-4), 4vw, var(--tu-space-6));
-    background-color: var(--tu-surface-muted); /* Light background for the page */
     min-height: calc(100vh - var(--app-shell-header-height, 0px) - var(--app-shell-footer-height, 0px));
 }
 
@@ -24,7 +23,7 @@
 }
 
 .contentBox {
-    background-color: white;
+    background-color: var(--tu-surface);
     /* Use mainBlue.6 for border */
     border: 1px solid var(--mantine-color-mainBlue-6);
     border-radius: var(--tu-radius-card);
@@ -164,7 +163,7 @@
 }
 
 .declineButton {
-    background-color: white;
+    background-color: var(--tu-surface);
     color: var(--mantine-color-mainBlue-9); /* Blue text */
     border: 1px solid var(--mantine-color-mainBlue-6); /* Blue border */
     &:hover {

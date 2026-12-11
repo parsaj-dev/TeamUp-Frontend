@@ -53,7 +53,7 @@ const AppContent = () => {
 
 export default function App() {
     return (
-        <MantineProvider theme={theme}>
+        <MantineProvider theme={theme} defaultColorScheme="auto">
             <AuthProvider>
                 <BrowserRouter>
                     <AppContent />

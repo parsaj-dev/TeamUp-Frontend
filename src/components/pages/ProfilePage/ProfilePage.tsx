@@ -28,7 +28,7 @@ import {
     useMantineTheme
 } from '@mantine/core';
 import {IconAlertCircle, IconArrowRight, IconClock, IconPencil, IconPhoto, IconPlus, IconX} from '@tabler/icons-react';
-import GradientBackground from '@components/shared/GradientBackground/GradientBackground';
+import FullBleed from '@components/shared/FullBleed/FullBleed';
 import {useDisclosure} from '@mantine/hooks';
 import {apiClient} from '@utils/apiClient';
 import {getUserDisplayName} from '@utils/userDisplay';
@@ -76,12 +76,12 @@ function SectionCard({
                     {isOwnProfile && onEdit && (<ActionIcon variant="filled" color="gray" onClick={onEdit} aria-label={`Edit ${title.toLowerCase()}`}><IconPencil
                         size={16}/></ActionIcon>)}
                 </Group>
-                <Divider color="black"/>
+                <Divider color="var(--mantine-color-black)"/>
                 {children}
                 {displayShowAll && (
                     <Button
                             variant="subtle"
-                            color="dark"
+                            color="dark" c="var(--mantine-color-black)"
                             rightSection={<IconArrowRight size={16}/>}
                             p={0}
                             style={{alignSelf: 'flex-end'}}
@@ -463,9 +463,8 @@ export default function ProfilePage() {
 
     // --- Render Main Content ---
     return (
-        <GradientBackground
-            gutter
-            gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%, rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
+        <FullBleed
+            gutter>
             <Container style={{borderRadius: theme.radius.md}} py="xl">
                 {/* General Page Error */}
                 {error && !profileEditOpened && !skillsEditOpened && !interestsEditOpened && !experienceEditOpened && !portfolioProjectAddOpened && !portfolioProjectEditOpened && (
@@ -480,7 +479,7 @@ export default function ProfilePage() {
                 <Stack gap="lg">
                     {/* Profile Header Card */}
                     <Paper withBorder p={0} shadow="sm" style={{overflow: 'visible'}}>
-                        <Box h={150} bg={bannerUrl ? undefined : theme.colors.gray[2]} style={{
+                        <Box h={150} bg={bannerUrl ? undefined : 'var(--mantine-color-gray-2)'} style={{
                             borderTopLeftRadius: theme.radius.md,
                             borderTopRightRadius: theme.radius.md,
                             position: 'relative',
@@ -490,7 +489,7 @@ export default function ProfilePage() {
                         }}>
                             {!bannerUrl &&
                                 <Group justify="center" align="center" style={{height: '100%'}}><IconPhoto size="3rem"
-                                                                                                           color={theme.colors.gray[5]}/></Group>}
+                                                                                                           color={'var(--mantine-color-gray-5)'}/></Group>}
                         </Box>
                         <Box px="xl" pb="xl" pt={64} style={{position: 'relative'}}>
                             <Avatar alt=""
@@ -501,10 +500,10 @@ export default function ProfilePage() {
                                 position: 'absolute',
                                 top: -60,
                                 left: theme.spacing.xl,
-                                border: `4px solid ${theme.white}`,
-                                backgroundColor: theme.colors.gray[3]
+                                border: `4px solid ${'var(--tu-surface)'}`,
+                                backgroundColor: 'var(--mantine-color-gray-3)'
                             }}>
-                                {!avatarUrl && <IconPhoto size="3rem" color={theme.colors.gray[6]}/>}
+                                {!avatarUrl && <IconPhoto size="3rem" color={'var(--mantine-color-gray-6)'}/>}
                             </Avatar>
                             <Group justify="space-between" align="flex-start" mt="md">
                                 <Stack gap="xs" style={{flexGrow: 1}}>
@@ -542,7 +541,7 @@ export default function ProfilePage() {
                                                                        order={5}>{skill.name}</Title> {skill.description &&
                                     <Text size="sm"
                                           c="black">{skill.description}</Text>} {index < initialItemsToShow - 1 && index < skills.length - 1 &&
-                                    <Divider color="black" mt="xs"/>} </Stack>))}
+                                    <Divider color="var(--mantine-color-black)" mt="xs"/>} </Stack>))}
                         </Stack>
                     </SectionCard>
 
@@ -557,7 +556,7 @@ export default function ProfilePage() {
                                                                           order={5}>{interest.name}</Title> {interest.description &&
                                     <Text size="sm"
                                           c="black">{interest.description}</Text>} {index < initialItemsToShow - 1 && index < interests.length - 1 &&
-                                    <Divider color="black" mt="xs"/>} </Stack>))}
+                                    <Divider color="var(--mantine-color-black)" mt="xs"/>} </Stack>))}
                         </Stack>
                     </SectionCard>
 
@@ -570,7 +569,7 @@ export default function ProfilePage() {
                             {workExperiences.slice(0, initialItemsToShow).map((exp, index) => (
                                 <Stack key={exp.id} gap="xs">
                                     <Group justify="space-between">
-                                        <Group gap="xs"> <IconClock size={16} color={theme.colors.gray[6]}/> <Text
+                                        <Group gap="xs"> <IconClock size={16} color={'var(--mantine-color-gray-6)'}/> <Text
                                             size="xs" c="black">{exp.dateRange}</Text> </Group>
                                         {/* Only show edit/delete icons if own profile */}
                                         {isOwnProfile && (
@@ -587,7 +586,7 @@ export default function ProfilePage() {
                                     <Title order={5}>{exp.workName}</Title>
                                     <Text size="sm" c="black">{exp.description}</Text>
                                     {index < initialItemsToShow - 1 && index < workExperiences.length - 1 &&
-                                        <Divider color="black" mt="xs"/>}
+                                        <Divider color="var(--mantine-color-black)" mt="xs"/>}
                                 </Stack>
                             ))}
                         </Stack>
@@ -629,7 +628,7 @@ export default function ProfilePage() {
                                     </Stack>
                                     <Box w={200} miw={150}>
                                         <AspectRatio ratio={16 / 9}>
-                                            <Box bg={project.imageUrl ? undefined : theme.colors.gray[2]} style={{
+                                            <Box bg={project.imageUrl ? undefined : 'var(--mantine-color-gray-2)'} style={{
                                                 borderRadius: theme.radius.sm,
                                                 display: 'flex',
                                                 alignItems: 'center',
@@ -639,7 +638,7 @@ export default function ProfilePage() {
                                                 backgroundPosition: 'center'
                                             }}>
                                                 {!project.imageUrl &&
-                                                    <IconPhoto size="2.5rem" color={theme.colors.gray[5]}/>}
+                                                    <IconPhoto size="2.5rem" color={'var(--mantine-color-gray-5)'}/>}
                                             </Box>
                                         </AspectRatio>
                                     </Box>
@@ -722,7 +721,7 @@ export default function ProfilePage() {
                 <ScrollArea h={400}> <Stack gap="md"> {(profileUserData?.profile?.skills || []).map((skill, index) => (
                     <React.Fragment key={skill.id}> <Stack gap="xs"> <Title order={5}>{skill.name}</Title>
                         <Text size="sm" c="black">{skill.description || 'No description provided.'}</Text>
-                    </Stack> {index < (profileUserData?.profile?.skills?.length || 0) - 1 && <Divider color="black"/>}
+                    </Stack> {index < (profileUserData?.profile?.skills?.length || 0) - 1 && <Divider color="var(--mantine-color-black)"/>}
                     </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end' mt="md"><Button
                 variant="default" onClick={closeSkillsShowAll}>Close</Button></Group>
             </Modal>
@@ -758,7 +757,7 @@ export default function ProfilePage() {
                                                                                order={5}>{interest.name}</Title> <Text
                         size="sm" c="black">{interest.description || 'No description provided.'}</Text>
                     </Stack> {index < (profileUserData?.profile?.interests?.length || 0) - 1 &&
-                        <Divider color="black"/>} </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end'
+                        <Divider color="var(--mantine-color-black)"/>} </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end'
                                                                                                      mt="md"><Button
                 variant="default" onClick={closeInterestsShowAll}>Close</Button></Group>
             </Modal>
@@ -798,12 +797,12 @@ export default function ProfilePage() {
                 <ScrollArea h={400}> <Stack
                     gap="md"> {(profileUserData?.profile?.workExperiences || []).map((exp, index) => (
                     <React.Fragment key={exp.id}> <Stack gap="xs"> <Group gap="xs"> <IconClock size={16}
-                                                                                               color={theme.colors.gray[6]}/>
+                                                                                               color={'var(--mantine-color-gray-6)'}/>
                         <Text size="xs" c="black">{exp.dateRange}</Text> </Group> <Title
                                                                                          order={5}>{exp.workName}</Title>
                         <Text size="sm" c="black">{exp.description}</Text>
                     </Stack> {index < (profileUserData?.profile?.workExperiences?.length || 0) - 1 &&
-                        <Divider color="black"/>} </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end'
+                        <Divider color="var(--mantine-color-black)"/>} </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end'
                                                                                                      mt="md"><Button
                 variant="default" onClick={closeExperienceShowAll}>Close</Button></Group>
             </Modal>
@@ -836,9 +835,9 @@ export default function ProfilePage() {
                                                                                           alignItems: 'center',
                                                                                           justifyContent: 'center',
                                                                                           minHeight: 150,
-                                                                                          backgroundColor: theme.colors.gray[0]
+                                                                                          backgroundColor: 'var(--mantine-color-gray-0)'
                                                                                       }}> <IconPhoto size="3rem"
-                                                                                                     color={theme.colors.gray[5]}/>
+                                                                                                     color={'var(--mantine-color-gray-5)'}/>
                         <Text size="sm" c="dimmed" mt="xs">Image Upload Not Implemented</Text> </Paper> </Box> <Group
                         justify="flex-end" mt="md"> <Button
                                                             variant="default"
@@ -877,9 +876,9 @@ export default function ProfilePage() {
                                                                                           alignItems: 'center',
                                                                                           justifyContent: 'center',
                                                                                           minHeight: 150,
-                                                                                          backgroundColor: theme.colors.gray[0]
+                                                                                          backgroundColor: 'var(--mantine-color-gray-0)'
                                                                                       }}> <IconPhoto size="3rem"
-                                                                                                     color={theme.colors.gray[5]}/>
+                                                                                                     color={'var(--mantine-color-gray-5)'}/>
                         <Text size="sm" c="dimmed" mt="xs">Image Upload Not Implemented</Text> </Paper> </Box> <Group
                         justify="flex-end" mt="md"> <Button
                                                             variant="default"
@@ -890,7 +889,7 @@ export default function ProfilePage() {
                                 loading={isSavingNewPortfolioProject}>Add Project</Button> </Group> </Stack>
             </Modal>
 
-        </GradientBackground>
+        </FullBleed>
     );
 }
 

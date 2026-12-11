@@ -10,7 +10,7 @@ import styles from './ConfirmSignUpPage.module.css';
 import RoundedButton from "@components/shared/RoundedButton/RoundedButton.tsx";
 import { useNavigate, useLocation } from "react-router-dom";
 import { confirmSignUp, resendSignUpCode } from 'aws-amplify/auth';
-import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx";
+import FullBleed from "@components/shared/FullBleed/FullBleed.tsx";
 
 type ConfirmErrors = {
     code?: string | null;
@@ -113,14 +113,13 @@ export default function ConfirmSignUpPage() {
         width: 145, height: 145, borderRadius: '50%',
         backgroundColor: theme.colors.mainBlue?.[6] || theme.primaryColor,
         display: 'flex', justifyContent: 'center', alignItems: 'center',
-        border: `10px solid ${theme.colors.gray?.[3]}`,
+        border: `10px solid ${'var(--mantine-color-gray-3)'}`,
         marginBottom: theme.spacing.xl,
     };
-    const emailIconStyle = { size: 80, color: theme.colors.gray?.[3], strokeWidth: 2.5 };
+    const emailIconStyle = { size: 80, color: 'var(--mantine-color-gray-3)', strokeWidth: 2.5 };
 
     return (
-        <GradientBackground className={styles.container} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
-                rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
+        <FullBleed className={styles.container}>
             <Stack align="center" justify="center" style={{ minHeight: '100vh', padding: '20px' }}>
                 <Box style={emailIconContainerStyle}> <IconMail {...emailIconStyle} /> </Box>
                 <Title order={2} c="mainBlue.6" ta="center"> Verify Email Address </Title>
@@ -139,6 +138,6 @@ export default function ConfirmSignUpPage() {
                     <RoundedButton variant="filled" size="md" onClick={handleConfirm} loading={isSubmitting} disabled={isSubmitting || isResending || code.length !== 6}> Confirm Account </RoundedButton>
                 </Group>
             </Stack>
-        </GradientBackground>
+        </FullBleed>
     );
 }

@@ -6,6 +6,7 @@ import { LoggedOut } from "@components/layout/NavBar/LoggedOut.tsx";
 import { ProjectSearchInput } from "@components/layout/NavBar/ProjectSearchInput.tsx";
 import { useAuth } from "@contexts/AuthContext.tsx";
 import { useNavigate } from "react-router-dom";
+import { DemoBanner } from "@components/shared/DemoBanner/DemoBanner";
 
 export function NavBar() {
     const { isAuthenticated } = useAuth();
@@ -35,6 +36,7 @@ export function NavBar() {
                 </Group>
 
                 {/* Mobile: collapse everything behind a burger */}
+                <DemoBanner placement="inline" />
                 <Burger opened={drawerOpened} onClick={open} hiddenFrom="sm" aria-label="Open navigation" />
             </Group>
 

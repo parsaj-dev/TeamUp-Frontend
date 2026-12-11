@@ -13,7 +13,7 @@ import { apiClient } from '@utils/apiClient';
 import { getUserDisplayName } from '@utils/userDisplay';
 import { ProjectDto, ApplicationDto, BookmarkDto } from '../../../types/api'; // Ensure correct path
 import { useAuth } from '@contexts/AuthContext';
-import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx"; // Ensure correct path
+import FullBleed from "@components/shared/FullBleed/FullBleed.tsx"; // Ensure correct path
 
 
 export default function ProjectPage() {
@@ -152,10 +152,9 @@ export default function ProjectPage() {
 
     // --- Render Logic ---
     return (
-        <GradientBackground gutter gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
-                rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
+        <FullBleed gutter>
             <Box py="clamp(12px, 3vw, 32px)">
-                <Container py="xl" px="clamp(16px, 4vw, 32px)" bg="rgba(217, 217, 217, 0.40)" style={{ borderRadius: theme.radius.md }}>
+                <Container py="xl" px={0}>
                     {/* Display API error for actions (e.g., apply/bookmark failure) */}
                     {error && ( <Alert icon={<IconAlertCircle size="1rem" />} title="Action Error" color="red" withCloseButton onClose={() => setError(null)} mb="lg"> {error} </Alert> )}
 
@@ -163,7 +162,7 @@ export default function ProjectPage() {
                     <Group justify="flex-start" gap="xl" align="center" mb="xl">
                         <Title order={1} c="black"> {title} </Title>
                         <Group gap="lg">
-                            {tags.map((tag) => ( <Badge key={tag} color="mainBlue.6" c="black" variant="filled"> {tag} </Badge> ))}
+                            {tags.map((tag) => ( <Badge key={tag} color="mainBlue.6" c="var(--tu-on-brand)" variant="filled"> {tag} </Badge> ))}
                         </Group>
                     </Group>
 
@@ -221,7 +220,7 @@ export default function ProjectPage() {
                                 <Text size="sm" c="dimmed">No specific skills listed.</Text>
                             ) : (
                                 <Group gap="sm">
-                                    {requiredSkills.map((skill) => ( <Badge key={skill} color="mainBlue.6" c="black" variant="filled"> {skill} </Badge> ))}
+                                    {requiredSkills.map((skill) => ( <Badge key={skill} color="mainBlue.6" c="var(--tu-on-brand)" variant="filled"> {skill} </Badge> ))}
                                 </Group>
                             )}
                             <Group justify="flex-end" mt="md">
@@ -245,6 +244,6 @@ export default function ProjectPage() {
                     </Stack>
                 </Container>
             </Box>
-        </GradientBackground>
+        </FullBleed>
     );
 }

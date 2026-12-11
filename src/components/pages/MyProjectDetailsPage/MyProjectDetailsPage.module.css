@@ -1,6 +1,5 @@
 .pageWrapper {
     padding-block: var(--mantine-spacing-xl);
-    background-color: var(--tu-surface-muted); /* Light grey background */
     min-height: calc(100vh - var(--app-shell-header-height, 0px) - var(--app-shell-footer-height, 0px));
 }
 
@@ -12,7 +11,8 @@
 }
 
 .sectionCardGlass {
-    /*background-color: white;*/
+    background-color: var(--tu-surface);
+    border: var(--tu-border);
     border-radius: var(--tu-radius-card);
     padding: clamp(var(--tu-space-4), 3vw, var(--tu-space-6));
     margin-bottom: var(--mantine-spacing-xl);
@@ -20,17 +20,18 @@
 }
 
 .sectionCard {
-    /*background-color: white;*/
+    background-color: var(--tu-surface);
+    border: var(--tu-border);
     border-radius: var(--tu-radius-card);
     padding: clamp(var(--tu-space-4), 3vw, var(--tu-space-6));
     margin-bottom: var(--mantine-spacing-xl);
 }
 
 .greySection {
-    background-color: var(--tu-surface-muted);
+    background-color: var(--tu-surface);
+    border-block: var(--tu-border);
     padding: clamp(var(--tu-space-4), 3vw, var(--tu-space-6));
     margin-bottom: var(--mantine-spacing-xl);
-    box-shadow: var(--tu-shadow-sm);
 }
 
 .fullWidth {

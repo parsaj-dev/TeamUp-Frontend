@@ -12,7 +12,7 @@ import { useAuth } from '@contexts/AuthContext';
 import { MyProjectItemCard } from '@components/shared/MyProjectItemCard/MyProjectItemCard'; // Adjust path if needed
 import dayjs from 'dayjs';
 import classes from './MyProjectsPage.module.css';
-import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx";
+import FullBleed from "@components/shared/FullBleed/FullBleed.tsx";
 
 export default function MyProjectsPage() {
     const navigate = useNavigate();
@@ -51,8 +51,7 @@ export default function MyProjectsPage() {
     }, [fetchMyProjects, initialCheckComplete]); // Add initialCheckComplete dependency
 
     return (
-        <GradientBackground gutter className={classes.pageWrapper} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
-                rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
+        <FullBleed gutter className={classes.pageWrapper}>
             <Container>
                 <Stack gap="xl">
                     {/* Header Section */}
@@ -123,6 +122,6 @@ export default function MyProjectsPage() {
                     )}
                 </Stack>
             </Container>
-        </GradientBackground>
+        </FullBleed>
     );
 }

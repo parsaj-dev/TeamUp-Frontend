@@ -1,7 +1,6 @@
 .pageWrapper {
     padding-top: var(--mantine-spacing-xl);
     padding-bottom: var(--mantine-spacing-xl);
-    background-color: white; /* White background */
     min-height: calc(100vh - var(--app-shell-header-height, 0px) - var(--app-shell-footer-height, 0px));
 }
 
@@ -10,7 +9,7 @@
 }
 
 .filterButton {
-    background-color: white;
+    background-color: var(--tu-surface);
     color: var(--mantine-color-gray-7); /* Grey text */
     border-color: var(--mantine-color-gray-4);
     font-weight: 500;
@@ -63,7 +62,7 @@
     /* Common styles for TextInput and Select */
     border: 1px solid var(--mantine-color-gray-4);
     border-radius: var(--tu-radius-card);
-    background-color: white;
+    background-color: var(--tu-surface);
 
     & .mantine-TextInput-icon,
     & .mantine-Select-dropdown {
@@ -139,7 +138,7 @@
 .interestedItemBadge {
     background-color: var(--mantine-color-yellow-0);
     border: 2px solid var(--mantine-color-yellow-6); /* Yellow border */
-    color: black; /* Dark yellow text */
+    color: var(--mantine-color-black);
     font-weight: 500;
     text-transform: none;
     border-radius: var(--tu-radius-card); /* Match screenshot radius */
@@ -151,16 +150,13 @@
 .textInputOutline:focus-within {
     border-color: transparent !important;
     outline: none  !important;
-    box-shadow: 0 0 12px var(--mantine-color-mainBlue-6);
-    border-radius: var(--tu-radius-card);
+    box-shadow: 0 0 0 2px var(--tu-brand);
 }
 
 .dropdown {
-    background: linear-gradient(150deg, rgba(255, 255, 255, 0.7) 0%, var(--tu-brand-tint-strong) 50%, rgba(255, 255, 255, 0.1) 100%);
-    color: black;
+    background: var(--tu-surface);
+    color: var(--mantine-color-black);
     border: none;
-    box-shadow: var(--tu-brand) 0px 0px 0px 1px, var(--tu-brand) 0px 4px 16px;
+    box-shadow: 0 0 0 1px var(--tu-border-color), var(--tu-shadow-md);
     border-radius: var(--tu-radius-card);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
 }
