@@ -1,5 +1,5 @@
 import { ApiErrorState, isUnreachableMessage } from '@components/shared/ApiErrorState/ApiErrorState';
-import { getErrorMessage } from '@utils/apiClient';
+import { getErrorMessage, asErrorLike } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import { signIn } from 'aws-amplify/auth';
 import {
@@ -70,7 +70,7 @@ export default function LandingPage() {
         try {
             const response = await apiClient<{ projects: ProjectDto[], total: number }>('/projects?take=10&skip=0');
             setLatestProjects(response.projects);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setLatestError(getErrorMessage(err, 'Failed to load latest projects.'));
             setLatestProjects([]);
         } finally {
@@ -90,7 +90,7 @@ export default function LandingPage() {
         try {
             const response = await apiClient<RecommendedProjectDto[]>('/recommendations/projects');
             setRecommendedProjectsAI(response);
-        } catch (err: any) {
+        } catch (errRaw: unknown) { const err = asErrorLike(errRaw);
             if (err.status !== 401) {
                 setRecommendationsError(getErrorMessage(err, 'Could not load recommendations.'));
             }
@@ -112,7 +112,7 @@ export default function LandingPage() {
         try {
             const data = await apiClient<ProjectDto[]>('/projects/me');
             setMyProjects(data);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setMyProjectsError(getErrorMessage(err, 'Failed to load your projects.'));
             setMyProjects([]);
         } finally {
@@ -226,7 +226,7 @@ export default function LandingPage() {
 
             {/* Recommended / Latest Section - UPDATED */}
             <GradientBackground gradient="linear-gradient(0deg, rgba(255, 255, 255, 1) 0%, rgba(55, 197, 231, 0.3) 30%, rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
-                <Stack pt={48} pb={48} pl="var(--page-gutter)" pr={0} gap="xl">
+                <Stack pt={48} pb={48} px="var(--page-gutter)" gap="xl">
                     {/* Use dynamic title */}
                     <Title order={2} className={classes.sectionTitle}>{sectionTitle}</Title>
 
@@ -235,7 +235,7 @@ export default function LandingPage() {
 
                     {/* Handle error state */}
                     {!isLoadingSection && errorSection && (
-                        <Container w="100%" pr="var(--page-gutter)"><ApiErrorState message={errorSection} onRetry={fetchLatestProjects} /></Container>
+                        <Container w="100%"><ApiErrorState message={errorSection} onRetry={fetchLatestProjects} /></Container>
                     )}
 
                     {/* Handle no projects found */}

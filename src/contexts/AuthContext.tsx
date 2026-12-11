@@ -69,7 +69,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }, [checkAuthStatus]);
 
     useEffect(() => {
-        const hubListener = (data: any) => {
+        const hubListener = (data: { payload: { event: string } }) => {
             switch (data.payload.event) {
                 case 'signedIn':
                     checkAuthStatus(); // This will now also trigger fetchUserDetails if auth succeeds

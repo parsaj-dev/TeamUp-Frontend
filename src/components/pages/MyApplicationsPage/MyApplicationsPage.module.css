@@ -2,7 +2,7 @@
 /* UPDATED STYLES V3 - Exact Match */
 
 .pageWrapper {
-    padding: clamp(var(--tu-space-4), 4vw, var(--tu-space-6));
+    padding-block: clamp(var(--tu-space-4), 4vw, var(--tu-space-6));
     background-color: var(--tu-surface-muted); /* Light background for the page */
     min-height: calc(100vh - var(--app-shell-header-height, 0px) - var(--app-shell-footer-height, 0px));
 }

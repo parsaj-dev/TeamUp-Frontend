@@ -45,7 +45,7 @@ export default function PrivacyAndTermsPage() {
         <GradientBackground gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%,
                 rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
             {/* Content Area Container */}
-            <Container py="clamp(48px, 9vw, 100px)" style={{ position: 'relative', zIndex: 1, flexGrow: 1 }}>
+            <Container py="clamp(48px, 9vw, 100px)" px="var(--page-gutter)" maw="none" style={{ position: 'relative', zIndex: 1, flexGrow: 1 }}>
                 {/* Main stack for content sections */}
                 <Stack gap={48}> {/* Increased gap between main sections */}
                     {/* Page Title */}

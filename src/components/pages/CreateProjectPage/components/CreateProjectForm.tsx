@@ -118,7 +118,7 @@ export function CreateProjectForm() {
                     message: 'Project created successfully!'
                 }
             });
-        } catch (err: any) {
+        } catch (err: unknown) {
             setError(getErrorMessage(err, 'Failed to create project. Please try again.'));
             setIsSubmitting(false);
         }

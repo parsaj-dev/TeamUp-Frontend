@@ -1,5 +1,5 @@
 .pageWrapper {
-    padding: var(--mantine-spacing-xl);
+    padding-block: var(--mantine-spacing-xl);
     background-color: var(--tu-surface-muted); /* Light grey background */
     min-height: calc(100vh - var(--app-shell-header-height, 0px) - var(--app-shell-footer-height, 0px));
 }
@@ -41,6 +41,12 @@
     margin-left: -50vw;
     margin-right: -50vw;
     border-radius: 0; /* No border radius for edge-to-edge effect */
+}
+
+/* Content inside a full-bleed band lines up with the page gutter. */
+.fullWidth > :global(.mantine-Container-root) {
+    max-width: none;
+    padding-inline: var(--page-gutter);
 }
 
 .projectHeaderTitle {

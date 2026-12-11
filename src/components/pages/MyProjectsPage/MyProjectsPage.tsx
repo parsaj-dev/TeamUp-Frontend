@@ -35,7 +35,7 @@ export default function MyProjectsPage() {
             // Fetch all projects user is part of (owned or member)
             const data = await apiClient<ProjectDto[]>('/projects/me');
             setMyProjects(data);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setError(getErrorMessage(err, 'Failed to load your projects.'));
             setMyProjects([]);
         } finally {
@@ -51,7 +51,7 @@ export default function MyProjectsPage() {
     }, [fetchMyProjects, initialCheckComplete]); // Add initialCheckComplete dependency
 
     return (
-        <GradientBackground className={classes.pageWrapper} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
+        <GradientBackground gutter className={classes.pageWrapper} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
                 rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
             <Container>
                 <Stack gap="xl">

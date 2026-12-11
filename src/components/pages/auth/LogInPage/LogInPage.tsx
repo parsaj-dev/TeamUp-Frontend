@@ -1,3 +1,4 @@
+import { asErrorLike } from '@utils/apiClient';
 import React, { useState } from 'react';
 import {
     Paper, Stack, Title, Text, TextInput, Group, PasswordInput,
@@ -32,7 +33,7 @@ export default function LogInPage() {
     const locationState = location.state as {
         message?: string;
         nextPath?: string;
-        nextPathState?: any;
+        nextPathState?: unknown;
         from?: { pathname: string }; // For redirecting back after login
     } | null;
     const displayMessage = locationState?.message; // Message from confirmation page
@@ -92,7 +93,7 @@ export default function LogInPage() {
                 setIsSubmitting(false);
             }
 
-        } catch (error: any) {
+        } catch (errorRaw: unknown) { const error = asErrorLike(errorRaw);
             let errorMessage: string;
             if (error.name === 'UserNotFoundException') { errorMessage = 'User does not exist. Please sign up.'; }
             else if (error.name === 'NotAuthorizedException') { errorMessage = 'Incorrect email or password.'; }

@@ -71,3 +71,11 @@
     font-size: var(--mantine-font-size-sm);
     line-height: 1.5;
 }
+
+/* Single-line title that uses the full inner width before the ellipsis. */
+.cardTitle {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}

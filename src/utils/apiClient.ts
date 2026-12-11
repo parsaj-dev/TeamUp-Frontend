@@ -172,3 +172,9 @@ export async function apiClient<T>(endpoint: string, options: ApiClientOptions =
     const text = await response.text();
     return (text || undefined) as T;
 }
+
+/** Loose view of a thrown value (ApiError, Amplify error, Error) for reading name, message, status and data. */
+export interface ErrorLike { name?: string; message?: string; status?: number; data?: { message?: string } }
+export function asErrorLike(error: unknown): ErrorLike {
+    return (typeof error === 'object' && error !== null ? error : {}) as ErrorLike;
+}

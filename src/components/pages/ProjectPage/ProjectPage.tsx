@@ -44,7 +44,7 @@ export default function ProjectPage() {
         try {
             const data = await apiClient<ProjectDto>(`/projects/${projectId}`);
             setProjectData(data);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setError(getErrorMessage(err, 'Failed to load project details.'));
         } finally {
             setIsLoading(false);
@@ -61,7 +61,7 @@ export default function ProjectPage() {
             const bookmarks = await apiClient<BookmarkDto[]>('/users/me/bookmarks');
             const bookmarked = bookmarks.some(b => b.projectId === projectId);
             setIsBookmarked(bookmarked);
-        } catch (err: any) {
+        } catch (err: unknown) {
             // Don't block page load for bookmark status error, just log it
             setIsBookmarked(false); // Assume not bookmarked on error
         }
@@ -93,7 +93,7 @@ export default function ProjectPage() {
                 body: {}
             });
             navigate('/submitted', { state: { action: 'Applied' } });
-        } catch (err: any) {
+        } catch (err: unknown) {
             setError(getErrorMessage(err, 'Failed to submit application.'));
             setIsApplying(false);
         }
@@ -122,7 +122,7 @@ export default function ProjectPage() {
                 });
                 setIsBookmarked(true);
             }
-        } catch (err: any) {
+        } catch (err: unknown) {
             // Handle potential errors (e.g., 404 on delete if already removed)
             setError(getErrorMessage(err, 'Failed to update bookmark.'));
             // Optionally revert optimistic UI update: setIsBookmarked(currentBookmarkStatus);
@@ -152,10 +152,10 @@ export default function ProjectPage() {
 
     // --- Render Logic ---
     return (
-        <GradientBackground gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
+        <GradientBackground gutter gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
                 rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
-            <Box p="clamp(12px, 3vw, 32px)">
-                <Container py="xl" bg="rgba(217, 217, 217, 0.40)" style={{ borderRadius: theme.radius.md }}>
+            <Box py="clamp(12px, 3vw, 32px)">
+                <Container py="xl" px="clamp(16px, 4vw, 32px)" bg="rgba(217, 217, 217, 0.40)" style={{ borderRadius: theme.radius.md }}>
                     {/* Display API error for actions (e.g., apply/bookmark failure) */}
                     {error && ( <Alert icon={<IconAlertCircle size="1rem" />} title="Action Error" color="red" withCloseButton onClose={() => setError(null)} mb="lg"> {error} </Alert> )}
 

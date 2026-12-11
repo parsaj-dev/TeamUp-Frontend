@@ -120,7 +120,7 @@ export default function MyProjectDetailsPage() {
             const newActiveMilestone = data.milestones?.find(m => m.id === newActiveMilestoneId);
             setSelectedTask(newActiveMilestone?.tasks?.[0] || null);
 
-        } catch (err: any) {
+        } catch (err: unknown) {
             setError(getErrorMessage(err, 'Failed to load project details.'));
             setProjectData(null);
             setActiveMilestoneId(null); // Reset on error
@@ -142,7 +142,7 @@ export default function MyProjectDetailsPage() {
             const ownerId = projectData?.owner.id;
             const filteredUsers = users.filter(u => !currentMemberIds.has(u.id) && u.id !== ownerId);
             setInviteSearchResults(filteredUsers);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setInviteError(getErrorMessage(err, 'Failed to search users.'));
             setInviteSearchResults([]);
         } finally { setIsSearchingUsers(false); }
@@ -190,7 +190,7 @@ export default function MyProjectDetailsPage() {
             closeAddMilestoneModal();
             setNewMilestoneData({ title: '', date: null }); // Reset form
             fetchProjectDetails(false); // Refetch
-        } catch (err: any) {
+        } catch (err: unknown) {
             setAddMilestoneError(getErrorMessage(err, 'Failed to add milestone.'));
         } finally {
             setIsAddingMilestone(false);
@@ -205,7 +205,7 @@ export default function MyProjectDetailsPage() {
             try {
                 await apiClient<void>(`/projects/${projectId}/members/${memberUserId}`, { method: 'DELETE' });
                 fetchProjectDetails(false);
-            } catch (err: any) { setError(getErrorMessage(err, 'Failed to remove team member.')); }
+            } catch (err: unknown) { setError(getErrorMessage(err, 'Failed to remove team member.')); }
             finally { setIsProcessingMember(null); }
         }
     };
@@ -216,7 +216,7 @@ export default function MyProjectDetailsPage() {
             const payload: InviteUserDto = { userId: inviteUserId };
             await apiClient<ApplicationDto>(`/projects/${projectId}/invite`, { method: 'POST', body: payload });
             closeInviteModal(); setInviteSearchQuery(''); setInviteUserId(null); setInviteSearchResults([]);
-        } catch (err: any) { setInviteError(getErrorMessage(err, 'Failed to send invitation.')); }
+        } catch (err: unknown) { setInviteError(getErrorMessage(err, 'Failed to send invitation.')); }
         finally { setIsInvitingUser(false); }
     };
     const handleAddTask = async () => {
@@ -226,7 +226,7 @@ export default function MyProjectDetailsPage() {
             const payload: CreateTaskDto = { name: newTaskName.trim(), description: newTaskDescription.trim() || 'No description.' };
             await apiClient<TaskDto>(`/projects/${projectId}/milestones/${activeMilestoneId}/tasks`, { method: 'POST', body: payload });
             closeAddTaskModal(); setNewTaskName(''); setNewTaskDescription(''); fetchProjectDetails(false);
-        } catch (err: any) { setAddTaskError(getErrorMessage(err, 'Failed to add task.')); }
+        } catch (err: unknown) { setAddTaskError(getErrorMessage(err, 'Failed to add task.')); }
         finally { setIsAddingTask(false); }
     };
     const handleOpenAssignTaskModal = (taskId: string, currentAssigneeId: string | null | undefined) => {
@@ -239,7 +239,7 @@ export default function MyProjectDetailsPage() {
             const payload: AssignTaskDto = { assigneeId: assignTaskUserId || null };
             await apiClient<TaskDto>(`/projects/${projectId}/milestones/${activeMilestoneId}/tasks/${assigningTaskId}/assign`, { method: 'PATCH', body: payload });
             closeAssignTaskModal(); fetchProjectDetails(false);
-        } catch (err: any) { setAssignTaskError(getErrorMessage(err, 'Failed to assign task.')); }
+        } catch (err: unknown) { setAssignTaskError(getErrorMessage(err, 'Failed to assign task.')); }
         finally { setIsAssigningTask(false); }
     };
     const handleToggleTaskStatus = async (task: TaskDto) => {
@@ -250,7 +250,7 @@ export default function MyProjectDetailsPage() {
             const payload: UpdateTaskDto = { status: newStatus };
             await apiClient<TaskDto>(`/projects/${projectId}/milestones/${activeMilestoneId}/tasks/${task.id}`, { method: 'PATCH', body: payload });
             fetchProjectDetails(false);
-        } catch (err: any) { setError(getErrorMessage(err, 'Failed to update task status.')); }
+        } catch (err: unknown) { setError(getErrorMessage(err, 'Failed to update task status.')); }
         finally { setIsProcessingTask(null); }
     };
     const handleDeleteTask = async (taskId: string) => {
@@ -262,7 +262,7 @@ export default function MyProjectDetailsPage() {
             try {
                 await apiClient<void>(`/projects/${projectId}/milestones/${activeMilestoneId}/tasks/${taskId}`, { method: 'DELETE' });
                 fetchProjectDetails(false);
-            } catch (err: any) { setError(getErrorMessage(err, 'Failed to delete task.')); }
+            } catch (err: unknown) { setError(getErrorMessage(err, 'Failed to delete task.')); }
             finally { setIsProcessingTask(null); }
         }
     };
@@ -289,7 +289,7 @@ export default function MyProjectDetailsPage() {
             await apiClient<MilestoneDto>(`/projects/${projectId}/milestones/${editingMilestone.id}`, { method: 'PATCH', body: payload });
             closeEditMilestoneModal();
             fetchProjectDetails(false); // Refetch
-        } catch (err: any) {
+        } catch (err: unknown) {
             setEditMilestoneError(getErrorMessage(err, 'Failed to update milestone.'));
         } finally {
             setIsSavingMilestone(false);
@@ -307,7 +307,7 @@ export default function MyProjectDetailsPage() {
                     setActiveMilestoneId(null);
                 }
                 fetchProjectDetails(false); // Refetch
-            } catch (err: any) {
+            } catch (err: unknown) {
                 setError(getErrorMessage(err, 'Failed to delete milestone.'));
             } finally {
                 setIsProcessingMilestone(null);
@@ -322,7 +322,7 @@ export default function MyProjectDetailsPage() {
 
     // --- Render Page ---
     return (
-        <GradientBackground className={classes.pageWrapper} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.15) 0%, rgba(255, 255, 255, 1) 40%, rgba(255, 255, 255, 1) 100%)" py="10px">
+        <GradientBackground gutter className={classes.pageWrapper} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.15) 0%, rgba(255, 255, 255, 1) 40%, rgba(255, 255, 255, 1) 100%)" py="10px">
             <Container style={{ maxWidth: '100%' }}>
                 <Title order={1} className={classes.pageTitle}>My Project Details</Title>
 

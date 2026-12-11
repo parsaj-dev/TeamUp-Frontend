@@ -90,7 +90,7 @@ export function ProjectCard({
                                 <IconUsers size={16} color="grey" />
                                 <Text c="dimmed" size="sm">{numOfMembers}</Text>
                             </Group>
-                            <Title order={2} c="mainBlue.7" lineClamp={1}> {title} </Title>
+                            <Title order={2} c="mainBlue.7" className={classes.cardTitle}> {title} </Title>
                             <Group gap="xs" wrap="nowrap">
                                 <Text fw={600} size="sm">Primary Skills:</Text>
                                 <Group gap={4} style={{ overflow: 'hidden', whiteSpace: 'nowrap' }}>
@@ -127,7 +127,7 @@ export function ProjectCard({
                 {/* --- Back Face --- */}
                 <Box className={`${classes.cardFace} ${classes.cardBack}`}>
                     <Stack gap="sm" style={{ height: '100%' }}>
-                        <Title order={2} c="mainBlue.9" lineClamp={1}> {title} </Title>
+                        <Title order={2} c="mainBlue.9" className={classes.cardTitle}> {title} </Title>
                         <Title order={4} c="mainBlue.9">Description</Title>
                         <Box className={classes.descriptionText} tabIndex={0}>
                             <Text> {description} </Text>

@@ -1,3 +1,4 @@
+import { asErrorLike } from '@utils/apiClient';
 // src/components/pages/auth/ConfirmSignUpPage/ConfirmSignUpPage.tsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -82,7 +83,7 @@ export default function ConfirmSignUpPage() {
             });
             // --- END CHANGE ---
 
-        } catch (error: any) {
+        } catch (errorRaw: unknown) { const error = asErrorLike(errorRaw);
             let apiErrorMessage: string;
             if (error.name === 'CodeMismatchException') { apiErrorMessage = 'Invalid verification code.'; }
             else if (error.name === 'ExpiredCodeException') { apiErrorMessage = 'Verification code has expired. Please request a new one.'; }
@@ -101,7 +102,7 @@ export default function ConfirmSignUpPage() {
         try {
             await resendSignUpCode({ username: username });
             setResendMessage('Verification code resent successfully. Check your email.');
-        } catch (error: any) {
+        } catch (errorRaw: unknown) { const error = asErrorLike(errorRaw);
             setResendMessage(`Failed to resend code: ${error.message || 'Please try again later.'}`);
         } finally { setIsResending(false); }
     };

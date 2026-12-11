@@ -8,7 +8,7 @@ import RoundedButton from "@components/shared/RoundedButton/RoundedButton.tsx";
 import { useNavigate, useLocation } from "react-router-dom";
 import UserTypeToggle from "@components/shared/UserTypeToggle/UserTypeToggle.tsx";
 import { signUp } from 'aws-amplify/auth';
-import { apiClient } from '@utils/apiClient';
+import { apiClient, asErrorLike } from '@utils/apiClient';
 import { useAuth } from '@contexts/AuthContext';
 import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx";
 
@@ -36,7 +36,7 @@ interface UserProfileDto {
     updatedAt: Date; // Or string if dates are serialized
     skills?: { id: string; name: string; description?: string }[];
     interests?: { id: string; name: string; description?: string }[];
-    workExperiences?: any[]; // Define properly if needed
+    workExperiences?: unknown[]; // Define properly if needed
 }
 
 // --- Form Data & Errors ---
@@ -174,7 +174,7 @@ export default function SignUpPage() {
                 });
                 navigate('/confirm-signup', { state: { username: formData.email } });
                 // Keep isSubmitting true as we navigate away
-            } catch (error: any) {
+            } catch (errorRaw: unknown) { const error = asErrorLike(errorRaw);
                 let apiErrorMessage: string;
                 if (error.name === 'UsernameExistsException') { apiErrorMessage = 'An account with this email already exists.'; }
                 else if (error.name === 'InvalidPasswordException') { apiErrorMessage = 'Password does not meet complexity requirements.'; }
@@ -206,7 +206,7 @@ export default function SignUpPage() {
                 // Navigate to dashboard or profile page after successful completion
                 navigate('/my-projects', { state: { message: 'Profile setup complete!' } });
                 // Keep isSubmitting true as we navigate away
-            } catch (error: any) {
+            } catch (errorRaw: unknown) { const error = asErrorLike(errorRaw);
                 const backendMessage = error?.data?.message || error?.message || 'Please try again.';
                 if (error.status === 401) {
                     setErrors({ apiError: `Authentication error. Please log in again.` });

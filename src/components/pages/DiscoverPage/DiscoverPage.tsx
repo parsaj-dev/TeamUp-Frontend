@@ -1,5 +1,5 @@
 import { ApiErrorState, isUnreachableMessage } from '@components/shared/ApiErrorState/ApiErrorState';
-import { ApiError, getErrorMessage, isApiUnreachable } from '@utils/apiClient';
+import { ApiError, getErrorMessage, isApiUnreachable, asErrorLike } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -69,7 +69,7 @@ export default function DiscoverPage() {
             const skillsData = await apiClient<SkillDto[]>('/skills');
             const skillOptions = skillsData.map(skill => ({ value: skill.name, label: skill.name }));
             setAllSkills([{ value: '', label: 'Any Skill' }, ...skillOptions]);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setSkillsError(isApiUnreachable(err) ? null : "Could not load skills filter.");
             setAllSkills([{ value: '', label: 'Error loading skills' }]);
         } finally {
@@ -89,7 +89,7 @@ export default function DiscoverPage() {
         try {
             const response = await apiClient<RecommendedProjectDto[]>('/recommendations/projects');
             setRecommendedProjects(response);
-        } catch (err: any) {
+        } catch (errRaw: unknown) { const err = asErrorLike(errRaw);
             if (err.status !== 401) {
                 setRecommendationsError("Could not load recommendations at this time.");
             }
@@ -129,7 +129,7 @@ export default function DiscoverPage() {
             skip: 0,
         };
         Object.keys(queryParams).forEach(key => queryParams[key as keyof FindProjectsQueryDto] === undefined && delete queryParams[key as keyof FindProjectsQueryDto]);
-        const params = new URLSearchParams(queryParams as any).toString();
+        const params = new URLSearchParams(queryParams as Record<string, string>).toString();
 
         try {
             let response: { projects: ProjectDto[], total: number };
@@ -147,7 +147,7 @@ export default function DiscoverPage() {
                 response = { projects, total: projects.length };
             }
             setSearchResults(response.projects);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setSearchError(getErrorMessage(err, "Failed to fetch projects."));
             setSearchResults([]);
         } finally {
@@ -197,7 +197,7 @@ export default function DiscoverPage() {
     const searchResultsForScroll: (ProjectCardProps & { id: string })[] = searchResults.map(mapProjectToCardProps);
 
     // --- Filter Clear Handlers ---
-    const clearFilter = (filterSetter: React.Dispatch<React.SetStateAction<any>>, defaultValue: any = null) => {
+    const clearFilter = (filterSetter: React.Dispatch<React.SetStateAction<string | null>>, defaultValue: string | null = null) => {
         filterSetter(defaultValue);
     };
 

@@ -1,5 +1,5 @@
 import { ApiErrorState } from '@components/shared/ApiErrorState/ApiErrorState';
-import { getErrorMessage } from '@utils/apiClient';
+import { getErrorMessage, asErrorLike } from '@utils/apiClient';
 import React, {useCallback, useEffect, useState} from 'react';
 import {useParams} from 'react-router-dom';
 import {
@@ -73,7 +73,7 @@ function SectionCard({
                 <Group justify="space-between">
                     <Title order={3}>{title}</Title>
                     {/* Only show edit icon if it's own profile and onEdit is provided */}
-                    {isOwnProfile && onEdit && (<ActionIcon variant="filled" color="gray" onClick={onEdit} aria-label="Edit profile"><IconPencil
+                    {isOwnProfile && onEdit && (<ActionIcon variant="filled" color="gray" onClick={onEdit} aria-label={`Edit ${title.toLowerCase()}`}><IconPencil
                         size={16}/></ActionIcon>)}
                 </Group>
                 <Divider color="black"/>
@@ -187,7 +187,7 @@ export default function ProfilePage() {
                 data = await apiClient<UserDto>(`/users/${profileUserId}`);
             }
             setProfileUserData(data);
-        } catch (err: any) {
+        } catch (errRaw: unknown) { const err = asErrorLike(errRaw);
             if (err.status === 404) {
                 setError("Profile not found.");
             } else {
@@ -266,7 +266,7 @@ export default function ProfilePage() {
             await apiClient<UserDto>('/profiles/me', {method: 'PATCH', body: profileEditData as UpdateProfilePayload});
             closeProfileEdit();
             fetchData(false);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setProfileModalError(getErrorMessage(err, 'Failed to save profile information.'));
         } finally {
             setIsSavingProfile(false);
@@ -279,7 +279,7 @@ export default function ProfilePage() {
             await apiClient<UserDto>('/profiles/me', {method: 'PATCH', body: {skills: skillsEditData}});
             closeSkillsEdit();
             fetchData(false);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setSkillsModalError(getErrorMessage(err, 'Failed to save skills.'));
         } finally {
             setIsSavingSkills(false);
@@ -292,7 +292,7 @@ export default function ProfilePage() {
             await apiClient<UserDto>('/profiles/me', {method: 'PATCH', body: {interests: interestsEditData}});
             closeInterestsEdit();
             fetchData(false);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setInterestsModalError(getErrorMessage(err, 'Failed to save interests.'));
         } finally {
             setIsSavingInterests(false);
@@ -323,7 +323,7 @@ export default function ProfilePage() {
             }
             closeExperienceEdit();
             fetchData(false);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setExperienceModalError(getErrorMessage(err, 'Failed to save experience.'));
         } finally {
             setIsSavingExperience(false);
@@ -335,7 +335,7 @@ export default function ProfilePage() {
         try {
             await apiClient<void>(`/profiles/me/work-experiences/${experienceId}`, {method: 'DELETE'});
             fetchData(false);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setExperienceModalError(getErrorMessage(err, 'Failed to delete experience.'));
         } finally {
             setIsSavingExperience(false);
@@ -358,7 +358,7 @@ export default function ProfilePage() {
             await apiClient<PortfolioProjectDto>('/profiles/me/portfolio-projects', {method: 'POST', body: payload});
             closePortfolioProjectAdd();
             fetchData(false);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setPortfolioAddModalError(getErrorMessage(err, 'Failed to add portfolio project.'));
         } finally {
             setIsSavingNewPortfolioProject(false);
@@ -385,7 +385,7 @@ export default function ProfilePage() {
             });
             closePortfolioProjectEdit();
             fetchData(false);
-        } catch (err: any) {
+        } catch (err: unknown) {
             setPortfolioEditModalError(getErrorMessage(err, 'Failed to update portfolio project.'));
         } finally {
             setIsSavingEditedPortfolioProject(false);
@@ -400,7 +400,7 @@ export default function ProfilePage() {
             if (editingPortfolioProject?.id === projectId) {
                 closePortfolioProjectEdit();
             }
-        } catch (err: any) {
+        } catch (err: unknown) {
             setPortfolioEditModalError(getErrorMessage(err, 'Failed to delete portfolio project.'));
         } finally {
             setIsSavingEditedPortfolioProject(false);
@@ -464,8 +464,9 @@ export default function ProfilePage() {
     // --- Render Main Content ---
     return (
         <GradientBackground
+            gutter
             gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%, rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
-            <Container style={{borderRadius: theme.radius.md}} p="xl">
+            <Container style={{borderRadius: theme.radius.md}} py="xl">
                 {/* General Page Error */}
                 {error && !profileEditOpened && !skillsEditOpened && !interestsEditOpened && !experienceEditOpened && !portfolioProjectAddOpened && !portfolioProjectEditOpened && (
                     <Alert

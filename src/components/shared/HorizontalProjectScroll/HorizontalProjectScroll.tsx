@@ -14,10 +14,9 @@ export interface HorizontalProjectScrollProps {
 
 export function HorizontalProjectScroll({
                                             projects,
-                                            // Bleed the row past the right gutter so cards reach the screen edge.
-                                            // Tied to --page-gutter, so it stays correct as the gutter shrinks (13% on desktop).
-                                            containerWidth = 'calc(100% + var(--page-gutter) + 5%)',
-                                            containerMarginRight = 'calc(var(--page-gutter) * -1)',
+                                            // The row is clipped at the page container's right edge, like the rest of the page.
+                                            containerWidth = '100%',
+                                            containerMarginRight = '0',
                                         }: HorizontalProjectScrollProps) {
     const theme = useMantineTheme();
     const viewportRef = useRef<HTMLDivElement>(null);

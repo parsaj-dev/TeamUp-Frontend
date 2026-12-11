@@ -51,10 +51,10 @@ export default function MyApplicationsPage() {
             // Remove undefined keys (no change needed here)
             Object.keys(queryParams).forEach(key => queryParams[key as keyof FindApplicationsQueryDto] === undefined && delete queryParams[key as keyof FindApplicationsQueryDto]);
 
-            const params = new URLSearchParams(queryParams as any).toString();
+            const params = new URLSearchParams(queryParams as Record<string, string>).toString();
             const data = await apiClient<{ applications: ApplicationDto[], total: number }>(`/applications?${params}`);
             setApplications(data.applications);
-        } catch (err: any) {
+        } catch (err: unknown) {
             // Ensure the error message reflects the actual backend response if available
             setApplicationsError(getErrorMessage(err, 'Failed to load applications.'));
             setApplications([]);
@@ -106,7 +106,7 @@ export default function MyApplicationsPage() {
             const payload: UpdateApplicationStatusPayload = { status };
             await apiClient<ApplicationDto>(`/applications/${applicationId}/status`, { method: 'PATCH', body: payload });
             fetchApplications();
-        } catch (err: any) {
+        } catch (err: unknown) {
             setApplicationsError(getErrorMessage(err, `Failed to ${status.toLowerCase()} application.`));
         } finally {
             setIsProcessingAction(null);

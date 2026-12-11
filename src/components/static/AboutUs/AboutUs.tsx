@@ -47,7 +47,7 @@ export default function AboutUsPage() {
         <GradientBackground gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%,
                 rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
             {/* Content Area Container */}
-            <Container py="clamp(56px, 10vw, 120px)" style={{ position: 'relative', zIndex: 1, flexGrow: 1 }}>
+            <Container py="clamp(56px, 10vw, 120px)" px="var(--page-gutter)" maw="none" style={{ position: 'relative', zIndex: 1, flexGrow: 1 }}>
                 {/* Main stack for content sections, increased gap */}
                 <Stack gap={64}>
                     {/* About Us Title - Adjusted font weight */}
