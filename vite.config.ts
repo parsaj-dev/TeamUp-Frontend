@@ -40,5 +40,6 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    env: { VITE_API_BASE_URL: 'http://api.test', VITE_DEMO_EMAIL: 'demo@example.test', VITE_DEMO_PASSWORD: 'not-a-real-password' },
   },
 })
