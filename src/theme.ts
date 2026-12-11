@@ -38,9 +38,8 @@ export const theme = createTheme({
     black: '#111418',
     primaryColor: 'mainBlue',
     primaryShade: 6,
-    // The brand blue is light, so filled controls use dark text to stay readable.
-    autoContrast: true,
-    luminanceThreshold: 0.35,
+    // Brand rule (owner's call): white labels on the brand blue, brand-blue labels on white.
+    autoContrast: false,
     focusRing: 'auto',
     cursorType: 'pointer',
     shadows: {
