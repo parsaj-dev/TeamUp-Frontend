@@ -346,7 +346,7 @@ export default function MyProjectDetailsPage() {
                         <SimpleGrid cols={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing="xl">
                             {projectData.members.map((member: ProjectMemberDto) => (
                                 <Stack key={member.userId} className={classes.memberCard} gap="xs">
-                                    <Avatar src={member.user.avatarUrl || undefined} size={96} className={classes.memberAvatar}> <IconPhoto size="2rem" color={theme.colors.gray[5]} /> </Avatar>
+                                    <Avatar alt="" src={member.user.avatarUrl || undefined} size={96} className={classes.memberAvatar}> <IconPhoto size="2rem" color={theme.colors.gray[5]} /> </Avatar>
                                     <Text
                                         className={classes.memberName}
                                         style={{ cursor: 'pointer' }}

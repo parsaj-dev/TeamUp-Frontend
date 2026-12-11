@@ -96,13 +96,13 @@ export function MyProjectItemCard({ id, title, date, category, isOngoing, member
                             </Avatar>
                         ))}
                         {(members?.length ?? 0) > 4 && (
-                            <Avatar size={32} color={theme.colors.gray[2]} style={{ marginLeft: '-10px', border: `1px solid ${theme.white}` }}>
+                            <Avatar alt="" size={32} color={theme.colors.gray[2]} style={{ marginLeft: '-10px', border: `1px solid ${theme.white}` }}>
                                 <Text size="xs" c="dimmed">+{ (members?.length ?? 0) - 4}</Text>
                             </Avatar>
                         )}
                     </Group>
                     {/* Chevron Icon */}
-                    <ActionIcon variant="transparent" color="gray" size="lg">
+                    <ActionIcon variant="transparent" color="gray" size="lg" aria-label="Open project">
                         <IconChevronRight size={20} />
                     </ActionIcon>
                 </Group>

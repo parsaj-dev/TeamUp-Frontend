@@ -217,7 +217,7 @@ export default function LandingPage() {
                                     </Button>
                                 )}
                             </Group>
-                            {demoError && <Text size="sm" c="red" mt="xs">{demoError}</Text>}
+                            {demoError && <Text size="sm" c="red.8" mt="xs">{demoError}</Text>}
                         </Stack>
                         <Image src="/landing-hero.webp" width={760} height={750} fetchPriority="high" alt="" className={classes.heroImage} />
                     </Flex>
@@ -329,7 +329,7 @@ export default function LandingPage() {
                                 TeamUp helps students and creators find the perfect teammates and bring ideas to life.
                                 Whether you're starting your own project or joining someone else's — you're in the right place.
                             </Text>
-                            <Image src="/TeamUpLogo.svg" h={80} w="285" mt="lg" />
+                            <Image src="/TeamUpLogo.svg" alt="TeamUp" h={80} w="285" mt="lg" />
                         </Stack>
                     </Container>
                 </Box>

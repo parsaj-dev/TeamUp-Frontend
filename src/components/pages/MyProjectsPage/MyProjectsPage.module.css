@@ -32,7 +32,7 @@
 .draftsButton {
     /* Styles for Drafts button */
     background-color: white;
-    color: var(--mantine-color-mainBlue-6);
+    color: var(--mantine-color-mainBlue-9);
     border-color: var(--mantine-color-mainBlue-6);
     &:hover {
         background-color: var(--mantine-color-blue-0);

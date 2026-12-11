@@ -136,7 +136,7 @@ export function LoggedIn({ orientation = 'horizontal', onNavigate }: LoggedInPro
                     {showLoadingState ? (
                         <Skeleton height={42} circle />
                     ) : (
-                        <Avatar src={avatarUrl || undefined} alt="Profile Avatar" size={40} style={{ cursor: 'pointer' }} color="mainPurple.1" />
+                        <Avatar role="button" tabIndex={0} aria-label="Account menu" src={avatarUrl || undefined} alt="Profile Avatar" size={40} style={{ cursor: 'pointer' }} color="mainPurple.1" />
                     )}
                 </Menu.Target>
                 <Menu.Dropdown>

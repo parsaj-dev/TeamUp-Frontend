@@ -33,6 +33,7 @@ export function LoggedOut({ orientation = 'horizontal', onNavigate }: LoggedOutP
                         onClick={() => go("/AboutUs")}>About</Button>
                 <Button
                         variant="subtle"
+                        color="mainBlue.9"
                         fullWidth
                         onClick={() => go("/LogIn")}>Sign In</Button>
                 <Button
@@ -57,6 +58,7 @@ export function LoggedOut({ orientation = 'horizontal', onNavigate }: LoggedOutP
                     onClick={() => navigate("/AboutUs")}>About</Button>
             <Button
                     variant="subtle"
+                    color="mainBlue.9"
                     size="sm"
                     onClick={() => navigate("/LogIn")}>Sign In</Button>
             <Button

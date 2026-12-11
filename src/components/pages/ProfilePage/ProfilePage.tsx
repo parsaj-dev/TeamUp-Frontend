@@ -73,7 +73,7 @@ function SectionCard({
                 <Group justify="space-between">
                     <Title order={3}>{title}</Title>
                     {/* Only show edit icon if it's own profile and onEdit is provided */}
-                    {isOwnProfile && onEdit && (<ActionIcon variant="filled" color="gray" onClick={onEdit}><IconPencil
+                    {isOwnProfile && onEdit && (<ActionIcon variant="filled" color="gray" onClick={onEdit} aria-label="Edit profile"><IconPencil
                         size={16}/></ActionIcon>)}
                 </Group>
                 <Divider color="black"/>
@@ -492,7 +492,7 @@ export default function ProfilePage() {
                                                                                                            color={theme.colors.gray[5]}/></Group>}
                         </Box>
                         <Box px="xl" pb="xl" pt={64} style={{position: 'relative'}}>
-                            <Avatar
+                            <Avatar alt=""
                                 src={avatarUrl || undefined}
                                 size={96}
                                 color="gray.3"
@@ -510,7 +510,7 @@ export default function ProfilePage() {
                                     <Group justify='space-between' wrap="nowrap">
                                         <Title order={2}>{displayName || 'User Name'}</Title>
                                         {/* Only show edit icon if it's own profile */}
-                                        {isOwnProfile && <ActionIcon variant="subtle" color="gray"
+                                        {isOwnProfile && <ActionIcon variant="subtle" color="gray" aria-label="Edit profile"
                                                                      onClick={handleOpenProfileEdit}><IconPencil
                                             size={16}/></ActionIcon>}
                                     </Group>
@@ -574,10 +574,10 @@ export default function ProfilePage() {
                                         {/* Only show edit/delete icons if own profile */}
                                         {isOwnProfile && (
                                             <Group gap="xs">
-                                                <ActionIcon size="xs" variant="subtle"
+                                                <ActionIcon size="xs" variant="subtle" aria-label="Edit experience"
                                                             onClick={() => handleOpenExperienceEdit(exp)}><IconPencil
                                                     size={16}/></ActionIcon>
-                                                <ActionIcon size="xs" variant="subtle" color="red"
+                                                <ActionIcon size="xs" variant="subtle" color="red" aria-label="Delete experience"
                                                             onClick={() => handleExperienceDelete(exp.id)}><IconX
                                                     size={16}/></ActionIcon>
                                             </Group>
@@ -609,7 +609,7 @@ export default function ProfilePage() {
                                    shadow="sm"
                                    style={{position: 'relative'}}>
                                 {/* Only show edit icon if own profile */}
-                                {isOwnProfile && <ActionIcon variant="subtle" color="gray" style={{
+                                {isOwnProfile && <ActionIcon variant="subtle" color="gray" aria-label="Edit section" style={{
                                     position: 'absolute',
                                     top: theme.spacing.sm,
                                     right: theme.spacing.sm,

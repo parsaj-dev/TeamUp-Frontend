@@ -127,9 +127,9 @@ export function ProjectCard({
                 {/* --- Back Face --- */}
                 <Box className={`${classes.cardFace} ${classes.cardBack}`}>
                     <Stack gap="sm" style={{ height: '100%' }}>
-                        <Title order={2} c="mainBlue.7" lineClamp={1}> {title} </Title>
-                        <Title order={4} c="mainBlue.7">Description</Title>
-                        <Box className={classes.descriptionText}>
+                        <Title order={2} c="mainBlue.9" lineClamp={1}> {title} </Title>
+                        <Title order={4} c="mainBlue.9">Description</Title>
+                        <Box className={classes.descriptionText} tabIndex={0}>
                             <Text> {description} </Text>
                         </Box>
                         <Group justify="flex-end" mt="auto">

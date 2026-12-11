@@ -45,7 +45,7 @@
 }
 
 .filterClearButton {
-    color: var(--mantine-color-gray-5);
+    color: var(--mantine-color-gray-7);
     font-size: var(--mantine-font-size-xs);
     background: none;
     border: none;
@@ -93,7 +93,7 @@
 .filterPill {
     background-color: var(--mantine-color-yellow-1); /* Light yellow */
     border: 1px solid var(--mantine-color-yellow-3); /* Darker yellow border */
-    color: var(--mantine-color-orange-8); /* Dark yellow text */
+    color: var(--mantine-color-gray-9); /* Dark yellow text */
     font-weight: 500;
     border-radius: var(--tu-radius-pill);
     padding-bottom: var(--tu-space-1) var(--mantine-spacing-xl); /* Adjust padding */

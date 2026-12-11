@@ -172,7 +172,7 @@ export default function ProjectPage() {
                         {/* Project Owner Section */}
                         <Paper shadow="sm">
                             <Group pt={lgPadding} pb={lgPadding} pr={lgPadding} pl="9%">
-                                <Avatar src={owner.avatarUrl || undefined} size={56} color="gray" />
+                                <Avatar alt="" src={owner.avatarUrl || undefined} size={56} color="gray" />
                                 <Stack gap={0}>
                                     <Text size="sm" c="dimmed">Project Owner</Text>
                                     <Text fw={500}>{ownerName}</Text> {/* Updated name format */}
@@ -188,7 +188,7 @@ export default function ProjectPage() {
                                 <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="sm">
                                     {members.map((member) => (
                                         <Stack key={member.id} align="left" ta="left" gap="xs">
-                                            <Avatar src={member.user.avatarUrl || undefined} size={56} color="gray" />
+                                            <Avatar alt="" src={member.user.avatarUrl || undefined} size={56} color="gray" />
                                             <Text
                                                 fw={500} 
                                                 mt="xs" 

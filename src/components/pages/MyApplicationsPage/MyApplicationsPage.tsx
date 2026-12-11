@@ -157,7 +157,7 @@ export default function MyApplicationsPage() {
                                 onClick={() => handleProfileClick(app.applicantId)}
                                 wrap="nowrap"
                             >
-                                <Avatar size={32} className={classes.applicantAvatar}>
+                                <Avatar alt="" size={32} className={classes.applicantAvatar}>
                                     {app.applicant.firstName?.[0] || '?'}
                                     {app.applicant.lastName?.[0] || ''}
                                 </Avatar>
@@ -223,6 +223,8 @@ export default function MyApplicationsPage() {
                             <Tabs.Tab value="sent">Sent</Tabs.Tab>
                             <Tabs.Tab value="received">Received</Tabs.Tab>
                         </Tabs.List>
+                        <Tabs.Panel value="sent" keepMounted>{null}</Tabs.Panel>
+                        <Tabs.Panel value="received" keepMounted>{null}</Tabs.Panel>
                     </Tabs>
 
                     <Select

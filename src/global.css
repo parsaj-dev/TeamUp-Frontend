@@ -110,3 +110,19 @@ html, body {
 @media (max-width: 30em) {
     :root { --page-gutter: 16px; }
 }
+
+/* Light-variant text, subtle and outline buttons, and dimmed text use darker shades so they meet AA contrast on white. */
+:root:root[data-mantine-color-scheme="light"] {
+    --mantine-color-dimmed: var(--mantine-color-gray-7);
+    --mantine-color-mainBlue-light-color: var(--mantine-color-mainBlue-9);
+    --mantine-color-mainBlue-outline: var(--mantine-color-mainBlue-9);
+    --mantine-color-orange-light-color: var(--mantine-color-orange-9);
+    --mantine-color-yellow-light-color: var(--mantine-color-yellow-9);
+    --mantine-color-blue-light-color: var(--mantine-color-blue-9);
+}
+.mantine-Avatar-placeholder { color: var(--mantine-color-gray-9); }
+
+/* Brand-coloured text on white or tint backgrounds uses the dark brand shade (AA contrast). */
+:where(.mantine-Button-root, .mantine-Badge-root)[style*="color: var(--mantine-color-mainBlue-6)"]:not([data-variant="filled"]) {
+    color: var(--mantine-color-mainBlue-9);
+}
