@@ -1,12 +1,17 @@
-import { AppShell, Group, Text, Stack, Flex, Divider, Anchor } from "@mantine/core";
+import { ActionIcon, AppShell, Group, Text, Stack, Flex, Divider, Anchor, useComputedColorScheme, useMantineColorScheme } from "@mantine/core";
+import { IconMoon, IconSun } from "@tabler/icons-react";
 import { Link } from "react-router-dom";
 
-const linkProps = { c: 'gray.4', fz: 'sm', underline: 'hover' } as const;
+// Fixed light ink: the footer is dark in both schemes.
+const linkProps = { c: '#ced4da', fz: 'sm', underline: 'hover' } as const;
 
 export function ShellFooter() {
+    const { setColorScheme } = useMantineColorScheme();
+    const scheme = useComputedColorScheme('light');
+    const next = scheme === 'dark' ? 'light' : 'dark';
     return (
         <AppShell.Footer
-            bg="black"
+            bg="var(--tu-footer-bg)"
             c="white"
             py="xl"
             px="var(--page-gutter)"
@@ -40,9 +45,20 @@ export function ShellFooter() {
                     </Group>
                 </Flex>
 
-                <Divider my="md" color="gray.8" size="xs" />
+                <Divider my="md" color="#343a40" size="xs" />
 
-                <Text c="gray.4" fz="xs">TeamUp is a SAIT capstone project.</Text>
+                <Group justify="space-between" wrap="nowrap">
+                    <Text c="#ced4da" fz="xs">TeamUp is a SAIT capstone project.</Text>
+                    <ActionIcon
+                        variant="subtle"
+                        size="md"
+                        c="#ced4da"
+                        onClick={() => setColorScheme(next)}
+                        aria-label={`Switch to ${next} theme`}
+                    >
+                        {scheme === 'dark' ? <IconSun size={18} /> : <IconMoon size={18} />}
+                    </ActionIcon>
+                </Group>
             </Stack>
         </AppShell.Footer>
     );

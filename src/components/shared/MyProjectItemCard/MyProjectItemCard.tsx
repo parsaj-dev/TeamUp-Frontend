@@ -88,15 +88,15 @@ export function MyProjectItemCard({ id, title, date, category, isOngoing, member
                                 src={"/avatar-blue.svg"}
                                 alt={getUserDisplayName(member.user)}
                                 size={32}
-                                color={theme.colors.gray[3]}
-                                style={{ marginLeft: index > 0 ? '-10px' : undefined, border: `1px solid ${theme.white}` }}
+                                color={'var(--mantine-color-gray-3)'}
+                                style={{ marginLeft: index > 0 ? '-10px' : undefined, border: `1px solid ${'var(--tu-surface)'}` }}
                                 title={getUserDisplayName(member.user)}>
                                 {/* Placeholder icon if no image */}
-                                <IconPhoto size="0.8rem" color={theme.colors.gray[6]} />
+                                <IconPhoto size="0.8rem" color={'var(--mantine-color-gray-6)'} />
                             </Avatar>
                         ))}
                         {(members?.length ?? 0) > 4 && (
-                            <Avatar alt="" size={32} color={theme.colors.gray[2]} style={{ marginLeft: '-10px', border: `1px solid ${theme.white}` }}>
+                            <Avatar alt="" size={32} color={'var(--mantine-color-gray-2)'} style={{ marginLeft: '-10px', border: `1px solid ${'var(--tu-surface)'}` }}>
                                 <Text size="xs" c="dimmed">+{ (members?.length ?? 0) - 4}</Text>
                             </Avatar>
                         )}

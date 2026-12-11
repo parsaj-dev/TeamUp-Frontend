@@ -65,7 +65,7 @@ export default function SuccessPage() {
             <DecorativeCircle
                 size="400px"
                 color="mainBlue"
-                opacity={0.7}
+                opacity={0.1}
                 top="55%"
                 left={0}
                 transform="translate(-40%, -50%)"
@@ -73,7 +73,7 @@ export default function SuccessPage() {
             <DecorativeCircle
                 size="200px"
                 color="mainBlue"
-                opacity={0.55}
+                opacity={0.1}
                 top="37%"
                 left={0}
                 transform="translate(-50%, -50%)"
@@ -81,7 +81,7 @@ export default function SuccessPage() {
             <DecorativeCircle
                 size="330px"
                 color="mainBlue"
-                opacity={0.7}
+                opacity={0.1}
                 top="52%"
                 right={0}
                 transform="translate(50%, -50%)"

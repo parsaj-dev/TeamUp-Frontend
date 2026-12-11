@@ -64,7 +64,7 @@ export function ProjectCard({
         const badge = mentorRequest ? MENTOR_BADGES[mentorRequest] : undefined;
         if (!badge) return null;
         return (
-            <Badge variant="outline" color={`${badge.color}.7`} c="black" bg="var(--mantine-color-white)" leftSection={badge.icon}>
+            <Badge variant="outline" color={`${badge.color}.7`} c="black" bg="var(--tu-surface)" leftSection={badge.icon}>
                 {badge.label}
             </Badge>
         );

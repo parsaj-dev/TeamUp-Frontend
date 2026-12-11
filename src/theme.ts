@@ -4,6 +4,9 @@ import '@fontsource/roboto/latin-500.css';
 import '@fontsource/roboto/latin-700.css';
 
 /*
+ * Backgrounds: pages never paint their own. The canvas, its glow, surfaces and the dark
+ * scheme are defined once in global.css ("Background system").
+ *
  * Design tokens. Everything visual in the app is expressed through this file and the CSS
  * variables in global.css; components should not carry their own pixel values or colours.
  *
@@ -80,6 +83,19 @@ export const theme = createTheme({
         Divider: { defaultProps: { color: 'gray.3' } },
     },
     colors: {
+        // Cool-tinted dark scale so dark surfaces sit with the brand blue (body = dark-7).
+        dark: [
+            '#c9d1d9',
+            '#b1bac4',
+            '#9da7b3',
+            '#6e7681',
+            '#3d444d',
+            '#2a313c',
+            '#1c2128',
+            '#161b22',
+            '#0d1117',
+            '#0a0d11',
+        ],
         mainPurple: [
             '#EBE5FD',
             '#D6C9FB',

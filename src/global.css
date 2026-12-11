@@ -23,7 +23,7 @@
     --tu-radius-pill: 999px;
 
     /* borders */
-    --tu-border-color: var(--mantine-color-gray-3);
+    --tu-border-color: #e2e7ed;
     --tu-border-input: var(--mantine-color-gray-5);
     --tu-border: 1px solid var(--tu-border-color);
 
@@ -39,8 +39,19 @@
     --tu-brand-ink: var(--mantine-color-mainBlue-9);
     --tu-brand-tint: rgba(55, 197, 231, 0.12);
     --tu-brand-tint-strong: rgba(55, 197, 231, 0.3);
+    /* Ink that sits on the brand blue (badges); the same in both schemes. */
+    --tu-on-brand: #111418;
+
+    /*
+     * Background system. One canvas for every page, one soft brand glow at the top of
+     * the document, and surfaces (cards, nav, bands) one step lighter than the canvas.
+     * Pages and sections never paint their own background.
+     */
+    --tu-bg: #f6f8fa;
     --tu-surface: #ffffff;
-    --tu-surface-muted: var(--mantine-color-gray-0);
+    --tu-surface-muted: #f1f4f7;
+    --tu-glow: radial-gradient(ellipse 70% 100% at 50% 0%, rgba(55, 197, 231, 0.16) 0%, rgba(55, 197, 231, 0) 70%);
+    --tu-footer-bg: #111418;
 
     /* type */
     --tu-fs-h1: clamp(1.75rem, 1.2rem + 2vw, 2.25rem);
@@ -65,6 +76,10 @@ svg.tabler-icon {
 
 body {
     color: var(--mantine-color-black);
+    background-color: var(--tu-bg);
+    background-image: var(--tu-glow);
+    background-repeat: no-repeat;
+    background-size: 100% 560px;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
@@ -130,8 +145,69 @@ html, body {
 .mantine-Button-root[data-variant="default"]:not(:disabled):not([data-disabled]) {
     color: var(--mantine-color-mainBlue-6);
     border-color: var(--mantine-color-mainBlue-6);
-    background-color: var(--mantine-color-white);
+    background-color: var(--tu-surface);
 }
 .mantine-Button-root[data-variant="default"]:not(:disabled):not([data-disabled]):hover {
     background-color: var(--mantine-color-mainBlue-0);
 }
+
+/* The one emphasised full-width section a page may have. */
+.tu-band {
+    background-color: var(--tu-surface);
+    border-block: var(--tu-border);
+}
+
+/* Cards and papers share the hairline so they read on the canvas without heavy shadows. */
+.mantine-Paper-root:where([data-with-border]),
+.mantine-Card-root:where([data-with-border]) {
+    border-color: var(--tu-border-color);
+}
+
+/*
+ * Dark scheme. Surfaces come from the cool dark scale in theme.ts (body = dark-7).
+ * The app styles text and fills with the gray and brand scales directly, so in dark
+ * those scales are mirrored here: low steps become dark fills, high steps become light ink.
+ */
+:root:root[data-mantine-color-scheme="dark"] {
+    --tu-bg: #0d1117;
+    --tu-surface: #161b22;
+    --tu-surface-muted: #1c2128;
+    --tu-border-color: #2a313c;
+    --tu-border-input: #3d444d;
+    --tu-glow: radial-gradient(ellipse 70% 100% at 50% 0%, rgba(55, 197, 231, 0.12) 0%, rgba(55, 197, 231, 0) 70%);
+    --tu-footer-bg: #0a0d11;
+    --tu-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --tu-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+    --tu-shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.55);
+    --tu-brand-tint: rgba(55, 197, 231, 0.14);
+    --tu-brand-tint-strong: rgba(55, 197, 231, 0.28);
+
+    --mantine-color-black: #e6eaf0;
+    --mantine-color-text: #e6eaf0;
+    --mantine-color-dimmed: #9da7b3;
+    --mantine-color-default-border: #3d444d;
+
+    --mantine-color-gray-0: #1c2128;
+    --mantine-color-gray-1: #212730;
+    --mantine-color-gray-2: #262c36;
+    --mantine-color-gray-3: #2a313c;
+    --mantine-color-gray-4: #3d444d;
+    --mantine-color-gray-5: #6e7681;
+    --mantine-color-gray-6: #8b949e;
+    --mantine-color-gray-7: #9da7b3;
+    --mantine-color-gray-8: #c9d1d9;
+    --mantine-color-gray-9: #e6eaf0;
+
+    --mantine-color-mainBlue-0: rgba(55, 197, 231, 0.12);
+    --mantine-color-mainBlue-1: rgba(55, 197, 231, 0.18);
+    --mantine-color-mainBlue-2: rgba(55, 197, 231, 0.26);
+    --mantine-color-mainBlue-8: #69d4ed;
+    --mantine-color-mainBlue-9: #9be2f3;
+    --mantine-color-mainBlue-light-color: #9be2f3;
+    --mantine-color-blue-0: rgba(55, 197, 231, 0.10);
+    --mantine-color-yellow-0: rgba(250, 176, 5, 0.12);
+    --mantine-color-yellow-1: rgba(250, 176, 5, 0.18);
+    --mantine-color-yellow-3: rgba(250, 176, 5, 0.45);
+}
+:root[data-mantine-color-scheme="dark"] .mantine-Avatar-placeholder { color: var(--mantine-color-gray-9); }
+

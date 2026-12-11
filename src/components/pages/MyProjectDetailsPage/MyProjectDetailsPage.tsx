@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import {
     Container, Stack, Title, Text, Group, Avatar, SimpleGrid, Grid,
     Loader, Alert, Center, Box, ActionIcon, Tooltip, Modal, Button,
-    TextInput, Textarea, Select, Paper, useMantineTheme, Divider
+    TextInput, Textarea, Select, Paper, Divider
 } from '@mantine/core';
 import { DateInput } from '@mantine/dates'; // Import DateInput
 import {
@@ -24,12 +24,11 @@ import {
 import dayjs from 'dayjs';
 import { useDisclosure, useDebouncedValue } from '@mantine/hooks';
 import classes from './MyProjectDetailsPage.module.css';
-import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx"; // Adjust path
+import FullBleed from "@components/shared/FullBleed/FullBleed.tsx"; // Adjust path
 
 export default function MyProjectDetailsPage() {
     const { projectId } = useParams<{ projectId: string }>();
     const navigate = useNavigate();
-    const theme = useMantineTheme();
     const { userDetails, initialCheckComplete } = useAuth();
 
     // --- State ---
@@ -322,7 +321,7 @@ export default function MyProjectDetailsPage() {
 
     // --- Render Page ---
     return (
-        <GradientBackground gutter className={classes.pageWrapper} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.15) 0%, rgba(255, 255, 255, 1) 40%, rgba(255, 255, 255, 1) 100%)" py="10px">
+        <FullBleed gutter className={classes.pageWrapper} py="10px">
             <Container style={{ maxWidth: '100%' }}>
                 <Title order={1} className={classes.pageTitle}>My Project Details</Title>
 
@@ -346,7 +345,7 @@ export default function MyProjectDetailsPage() {
                         <SimpleGrid cols={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing="xl">
                             {projectData.members.map((member: ProjectMemberDto) => (
                                 <Stack key={member.userId} className={classes.memberCard} gap="xs">
-                                    <Avatar alt="" src={member.user.avatarUrl || undefined} size={96} className={classes.memberAvatar}> <IconPhoto size="2rem" color={theme.colors.gray[5]} /> </Avatar>
+                                    <Avatar alt="" src={member.user.avatarUrl || undefined} size={96} className={classes.memberAvatar}> <IconPhoto size="2rem" color={'var(--mantine-color-gray-5)'} /> </Avatar>
                                     <Text
                                         className={classes.memberName}
                                         style={{ cursor: 'pointer' }}
@@ -558,7 +557,7 @@ export default function MyProjectDetailsPage() {
                 </Modal>
 
             </Container>
-        </GradientBackground>
+        </FullBleed>
     );
 }
 

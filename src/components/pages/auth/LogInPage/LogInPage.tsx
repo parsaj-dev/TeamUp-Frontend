@@ -7,7 +7,7 @@ import styles from './LogInPage.module.css';
 import RoundedButton from "@components/shared/RoundedButton/RoundedButton.tsx";
 import { useNavigate, useLocation } from "react-router-dom";
 import { signIn } from 'aws-amplify/auth';
-import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx";
+import FullBleed from "@components/shared/FullBleed/FullBleed.tsx";
 
 interface LogInData {
     email?: string;
@@ -111,9 +111,7 @@ export default function LogInPage() {
     const handleCancel = () => { navigate("/"); };
 
     return (
-        <GradientBackground className={styles.container}
-                            gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%, rgba(55, 197, 231, 0.3) 35%,
-                             rgba(255, 255, 255, 1) 100%">
+        <FullBleed className={styles.container}>
             <Paper my="xl" px="clamp(20px, 5vw, 32px)" shadow="sm" w="min(600px, calc(100vw - 32px))" pt={48} pb={32}>
                 <Stack justify="flex-end" align="center" mt="lg" mb="xl" pb="xs">
                     <Title order={2}>Sign In</Title>
@@ -132,6 +130,6 @@ export default function LogInPage() {
                     <RoundedButton variant="filled" size="md" onClick={handleLogin} loading={isSubmitting} disabled={isSubmitting}> Log In </RoundedButton>
                 </Group>
             </Paper>
-        </GradientBackground>
+        </FullBleed>
     );
 }

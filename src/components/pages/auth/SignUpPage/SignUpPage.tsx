@@ -10,7 +10,7 @@ import UserTypeToggle from "@components/shared/UserTypeToggle/UserTypeToggle.tsx
 import { signUp } from 'aws-amplify/auth';
 import { apiClient, asErrorLike } from '@utils/apiClient';
 import { useAuth } from '@contexts/AuthContext';
-import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx";
+import FullBleed from "@components/shared/FullBleed/FullBleed.tsx";
 
 // --- Frontend DTOs/Payloads (Mirroring Backend) ---
 interface CompleteSignupProfilePayload {
@@ -244,15 +244,14 @@ export default function SignUpPage() {
     // Show loading indicator while auth state is resolving if trying to access steps > 0
     if (isAuthLoading && active > 0) {
         return (
-            <Box className={styles.container} bg="bgPurple.6" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
-                <Loader color="white" />
+            <Box className={styles.container} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+                <Loader />
             </Box>
         );
     }
 
     return (
-        <GradientBackground className={styles.container} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
-                            rgba(55, 197, 231, 0.3) 35%, rgba(255, 255, 255, 1) 100%">
+        <FullBleed className={styles.container}>
             <Paper my="xl" p="clamp(16px, 4vw, 32px)" shadow="sm" w="min(600px, calc(100vw - 32px))">
                 {/* Stepper Component */}
                 <Stepper
@@ -369,7 +368,7 @@ export default function SignUpPage() {
                     </RoundedButton>
                 </Group>
             </Paper>
-        </GradientBackground>
+        </FullBleed>
     );
 }
 

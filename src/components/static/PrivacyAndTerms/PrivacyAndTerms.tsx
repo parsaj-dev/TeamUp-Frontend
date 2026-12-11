@@ -8,12 +8,11 @@ import {
 } from '@mantine/core';
 import React from 'react';
 
-// Gradient Background Component
-function GradientBackground({ gradient, children }: { gradient: string; children?: React.ReactNode }) {
+// Full-bleed wrapper; the page canvas shows through
+function PageBleed({ children }: { children?: React.ReactNode }) {
   return (
     <Box
       style={{
-        background: gradient,
         position: 'relative',
         minHeight: '100%',
         width: '100vw',
@@ -42,8 +41,7 @@ const PolicyItem = ({ number, title, children }: { number: number; title: string
 // Main Privacy and Terms Page Component
 export default function PrivacyAndTermsPage() {
     return (
-        <GradientBackground gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%,
-                rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
+        <PageBleed>
             {/* Content Area Container */}
             <Container py="clamp(48px, 9vw, 100px)" px="var(--page-gutter)" maw="none" style={{ position: 'relative', zIndex: 1, flexGrow: 1 }}>
                 {/* Main stack for content sections */}
@@ -103,7 +101,7 @@ export default function PrivacyAndTermsPage() {
                     </Stack>
                 </Stack>
             </Container>
-        </GradientBackground>
+        </PageBleed>
     );
 }
 

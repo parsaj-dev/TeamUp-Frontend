@@ -57,33 +57,33 @@ export function LoggedIn({ orientation = 'horizontal', onNavigate }: LoggedInPro
                 <Divider />
                 <Button
                         variant="subtle"
-                        color="black"
+                        color="black" c="var(--mantine-color-black)"
                         justify="flex-start"
                         fullWidth
                         onClick={() => go("/Discover")}>Discover</Button>
                 <Button
                         variant="subtle"
-                        color="black"
+                        color="black" c="var(--mantine-color-black)"
                         justify="flex-start"
                         fullWidth
                         leftSection={<IconLayoutDashboardFilled color="var(--tu-brand-text)" size={21} />}
                         onClick={() => go("/my-projects")}>My Projects</Button>
                 <Button
                         variant="subtle"
-                        color="black"
+                        color="black" c="var(--mantine-color-black)"
                         justify="flex-start"
                         fullWidth
                         onClick={() => { onNavigate?.(); }}>Messages</Button>
                 <Button
                         variant="subtle"
-                        color="black"
+                        color="black" c="var(--mantine-color-black)"
                         justify="flex-start"
                         fullWidth
                         leftSection={<IconInbox size={21} />}
                         onClick={() => go("/my-applications")}>My Applications</Button>
                 <Button
                         variant="subtle"
-                        color="black"
+                        color="black" c="var(--mantine-color-black)"
                         justify="flex-start"
                         fullWidth
                         leftSection={<IconUser size={22} />}
@@ -91,14 +91,14 @@ export function LoggedIn({ orientation = 'horizontal', onNavigate }: LoggedInPro
                 <Divider />
                 <Button
                         variant="subtle"
-                        color="black"
+                        color="black" c="var(--mantine-color-black)"
                         justify="flex-start"
                         fullWidth
                         leftSection={<IconLogout color="var(--mantine-color-red-8)" size={22} />}
                         onClick={() => { logout(); onNavigate?.(); }}>Logout</Button>
                 <Button
                         variant="subtle"
-                        color="black"
+                        color="black" c="var(--mantine-color-black)"
                         justify="flex-start"
                         fullWidth
                         leftSection={<IconSettings size={22} />}>Settings</Button>
@@ -110,17 +110,17 @@ export function LoggedIn({ orientation = 'horizontal', onNavigate }: LoggedInPro
         <Group h="100%" p={0} justify="flex-end" gap="xl" wrap="nowrap">
             <Button
                     variant="subtle"
-                    color="black"
+                    color="black" c="var(--mantine-color-black)"
                     size="md"
                     onClick={() => navigate("/Discover")}>Discover</Button>
             <Button
                     variant="subtle"
-                    color="black"
+                    color="black" c="var(--mantine-color-black)"
                     size="md"
                     onClick={() => navigate("/my-projects")}>My Projects</Button>
             <Button
                     variant="subtle"
-                    color="black"
+                    color="black" c="var(--mantine-color-black)"
                     size="md"
                     onClick={() => {}}>Messages</Button>
             <Menu

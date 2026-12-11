@@ -1,79 +1,13 @@
 .textInputOutline {
-    border: 1px solid black;
+    border: 1px solid var(--tu-border-input);
     border-radius: var(--tu-radius-control);
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .textInputOutline:focus-within {
-    border-color: transparent;
+    border-color: var(--tu-brand);
     outline: none;
-    box-shadow: 0 0 12px var(--mantine-color-mainBlue-6);
-    border-radius: var(--tu-radius-card);
-}
-
-/* Combined pseudo-elements and animations */
-.textInputOutline:focus-within::before,
-.textInputOutline:focus-within::after {
-    content: '';
-    position: absolute;
-    border-radius: var(--tu-radius-control);
-    pointer-events: none;
-    z-index: -1;
-}
-
-.textInputOutline:focus-within::before {
-    top: -2px;
-    left: -2px;
-    right: -2px;
-    bottom: -2px;
-    background: linear-gradient(
-            135deg,
-            var(--mantine-color-mainBlue-8) 0%,
-            var(--mantine-color-mainBlue-6) 25%,
-            var(--mantine-color-mainBlue-4) 50%,
-            var(--mantine-color-mainBlue-6) 75%,
-            var(--mantine-color-mainBlue-8) 100%
-    );
-    background-size: 400% 400%;
-    animation: gradient-shift 8s ease infinite,
-    morphing 10s ease-in-out infinite alternate,
-    glow 4s ease-in-out infinite alternate;
-}
-
-.textInputOutline:focus-within::after {
-    top: 3px;
-    left: 3px;
-    right: 3px;
-    bottom: 3px;
-    background: white;
-    border-radius: var(--tu-radius-chip);
-    animation: breathe 3s ease-in-out infinite;
-}
-
-/* Combined keyframes */
-@keyframes gradient-shift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-}
-
-@keyframes morphing {
-    0%, 100% { border-radius: var(--tu-radius-control); }
-    25% { border-radius: var(--tu-radius-card) 6px 12px 6px; }
-    50% { border-radius: var(--tu-radius-control) 12px 6px 10px; }
-    75% { border-radius: var(--tu-radius-card) 6px 10px 6px; }
-}
-
-@keyframes glow {
-    0% { box-shadow: 0 0 8px var(--mantine-color-mainBlue-6); }
-    50% { box-shadow: 0 0 16px var(--mantine-color-mainBlue-6), 0 0 20px var(--mantine-color-mainBlue-4); }
-    100% { box-shadow: 0 0 8px var(--mantine-color-mainBlue-6); }
-}
-
-@keyframes breathe {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(0.995); }
+    box-shadow: 0 0 0 1px var(--tu-brand);
 }
 
 .textInputLabel {
@@ -103,27 +37,27 @@
 }
 .chipLabel[data-checked] {
     /* Styles for the selected chip's label */
-    background: linear-gradient(150deg, rgba(255, 255, 255, 1) 0%, rgba(55, 197, 231, 0.5) 50%, rgba(255, 255, 255, 1) 100%);
-    border-color: transparent; /* Remove border when selected */
+    background: var(--tu-brand-tint-strong);
+    border-color: var(--tu-brand);
     color: var(--mantine-color-black); /* Ensure text is readable */
 }
 
 .chipLabel[data-checked]:hover {
     /* Hover state for the selected chip's label */
-    background-color: var(--mantine-color-mainBlue-7);
+    background-color: var(--tu-brand-tint-strong);
 }
 
 .chipLabel:not([data-checked]):hover {
     /* Hover state for non-selected chips */
-    background-color: var(--mantine-color-mainBlue-2); /* Changed from mainBlue-3 to mainBlue-6 for hover effect */
-    color: black; /* Adding white text color for better contrast against the blue background */
+    background-color: var(--tu-brand-tint);
+    color: var(--mantine-color-black);
     border-color: transparent !important;
 }
 
 .chipLabel:not([data-checked]) {
     /* Explicitly set border for non-selected chips to ensure consistency */
     /* Note: Mantine's outline variant usually handles this, but explicit definition can prevent issues */
-    border: 1px solid black !important; /* Use !important cautiously if needed to override Mantine styles */
+    border: 1px solid var(--tu-border-input) !important; /* Use !important cautiously if needed to override Mantine styles */
     border-radius: var(--tu-radius-control); /* Match the radius defined in the component props */
     color: var(--mantine-color-black); /* Ensure text color is black */
 }
@@ -134,16 +68,14 @@
 }
 
 .pill {
-    background: linear-gradient(150deg, rgba(255, 255, 255, 1) 0%, var(--tu-brand-tint-strong) 50%, rgba(255, 255, 255, 1) 100%);
-    color: black;
+    background: var(--tu-brand-tint);
+    color: var(--mantine-color-black);
 }
 
 .dropdown {
-    background: linear-gradient(150deg, rgba(255, 255, 255, 0.7) 0%, var(--tu-brand-tint-strong) 50%, rgba(255, 255, 255, 0.1) 100%);
-    color: black;
+    background: var(--tu-surface);
+    color: var(--mantine-color-black);
     border: none;
-    box-shadow: var(--tu-brand) 0px 0px 0px 1px, var(--tu-brand) 0px 4px 16px;
+    box-shadow: 0 0 0 1px var(--tu-border-color), var(--tu-shadow-md);
     border-radius: var(--tu-radius-card);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
 }

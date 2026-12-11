@@ -1,5 +1,4 @@
 .pageWrapper {
-    /* Light blue gradient background */
     min-height: calc(100vh - var(--app-shell-header-height, 0px) - var(--app-shell-footer-height, 0px)); /* Fill viewport height */
     padding-top: var(--mantine-spacing-xl);
     padding-bottom: var(--mantine-spacing-xl);
@@ -29,7 +28,7 @@
 
 .draftsButton {
     /* Styles for Drafts button */
-    background-color: white;
+    background-color: var(--tu-surface);
     color: var(--mantine-color-mainBlue-9);
     border-color: var(--mantine-color-mainBlue-6);
     &:hover {
@@ -39,7 +38,7 @@
 
 .menuButton {
     /* Styles for the ... button */
-    background-color: white;
+    background-color: var(--tu-surface);
     color: var(--mantine-color-gray-6);
     border-color: var(--mantine-color-gray-4);
     &:hover {

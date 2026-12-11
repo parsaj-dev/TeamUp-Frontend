@@ -40,12 +40,12 @@
 }
 
 .cardFront {
-    background-color: white;
+    background-color: var(--tu-surface);
     /* Mantine Card styles are applied via the component inside */
 }
 
 .cardBack {
-    background-color: white; /* Or choose a different background */
+    background-color: var(--tu-surface);
     transform: rotateY(180deg);
     display: flex;
     flex-direction: column;

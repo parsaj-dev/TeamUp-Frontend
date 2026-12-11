@@ -1,11 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Badge, ActionIcon, Group, Box } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 import { useAuth } from '@contexts/AuthContext';
 
 const DISMISSED_KEY = 'demoBannerDismissed';
+const DISMISS_EVENT = 'demo-banner-dismissed';
 
-export function DemoBanner() {
+/**
+ * "Demo mode" pill for the demo account.
+ * floating: fixed to the bottom-right corner, shown from the sm breakpoint up.
+ * inline: sits in the header next to the burger on phones, where a floating pill
+ *         would cover card titles and page actions.
+ */
+export function DemoBanner({ placement = 'floating' }: { placement?: 'floating' | 'inline' }) {
     const { userDetails } = useAuth();
     const [dismissed, setDismissed] = useState(
         () => sessionStorage.getItem(DISMISSED_KEY) === 'true'
@@ -14,23 +21,47 @@ export function DemoBanner() {
     const demoEmail = import.meta.env.VITE_DEMO_EMAIL;
     const isDemo = demoEmail && userDetails?.email === demoEmail;
 
+    // Both placements are mounted at once; dismissing one dismisses the other.
+    useEffect(() => {
+        const onDismiss = () => setDismissed(true);
+        window.addEventListener(DISMISS_EVENT, onDismiss);
+        return () => window.removeEventListener(DISMISS_EVENT, onDismiss);
+    }, []);
+
     if (!isDemo || dismissed) return null;
 
     const handleDismiss = () => {
         sessionStorage.setItem(DISMISSED_KEY, 'true');
-        setDismissed(true);
+        window.dispatchEvent(new Event(DISMISS_EVENT));
     };
 
+    const pill = (
+        <Group
+            gap={2}
+            wrap="nowrap"
+            p={4}
+            bg={placement === 'floating' ? 'var(--tu-surface)' : 'var(--tu-brand-tint)'}
+            style={{
+                borderRadius: 999,
+                border: '1px solid var(--tu-brand-tint-strong)',
+                boxShadow: placement === 'floating' ? 'var(--tu-shadow-md)' : undefined,
+            }}
+        >
+            <Badge variant="transparent" c="var(--tu-brand-text)">
+                Demo mode
+            </Badge>
+            <ActionIcon variant="subtle" c="var(--tu-brand-text)" size="sm" onClick={handleDismiss} aria-label="Dismiss demo mode notice">
+                <IconX size={14} />
+            </ActionIcon>
+        </Group>
+    );
+
+    if (placement === 'inline') {
+        return <Box hiddenFrom="sm" ml="auto" mr="xs">{pill}</Box>;
+    }
     return (
-        <Box style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1000 }}>
-            <Group gap={4} p="xs" bg="blue.1" style={{ borderRadius: 999, boxShadow: '0 2px 8px rgba(0,0,0,0.12)' }}>
-                <Badge color="blue.9" variant="white">
-                    Demo mode
-                </Badge>
-                <ActionIcon variant="subtle" color="blue" size="sm" onClick={handleDismiss} aria-label="Dismiss">
-                    <IconX size={16} />
-                </ActionIcon>
-            </Group>
+        <Box visibleFrom="sm" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1000 }}>
+            {pill}
         </Box>
     );
 }

@@ -21,13 +21,13 @@ export function LoggedOut({ orientation = 'horizontal', onNavigate }: LoggedOutP
             <Stack gap="xs">
                 <Button
                         variant="subtle"
-                        color="black"
+                        color="black" c="var(--mantine-color-black)"
                         justify="flex-start"
                         fullWidth
                         onClick={() => go("/Discover")}>Discover</Button>
                 <Button
                         variant="subtle"
-                        color="black"
+                        color="black" c="var(--mantine-color-black)"
                         justify="flex-start"
                         fullWidth
                         onClick={() => go("/AboutUs")}>About</Button>
@@ -48,12 +48,12 @@ export function LoggedOut({ orientation = 'horizontal', onNavigate }: LoggedOutP
         <Group h="100%" p={0} justify="flex-end" gap="xl" wrap="nowrap">
             <Button
                     variant="subtle"
-                    color="black"
+                    color="black" c="var(--mantine-color-black)"
                     size="md"
                     onClick={() => navigate("/Discover")}>Discover</Button>
             <Button
                     variant="subtle"
-                    color="black"
+                    color="black" c="var(--mantine-color-black)"
                     size="md"
                     onClick={() => navigate("/AboutUs")}>About</Button>
             <Button
