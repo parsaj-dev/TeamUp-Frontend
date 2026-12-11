@@ -209,5 +209,51 @@ html, body {
     --mantine-color-yellow-1: rgba(250, 176, 5, 0.18);
     --mantine-color-yellow-3: rgba(250, 176, 5, 0.45);
 }
+/*
+ * Dark-only button treatment. White on the bright brand cyan is about 2:1, which reads
+ * as washed out on a dark page, so primary buttons use a deeper brand blue that carries
+ * white at 4.6:1. Secondary buttons keep the brand label on a transparent fill with a
+ * softer border. The light scheme keeps the owner's rule untouched.
+ */
+:root[data-mantine-color-scheme="dark"] {
+    --tu-btn-primary: #0f7ea1;
+    --tu-btn-primary-hover: #1390b8;
+}
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root[data-variant="filled"]:not(:disabled):not([data-disabled]):not([style*="-red-"]):not([style*="-green-"]):not([style*="-gray-"]) {
+    --button-bg: var(--tu-btn-primary);
+    --button-hover: var(--tu-btn-primary-hover);
+    --button-color: #ffffff;
+    background-color: var(--tu-btn-primary);
+    color: #ffffff;
+}
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root[data-variant="filled"]:not(:disabled):not([data-disabled]):not([style*="-red-"]):not([style*="-green-"]):not([style*="-gray-"]):hover {
+    background-color: var(--tu-btn-primary-hover);
+}
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root[data-variant="default"]:not(:disabled):not([data-disabled]) {
+    color: var(--mantine-color-mainBlue-8);
+    border-color: rgba(105, 212, 237, 0.45);
+    background-color: transparent;
+}
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root[data-variant="default"]:not(:disabled):not([data-disabled]):hover {
+    background-color: var(--mantine-color-mainBlue-0);
+    border-color: var(--mantine-color-mainBlue-8);
+}
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root:disabled,
+:root[data-mantine-color-scheme="dark"] .mantine-Button-root[data-disabled] {
+    background-color: var(--mantine-color-gray-2);
+    color: var(--mantine-color-gray-5);
+    border-color: transparent;
+}
+
+/* Header theme toggle: a quiet round control that matches the nav in both schemes. */
+.tu-theme-toggle {
+    background-color: transparent;
+    border-color: var(--tu-border-color);
+    color: var(--mantine-color-black);
+}
+.tu-theme-toggle:hover {
+    background-color: var(--mantine-color-gray-1);
+}
+
 :root[data-mantine-color-scheme="dark"] .mantine-Avatar-placeholder { color: var(--mantine-color-gray-9); }
 

@@ -11,6 +11,17 @@ import {ShellFooter} from "@components/layout/ShellFooter/ShellFooter.tsx";
 import { DemoBanner } from '@components/shared/DemoBanner/DemoBanner';
 import './global.css';
 
+/*
+ * Theme precedence: a saved toggle choice (handled by Mantine), then the system
+ * preference, then dark. "auto" follows the system; when the browser reports no
+ * preference either way the app opens dark. index.html mirrors this before first paint.
+ */
+const systemHasPreference =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
+    (window.matchMedia('(prefers-color-scheme: light)').matches ||
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
+const defaultColorScheme = systemHasPreference ? 'auto' : 'dark';
+
 const AppContent = () => {
     const pinned = useHeadroom({ fixedAt: 120 });
     const location = useLocation();
@@ -53,7 +64,7 @@ const AppContent = () => {
 
 export default function App() {
     return (
-        <MantineProvider theme={theme} defaultColorScheme="auto">
+        <MantineProvider theme={theme} defaultColorScheme={defaultColorScheme}>
             <AuthProvider>
                 <BrowserRouter>
                     <AppContent />
