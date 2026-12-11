@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@utils/apiClient';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -88,7 +89,6 @@ export function CreateProjectForm() {
     const handleCreate = async () => {
         setError(null);
         if (!validateForm()) {
-            console.log("Form validation failed:", validationErrors);
             return;
         }
         setIsSubmitting(true);
@@ -108,11 +108,9 @@ export function CreateProjectForm() {
             milestones: milestonesToSend.length > 0 ? milestonesToSend : undefined,
         };
 
-        console.log('Submitting project creation payload:', payload);
 
         try {
             const newProject = await apiClient<ProjectDto>('/projects', { method: 'POST', body: payload });
-            console.log('Project created successfully:', newProject);
             navigate('/my-projects', {
                 replace: true,
                 state: {
@@ -120,16 +118,15 @@ export function CreateProjectForm() {
                     message: 'Project created successfully!'
                 }
             });
-        } catch (err: any) {
-            console.error('Project creation failed:', err);
-            setError(err.data?.message || err.message || 'Failed to create project. Please try again.');
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, 'Failed to create project. Please try again.'));
             setIsSubmitting(false);
         }
     };
 
     // --- Custom Label Components ---
-    const MentorFeedbackLabel = ( <Title order={3} size="15px" fw={400} mb="10px"> Mentor<Text component="span" style={{ fontFamily: 'monospace' }}>/</Text>Feedback </Title> );
-    const PreferredMentorLabel = ( <Title order={3} size="15px" fw={400} mb="10px"> Preferred Mentoring Session </Title> );
+    const MentorFeedbackLabel = ( <Title order={3} mb={8}> Mentor<Text component="span" style={{ fontFamily: 'monospace' }}>/</Text>Feedback </Title> );
+    const PreferredMentorLabel = ( <Title order={3} mb={8}> Preferred Mentoring Session </Title> );
 
     // --- Render Logic ---
     return (
@@ -150,16 +147,16 @@ export function CreateProjectForm() {
             <ChipGroupField labelComponent={PreferredMentorLabel} options={preferredMentorFormOptions} value={preferredMentorValue} onChange={(newValue) => setPreferredMentorValue(newValue as string)} />
 
             {/* --- Milestones Section --- */}
-            <Paper withBorder p="md" radius="md" mt="md">
+            <Paper withBorder p="md" mt="md">
                 <Stack gap="sm">
                     <Group justify="space-between">
-                        <Title order={4} size="16px" fw={500}>Project Milestones (Optional)</Title>
-                        <Button color="mainBlue.6" size="xs" variant="light" onClick={addMilestone} leftSection={<IconPlus size={14} />}> Add Milestone </Button>
+                        <Title order={4}>Project Milestones (Optional)</Title>
+                        <Button size="sm" variant="default" onClick={addMilestone} leftSection={<IconPlus size={14} />}> Add Milestone </Button>
                     </Group>
                     <Text size="xs" c="dimmed">Define key dates and deliverables for your project.</Text>
                     {validationErrors.milestones && <Text c="red" size="xs">{validationErrors.milestones}</Text>}
                     {milestones.map((milestone, index) => (
-                        <Paper key={index} p="sm" withBorder radius="sm" >
+                        <Paper key={index} p="sm" withBorder>
                             <Group align="flex-start" wrap="nowrap"> {/* Use wrap="nowrap" */}
                                 <Stack gap="xs" style={{ flexGrow: 1 }}>
                                     {/* Apply outline style to TextInput */}
@@ -180,7 +177,7 @@ export function CreateProjectForm() {
                                         classNames={{ input: styles.textInputOutline }} // Apply style
                                     />
                                 </Stack>
-                                <Box pt={5}> {/* Add padding top to align icon */}
+                                <Box pt={4}> {/* Add padding top to align icon */}
                                     <ActionIcon
                                         color="red"
                                         variant="subtle"
@@ -188,7 +185,7 @@ export function CreateProjectForm() {
                                         disabled={milestones.length <= 1 && !milestone.title && !milestone.date} // Allow removing the last row only if it's empty
                                         title="Remove Milestone"
                                     >
-                                        <IconTrash size={18} />
+                                        <IconTrash size={16} />
                                     </ActionIcon>
                                 </Box>
                             </Group>
@@ -200,8 +197,8 @@ export function CreateProjectForm() {
 
 
             <Group justify="flex-end" mt="md">
-                <Button variant="outline" radius="xl" color="mainBlue.6" fw={400} onClick={handleCancel} disabled={isSubmitting} > Cancel </Button>
-                <Button color="mainBlue.6" variant="filled" radius="xl" fw={400} onClick={handleCreate} loading={isSubmitting} > Create </Button>
+                <Button variant="default" onClick={handleCancel} disabled={isSubmitting}> Cancel </Button>
+                <Button variant="filled" onClick={handleCreate} loading={isSubmitting}> Create </Button>
             </Group>
         </Stack>
     );

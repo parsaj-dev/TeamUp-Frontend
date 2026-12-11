@@ -36,27 +36,25 @@ export function InterestedProjectItem({
         <Paper
             onClick={handleNavigate}
             p="lg"
-            radius="lg"
             className={classes.interestedItemPaper}
             withBorder={false}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            style={{ cursor: 'pointer' }}
-        >
+            style={{ cursor: 'pointer' }}>
             <Stack gap="md">
                 {/* Top Row: Members | Status Badge */}
                 <Group justify="space-between" align="center">
                     <Group gap="xs" align="center">
-                        <IconUsers size={17} color="grey" />
+                        <IconUsers size={16} color="grey" />
                         <Text c="dimmed" size="sm">{numOfMembers}</Text>
                     </Group>
-                    <Badge variant="outline" radius="sm" className={classes.interestedItemBadge}>
+                    <Badge variant="outline" className={classes.interestedItemBadge}>
                         {status}
                     </Badge>
                 </Group>
 
                 {/* Title Row */}
-                <Title order={2} size={27} fw={600} c="#1696b6" lineClamp={1}>
+                <Title order={2} c="mainBlue.7" lineClamp={1}>
                     {title}
                 </Title>
 
@@ -87,16 +85,13 @@ export function InterestedProjectItem({
 
                 {/* Recommendation Reasons Badges - NEW */}
                 {recommendationReasons.length > 0 && (
-                    <Group gap={6} mt={4}>
+                    <Group gap={4} mt={4}>
                         <IconSparkles size={16} color="orange" />
                         {recommendationReasons.map((reason, index) => (
                             <Badge
                                 key={index}
                                 variant="light"
-                                color="orange"
-                                size="sm"
-                                radius="sm"
-                            >
+                                color="orange">
                                 {reason}
                             </Badge>
                         ))}
@@ -108,7 +103,7 @@ export function InterestedProjectItem({
                 {/* Description Section (Revealed on Hover) */}
                 <Collapse in={isHovered}>
                     <Stack gap="xs" mt="md">
-                        <Title order={4} c="mainBlue.7" fw={500}>Description</Title>
+                        <Title order={4} c="mainBlue.7">Description</Title>
                         <Text size="sm" c="black" lineClamp={3}>
                             {description}
                         </Text>

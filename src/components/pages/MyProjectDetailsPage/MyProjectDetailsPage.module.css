@@ -1,6 +1,6 @@
 .pageWrapper {
-    padding: var(--mantine-spacing-xl);
-    background-color: #f8f9fa; /* Light grey background */
+    padding-block: var(--mantine-spacing-xl);
+    background-color: var(--tu-surface-muted); /* Light grey background */
     min-height: calc(100vh - var(--app-shell-header-height, 0px) - var(--app-shell-footer-height, 0px));
 }
 
@@ -13,24 +13,24 @@
 
 .sectionCardGlass {
     /*background-color: white;*/
-    border-radius: var(--mantine-radius-md);
-    padding: clamp(16px, 3vw, 32px);
+    border-radius: var(--tu-radius-card);
+    padding: clamp(var(--tu-space-4), 3vw, var(--tu-space-6));
     margin-bottom: var(--mantine-spacing-xl);
-    box-shadow: var(--mantine-shadow-xs);
+    box-shadow: var(--tu-shadow-sm);
 }
 
 .sectionCard {
     /*background-color: white;*/
-    border-radius: var(--mantine-radius-md);
-    padding: clamp(16px, 3vw, 32px);
+    border-radius: var(--tu-radius-card);
+    padding: clamp(var(--tu-space-4), 3vw, var(--tu-space-6));
     margin-bottom: var(--mantine-spacing-xl);
 }
 
 .greySection {
-    background-color: #f6f6f6;
-    padding: clamp(16px, 3vw, 32px);
+    background-color: var(--tu-surface-muted);
+    padding: clamp(var(--tu-space-4), 3vw, var(--tu-space-6));
     margin-bottom: var(--mantine-spacing-xl);
-    box-shadow: var(--mantine-shadow-xs);
+    box-shadow: var(--tu-shadow-sm);
 }
 
 .fullWidth {
@@ -41,6 +41,12 @@
     margin-left: -50vw;
     margin-right: -50vw;
     border-radius: 0; /* No border radius for edge-to-edge effect */
+}
+
+/* Content inside a full-bleed band lines up with the page gutter. */
+.fullWidth > :global(.mantine-Container-root) {
+    max-width: none;
+    padding-inline: var(--page-gutter);
 }
 
 .projectHeaderTitle {
@@ -75,7 +81,7 @@
 .memberName {
     font-weight: 600;
     font-size: var(--mantine-font-size-md);
-    margin-bottom: 2px;
+    margin-bottom: var(--tu-space-1);
 }
 
 .memberRole {
@@ -104,27 +110,27 @@
     display: flex;
     align-items: center;
     padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
-    border-radius: var(--mantine-radius-md);
+    border-radius: var(--tu-radius-card);
     margin-bottom: var(--mantine-spacing-xs);
     cursor: pointer;
     transition: background-color 0.2s ease;
-    background-color: #fff9db; /* Default light yellow */
+    background-color: var(--mantine-color-yellow-0); /* Default light yellow */
     border: 1px solid transparent;
 }
 
 .milestoneItemActive {
-    background-color: #fff0b3; /* Darker yellow for active */
-    border-color: #ffe066; /* Even darker border for active */
+    background-color: var(--mantine-color-yellow-1); /* Darker yellow for active */
+    border-color: var(--mantine-color-yellow-3); /* Even darker border for active */
 }
 
 .milestoneItem:hover {
-    background-color: #fff5c4; /* Slightly darker on hover */
+    background-color: var(--mantine-color-yellow-1); /* Slightly darker on hover */
 }
 
 .milestoneIcon {
     margin-right: var(--mantine-spacing-sm);
     flex-shrink: 0;
-    color: #fcc419; /* Yellow icon color */
+    color: var(--mantine-color-yellow-5); /* Yellow icon color */
 }
 
 .milestoneContent {

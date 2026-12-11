@@ -1,6 +1,6 @@
 .textInputOutline {
     border: 1px solid black;
-    border-radius: 6px;
+    border-radius: var(--tu-radius-control);
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
@@ -10,7 +10,7 @@
     border-color: transparent;
     outline: none;
     box-shadow: 0 0 12px var(--mantine-color-mainBlue-6);
-    border-radius: 12px;
+    border-radius: var(--tu-radius-card);
 }
 
 /* Combined pseudo-elements and animations */
@@ -18,7 +18,7 @@
 .textInputOutline:focus-within::after {
     content: '';
     position: absolute;
-    border-radius: 8px;
+    border-radius: var(--tu-radius-control);
     pointer-events: none;
     z-index: -1;
 }
@@ -48,7 +48,7 @@
     right: 3px;
     bottom: 3px;
     background: white;
-    border-radius: 4px;
+    border-radius: var(--tu-radius-chip);
     animation: breathe 3s ease-in-out infinite;
 }
 
@@ -59,10 +59,10 @@
 }
 
 @keyframes morphing {
-    0%, 100% { border-radius: 8px; }
-    25% { border-radius: 10px 6px 12px 6px; }
-    50% { border-radius: 6px 12px 6px 10px; }
-    75% { border-radius: 12px 6px 10px 6px; }
+    0%, 100% { border-radius: var(--tu-radius-control); }
+    25% { border-radius: var(--tu-radius-card) 6px 12px 6px; }
+    50% { border-radius: var(--tu-radius-control) 12px 6px 10px; }
+    75% { border-radius: var(--tu-radius-card) 6px 10px 6px; }
 }
 
 @keyframes glow {
@@ -78,8 +78,8 @@
 
 .textInputLabel {
     font-weight: 400;
-    padding-bottom: 5px;
-    font-size: 15px;
+    padding-bottom: var(--tu-space-1);
+    font-size: var(--tu-fs-body);
 }
 
 .textInputAsterisk {
@@ -98,7 +98,7 @@
     margin: 0;
 }
 .chipLabel {
-    font-size: 13px;
+    font-size: var(--tu-fs-small);
     /* Default state handled by Mantine's outline variant */
 }
 .chipLabel[data-checked] {
@@ -124,7 +124,7 @@
     /* Explicitly set border for non-selected chips to ensure consistency */
     /* Note: Mantine's outline variant usually handles this, but explicit definition can prevent issues */
     border: 1px solid black !important; /* Use !important cautiously if needed to override Mantine styles */
-    border-radius: 5px; /* Match the radius defined in the component props */
+    border-radius: var(--tu-radius-control); /* Match the radius defined in the component props */
     color: var(--mantine-color-black); /* Ensure text color is black */
 }
 
@@ -134,16 +134,16 @@
 }
 
 .pill {
-    background: linear-gradient(150deg, rgba(255, 255, 255, 1) 0%, rgba(55, 197, 231, 0.3) 50%, rgba(255, 255, 255, 1) 100%);
+    background: linear-gradient(150deg, rgba(255, 255, 255, 1) 0%, var(--tu-brand-tint-strong) 50%, rgba(255, 255, 255, 1) 100%);
     color: black;
 }
 
 .dropdown {
-    background: linear-gradient(150deg, rgba(255, 255, 255, 0.7) 0%, rgba(55, 197, 231, 0.3) 50%, rgba(255, 255, 255, 0.1) 100%);
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.7) 0%, var(--tu-brand-tint-strong) 50%, rgba(255, 255, 255, 0.1) 100%);
     color: black;
     border: none;
-    box-shadow: #37c5e7 0px 0px 0px 1px, #37c5e7 0px 4px 16px;
-    border-radius: 15px;
+    box-shadow: var(--tu-brand) 0px 0px 0px 1px, var(--tu-brand) 0px 4px 16px;
+    border-radius: var(--tu-radius-card);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
 }

@@ -29,7 +29,7 @@ export function NavBar() {
                        onClick={handleLogoClick}/>
 
                 {/* Desktop: search and nav links sit inline in the bar */}
-                <Group h="100%" justify="space-between" gap="xs" wrap="nowrap" pl="60px" flex="1" visibleFrom="sm">
+                <Group h="100%" justify="space-between" gap="xs" wrap="nowrap" pl={64} flex="1" visibleFrom="sm">
                     <ProjectSearchInput w="35%" />
                     {isAuthenticated ? <LoggedIn /> : <LoggedOut />}
                 </Group>

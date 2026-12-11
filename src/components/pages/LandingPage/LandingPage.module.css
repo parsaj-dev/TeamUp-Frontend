@@ -1,30 +1,30 @@
 .scrollbar {
     background-color: transparent;
-    border-radius: 10px;
+    border-radius: var(--tu-radius-card);
 
     @mixin hover {
         background-color: var(--mantine-color-mainBlue-6) !important;
         & .scrollbarThumb {
             background-color: var(--mantine-color-lightBlue-6) !important;
-            margin: 1px 8px 1px 8px;
+            margin: var(--tu-space-1) var(--tu-space-2) var(--tu-space-1) var(--tu-space-2);
         }
     }
 }
 
 .scrollbarThumb {
     background-color: var(--mantine-color-mainBlue-6);
-    margin: 0px 8px 0px 8px;
+    margin: 0 var(--tu-space-2) 0 var(--tu-space-2);
 
 
     @mixin hover {
         background-color: var(--mantine-color-lightBlue-6) !important;
-        margin: 1px 8px 1px 8px;
+        margin: var(--tu-space-1) var(--tu-space-2) var(--tu-space-1) var(--tu-space-2);
 
     }
 }
 
 .scrollbarViewport {
-    padding-bottom: 20px !important;
+    padding-bottom: var(--tu-space-4) !important;
 }
 
 .scrollbarRoot {
@@ -91,7 +91,7 @@
 
     &:hover {
         transform: translateY(-4px) scale(1.02);
-        box-shadow: var(--mantine-shadow-xl);
+        box-shadow: var(--tu-shadow-lg);
         background-color: rgba(var(--mantine-color-blue-4), 0.05);
     }
 
@@ -102,7 +102,7 @@
 
     &:active {
         transform: translateY(2px) scale(0.98) rotate(-1deg);
-        box-shadow: var(--mantine-shadow-xs);
+        box-shadow: var(--tu-shadow-sm);
         transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
 

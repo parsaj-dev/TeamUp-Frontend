@@ -134,3 +134,6 @@ dist
 .vite_cache/
 
 .idea/
+# Playwright
+test-results/
+playwright-report/

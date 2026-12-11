@@ -11,8 +11,8 @@ interface LabelWithAsteriskProps {
  */
 export function LabelWithAsterisk({ children }: LabelWithAsteriskProps) {
     return (
-        <Group gap={2} wrap="nowrap" mb="10px">
-            <Title order={3} size="15px" fw={400}>
+        <Group gap={4} wrap="nowrap" mb={8}>
+            <Title order={3}>
                 {children}
             </Title>
             {/* Custom styled asterisk */}

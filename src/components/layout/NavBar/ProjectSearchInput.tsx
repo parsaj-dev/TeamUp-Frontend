@@ -33,9 +33,7 @@ export function ProjectSearchInput({ onSearch, ...props }: ProjectSearchInputPro
             rightSection={
                 <IconSearch
                     style={{ width: rem(19), height: rem(19), cursor: 'pointer', color: 'var(--mantine-color-mainBlue-6)' }}
-                    stroke={3}
-                    onClick={submit}
-                />
+                    onClick={submit}/>
             }
             styles={(theme) => ({
                 input: {

@@ -1,0 +1,50 @@
+name: E2E smoke (production)
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Site to test
+        default: https://teamup.parsaj.dev
+      api_url:
+        description: API the site talks to
+        default: https://teamup-api.vercel.app
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Playwright smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Install Chromium
+        run: yarn playwright install --with-deps chromium
+
+      - name: Run smoke tests
+        run: yarn playwright test --grep @smoke
+        env:
+          E2E_BASE_URL: ${{ inputs.base_url }}
+          E2E_API_URL: ${{ inputs.api_url }}
+
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

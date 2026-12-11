@@ -27,29 +27,29 @@ function GradientBackground({ gradient, children }: { gradient: string; children
   );
 }
 
+// One numbered policy or term
+const PolicyItem = ({ number, title, children }: { number: number; title: string; children: React.ReactNode }) => (
+    <Stack gap="xs">
+        <Text fw={500} component="span" size="md"> {/* Bolder weight for titles */}
+            {number}. {title}
+        </Text>
+        <Text size="sm" lh={1.6}> {/* Standard text size for paragraphs */}
+            {children}
+        </Text>
+    </Stack>
+);
+
 // Main Privacy and Terms Page Component
 export default function PrivacyAndTermsPage() {
-    // Helper component for rendering policy/term items
-    const PolicyItem = ({ number, title, children }: { number: number; title: string; children: React.ReactNode }) => (
-        <Stack gap="xs">
-            <Text fw={500} component="span" size="md"> {/* Bolder weight for titles */}
-                {number}. {title}
-            </Text>
-            <Text size="sm" lh={1.6}> {/* Standard text size for paragraphs */}
-                {children}
-            </Text>
-        </Stack>
-    );
-
     return (
         <GradientBackground gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%,
                 rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
             {/* Content Area Container */}
-            <Container size="lg" px="md" py="clamp(48px, 9vw, 100px)" style={{ position: 'relative', zIndex: 1, flexGrow: 1 }}>
+            <Container py="clamp(48px, 9vw, 100px)" px="var(--page-gutter)" maw="none" style={{ position: 'relative', zIndex: 1, flexGrow: 1 }}>
                 {/* Main stack for content sections */}
-                <Stack gap={50}> {/* Increased gap between main sections */}
+                <Stack gap={48}> {/* Increased gap between main sections */}
                     {/* Page Title */}
-                    <Title order={1} ta="center" fw={500} fz="clamp(1.8rem, 5vw, 36px)">Privacy and Terms</Title>
+                    <Title order={1} ta="center" fz="clamp(1.8rem, 5vw, 36px)">Privacy and Terms</Title>
 
                     {/* Effective Date */}
                     <Text size="sm" fw={500} mt={-30}> {/* Adjusted margin */}
@@ -78,7 +78,7 @@ export default function PrivacyAndTermsPage() {
 
                     {/* Terms of Service Section */}
                     <Stack gap="lg">
-                        <Title order={3} fw={500} mt="md">Terms of Service</Title> {/* Added title for this section */}
+                        <Title order={3} mt="md">Terms of Service</Title> {/* Added title for this section */}
                         <PolicyItem number={1} title="Acceptance of Terms">
                             By using TeamUp, users agree to comply with these terms and policies.
                         </PolicyItem>
@@ -95,10 +95,10 @@ export default function PrivacyAndTermsPage() {
                             TeamUp provides services "as is" without warranties. We are not liable for any issues arising from the use of the platform.
                         </PolicyItem>
                         <PolicyItem number={6} title="Governing Law">
-                            These terms are governed by the laws of [Jurisdiction], without regard to conflict of law principles.
+                            These terms are governed by the laws of Alberta, Canada, without regard to conflict of law principles.
                         </PolicyItem>
                         <PolicyItem number={7} title="Contact Information">
-                            For any privacy or legal concerns, please contact us at <Anchor href="mailto:support@teamup.com" target="_blank" size="sm">support@teamup.com</Anchor>.
+                            For any privacy or legal concerns, please open an issue on <Anchor href="https://github.com/parsaj-dev/TeamUp-Frontend/issues" target="_blank" rel="noopener noreferrer" size="sm">the project&apos;s GitHub repository</Anchor>.
                         </PolicyItem>
                     </Stack>
                 </Stack>

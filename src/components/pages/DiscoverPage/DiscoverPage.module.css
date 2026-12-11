@@ -45,7 +45,7 @@
 }
 
 .filterClearButton {
-    color: var(--mantine-color-gray-5);
+    color: var(--mantine-color-gray-7);
     font-size: var(--mantine-font-size-xs);
     background: none;
     border: none;
@@ -62,7 +62,7 @@
 .filterInput {
     /* Common styles for TextInput and Select */
     border: 1px solid var(--mantine-color-gray-4);
-    border-radius: var(--mantine-radius-md);
+    border-radius: var(--tu-radius-card);
     background-color: white;
 
     & .mantine-TextInput-icon,
@@ -70,9 +70,9 @@
         color: var(--mantine-color-gray-5);
     }
     & .mantine-Select-input {
-        border-radius: var(--mantine-radius-md); /* Ensure select input matches */
+        border-radius: var(--tu-radius-card); /* Ensure select input matches */
         border: none; /* Remove inner border of select */
-        padding-left: 36px; /* Adjust if using left section */
+        padding-left: var(--tu-space-6); /* Adjust if using left section */
     }
     /* Remove focus ring if desired */
     &:focus-within {
@@ -91,16 +91,16 @@
 }
 
 .filterPill {
-    background-color: #fff0b3; /* Light yellow */
-    border: 1px solid #ffe066; /* Darker yellow border */
-    color: #e67700; /* Dark yellow text */
+    background-color: var(--mantine-color-yellow-1); /* Light yellow */
+    border: 1px solid var(--mantine-color-yellow-3); /* Darker yellow border */
+    color: var(--mantine-color-gray-9); /* Dark yellow text */
     font-weight: 500;
-    border-radius: var(--mantine-radius-xl);
-    padding-bottom: 3px var(--mantine-spacing-xl); /* Adjust padding */
+    border-radius: var(--tu-radius-pill);
+    padding-bottom: var(--tu-space-1) var(--mantine-spacing-xl); /* Adjust padding */
     font-size: var(--mantine-font-size-xs);
 
     & .mantine-Pill-remove {
-        color: #e67700;
+        color: var(--mantine-color-orange-8);
         &:hover {
             background-color: rgba(0,0,0,0.1);
         }
@@ -122,45 +122,45 @@
 
 /* Styles for the InterestedProjectItem */
 .interestedItemPaper {
-    background-color: #effafd; /* Light blue background */
+    background-color: var(--tu-brand-tint); /* Light blue background */
     border: none; /* No border */
     /* Add height to transition for Collapse effect */
     transition: box-shadow 0.3s ease, height 0.3s ease;
     cursor: pointer;
-    border-radius: var(--mantine-radius-lg);
-    box-shadow: var(--mantine-shadow-md);
+    border-radius: var(--tu-radius-card);
+    box-shadow: var(--tu-shadow-md);
     overflow: hidden; /* Ensure content doesn't overflow during transition */
 
     &:hover {
-        box-shadow: var(--mantine-shadow-xxl);
+        box-shadow: var(--tu-shadow-lg);
     }
 }
 
 .interestedItemBadge {
-    background-color: #faf4dc;
-    border: 2px solid #ffb701; /* Yellow border */
+    background-color: var(--mantine-color-yellow-0);
+    border: 2px solid var(--mantine-color-yellow-6); /* Yellow border */
     color: black; /* Dark yellow text */
     font-weight: 500;
     text-transform: none;
-    border-radius: var(--mantine-radius-md); /* Match screenshot radius */
+    border-radius: var(--tu-radius-card); /* Match screenshot radius */
     font-size: var(--mantine-font-size-xs); /* Match screenshot size */
     height: auto; /* Adjust height automatically */
-    padding: 4px 8px; /* Adjust padding */
+    padding: var(--tu-space-1) var(--tu-space-2); /* Adjust padding */
 }
 
 .textInputOutline:focus-within {
     border-color: transparent !important;
     outline: none  !important;
     box-shadow: 0 0 12px var(--mantine-color-mainBlue-6);
-    border-radius: 12px;
+    border-radius: var(--tu-radius-card);
 }
 
 .dropdown {
-    background: linear-gradient(150deg, rgba(255, 255, 255, 0.7) 0%, rgba(55, 197, 231, 0.2) 50%, rgba(255, 255, 255, 0.1) 100%);
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.7) 0%, var(--tu-brand-tint-strong) 50%, rgba(255, 255, 255, 0.1) 100%);
     color: black;
     border: none;
-    box-shadow: #37c5e7 0px 0px 0px 1px, #37c5e7 0px 4px 16px;
-    border-radius: 15px;
+    box-shadow: var(--tu-brand) 0px 0px 0px 1px, var(--tu-brand) 0px 4px 16px;
+    border-radius: var(--tu-radius-card);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
 }

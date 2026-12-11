@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Text, Button, Image } from '@mantine/core';
 import classes from './CapConPage.module.css';
-import { IconBrandLinkedinFilled, IconBrandFigma, IconWorld } from '@tabler/icons-react';
+import { IconBrandLinkedinFilled, IconBrandFigma } from '@tabler/icons-react';
 
 // Wave decoration for header
 const HeaderWave = () => (
@@ -71,25 +71,12 @@ const CapConPage: React.FC = () => {
                             href="https://www.figma.com/proto/BNzSnL2hmirBBRYGv35Tsp/Capstone-Wireframe?page-id=687%3A4524&node-id=687-4902&viewport=-1853%2C-851%2C0.2&t=fU0B3lqVmCi6zP1O-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=689%3A6042&show-proto-sidebar=1"
                             target="_blank"
                             rel="noopener noreferrer"
-                            py="1px"
+                            py={4}
                             className={classes.headerButton}
-                            leftSection={<IconBrandFigma size={18} />}
-                        >
+                            leftSection={<IconBrandFigma size={18} />}>
                             Figma Prototype - Mobile
                         </Button>
 
-
-                        <Button
-                            component="a"
-                            href="https://TeamUpSAIT.tech/landing"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            py="1px"
-                            className={classes.headerButton}
-                            leftSection={<IconWorld size={18} />}
-                        >
-                            Our Website - Desktop
-                        </Button>
                     </Box>
 
                     <HeaderWave />
@@ -115,7 +102,8 @@ const CapConPage: React.FC = () => {
                                         justifyContent: 'center'
                                     }}>
                                         <Image
-                                            src={`/${member.name}.png`}
+                                            src={`/team-${member.name.toLowerCase().replace(' ', '-')}.webp`}
+                                            loading="lazy"
                                             alt={member.name}
                                             style={{
                                                 width: '140%',
@@ -137,9 +125,7 @@ const CapConPage: React.FC = () => {
                                     rel="noopener noreferrer"
                                     className={classes.linkedinBtn}
                                     leftSection={<IconBrandLinkedinFilled size={18} />}
-                                    w="80%"
-                                    mx="auto"
-                                >
+                                    mx="auto">
                                     Connect
                                 </Button>
                             </Box>

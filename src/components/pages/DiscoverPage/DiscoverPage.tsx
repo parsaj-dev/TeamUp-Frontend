@@ -1,3 +1,5 @@
+import { ApiErrorState, isUnreachableMessage } from '@components/shared/ApiErrorState/ApiErrorState';
+import { ApiError, getErrorMessage, isApiUnreachable, asErrorLike } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -61,16 +63,14 @@ export default function DiscoverPage() {
 
     // --- Fetch Skills for Dropdown ---
     const fetchSkills = useCallback(async () => {
-        console.log('[DiscoverPage] Fetching skills for filter...');
         setIsLoadingSkills(true);
         setSkillsError(null);
         try {
             const skillsData = await apiClient<SkillDto[]>('/skills');
             const skillOptions = skillsData.map(skill => ({ value: skill.name, label: skill.name }));
             setAllSkills([{ value: '', label: 'Any Skill' }, ...skillOptions]);
-        } catch (err: any) {
-            console.error("Error fetching skills:", err);
-            setSkillsError("Could not load skills filter.");
+        } catch (err: unknown) {
+            setSkillsError(isApiUnreachable(err) ? null : "Could not load skills filter.");
             setAllSkills([{ value: '', label: 'Error loading skills' }]);
         } finally {
             setIsLoadingSkills(false);
@@ -84,14 +84,12 @@ export default function DiscoverPage() {
             setRecommendedProjects([]);
             return;
         }
-        console.log('[DiscoverPage] Fetching recommendations...');
         setIsLoadingRecommendations(true);
         setRecommendationsError(null);
         try {
             const response = await apiClient<RecommendedProjectDto[]>('/recommendations/projects');
             setRecommendedProjects(response);
-        } catch (err: any) {
-            console.error("Error fetching recommendations:", err);
+        } catch (errRaw: unknown) { const err = asErrorLike(errRaw);
             if (err.status !== 401) {
                 setRecommendationsError("Could not load recommendations at this time.");
             }
@@ -105,7 +103,6 @@ export default function DiscoverPage() {
     const fetchProjects = useCallback(async () => {
         // --- Check for "Closed" status filter ---
         if (projectStatus === 'Closed') {
-            console.log("[DiscoverPage] 'Closed' status selected. Skipping API call and clearing results.");
             setSearchResults([]);
             setIsLoadingSearch(false); // Ensure loading stops
             setSearchError(null); // Clear any previous errors
@@ -120,12 +117,6 @@ export default function DiscoverPage() {
             return;
         }
 
-        console.log("Fetching relevant projects with:", {
-            search: searchTermFromUrl,
-            skill: selectedSkill || undefined,
-            tag: selectedTag || undefined,
-            mentorRequest: mentoringFeedback || undefined,
-        });
         setIsLoadingSearch(true); // Set loading true *after* the "Closed" check
         setSearchError(null);
 
@@ -138,14 +129,26 @@ export default function DiscoverPage() {
             skip: 0,
         };
         Object.keys(queryParams).forEach(key => queryParams[key as keyof FindProjectsQueryDto] === undefined && delete queryParams[key as keyof FindProjectsQueryDto]);
-        const params = new URLSearchParams(queryParams as any).toString();
+        const params = new URLSearchParams(queryParams as Record<string, string>).toString();
 
         try {
-            const response = await apiClient<{ projects: ProjectDto[], total: number }>(`/projects?${params}`);
+            let response: { projects: ProjectDto[], total: number };
+            try {
+                response = await apiClient<{ projects: ProjectDto[], total: number }>(`/projects?${params}`);
+            } catch (err) {
+                // The API answers 500 whenever the skill filter is used (documented in the README).
+                // Fall back to filtering the unfiltered list in the browser so the filter still works.
+                if (!selectedSkill || !(err instanceof ApiError) || err.status !== 500) throw err;
+                const rest = new URLSearchParams(params);
+                rest.delete('skill');
+                rest.set('take', '100');
+                const all = await apiClient<{ projects: ProjectDto[], total: number }>(`/projects?${rest}`);
+                const projects = all.projects.filter(p => p.requiredSkills?.includes(selectedSkill));
+                response = { projects, total: projects.length };
+            }
             setSearchResults(response.projects);
-        } catch (err: any) {
-            console.error("Error fetching search results:", err);
-            setSearchError(err.data?.message || err.message || "Failed to fetch projects.");
+        } catch (err: unknown) {
+            setSearchError(getErrorMessage(err, "Failed to fetch projects."));
             setSearchResults([]);
         } finally {
             setIsLoadingSearch(false);
@@ -194,7 +197,7 @@ export default function DiscoverPage() {
     const searchResultsForScroll: (ProjectCardProps & { id: string })[] = searchResults.map(mapProjectToCardProps);
 
     // --- Filter Clear Handlers ---
-    const clearFilter = (filterSetter: React.Dispatch<React.SetStateAction<any>>, defaultValue: any = null) => {
+    const clearFilter = (filterSetter: React.Dispatch<React.SetStateAction<string | null>>, defaultValue: string | null = null) => {
         filterSetter(defaultValue);
     };
 
@@ -218,13 +221,13 @@ export default function DiscoverPage() {
     // --- Render Logic ---
     return (
         <Container fluid className={styles.pageWrapper}>
-            <Container size="lg">
+            <Container>
                 <Stack gap="xl">
                     {/* Filter Section */}
                     <Group justify="flex-end" className={styles.headerGroup}>
                         <Button
                             variant="default"
-                            leftSection={<IconFilter color="#37c5e7" size={18} />}
+                            leftSection={<IconFilter color="var(--tu-brand-text)" size={18} />}
                             className={styles.filterButton}
                             onClick={toggleFilters}
                         >
@@ -344,7 +347,7 @@ export default function DiscoverPage() {
                                 The most relevant results
                             </Title>
                             {isLoadingSearch && <Center><Loader /></Center>}
-                            {searchError && <Alert color="red" title="Search Error" icon={<IconAlertCircle />}>{searchError}</Alert>}
+                            {searchError && <ApiErrorState message={searchError} onRetry={fetchProjects} />}
                             {/* Show "No projects" message also if status is Closed */}
                             {!isLoadingSearch && !searchError && (searchResults.length === 0 || projectStatus === 'Closed') && (
                                 <Center mih={200}>
@@ -362,7 +365,7 @@ export default function DiscoverPage() {
                     <Box className={styles.resultsSection}>
                         <Title order={2} className={styles.sectionTitle}>You might be interested in...</Title>
                         {isAuthenticated && isLoadingRecommendations && <Center><Loader /></Center>}
-                        {isAuthenticated && recommendationsError && <Alert color="orange" title="Recommendations Unavailable" icon={<IconAlertCircle />}>{recommendationsError}</Alert>}
+                        {isAuthenticated && recommendationsError && !isUnreachableMessage(searchError) && <Alert color="orange" title="Recommendations Unavailable" icon={<IconAlertCircle />}>{recommendationsError}</Alert>}
                         {isAuthenticated && !isLoadingRecommendations && !recommendationsError && recommendedProjects.length === 0 && (
                             <Center mih={100}>
                                 <Text c="dimmed">No specific recommendations found for you right now.</Text>

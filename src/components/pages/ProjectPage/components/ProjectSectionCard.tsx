@@ -26,8 +26,8 @@ interface ProjectSectionCardProps extends Omit<PaperProps, 'children' | 'title' 
 export function ProjectSectionCard({
                                        title,
                                        titleOrder = 4,
-                                       titleSize = "20px",
-                                       titleWeight = 400,
+                                       titleSize: _titleSize = "20px",
+                                       titleWeight: _titleWeight = 400,
                                        children,
                                        // Default padding values mimicking p="lg" pl="9%"
                                        paddingTop = "lg",
@@ -54,15 +54,12 @@ export function ProjectSectionCard({
     };
 
     // Corrected title weight check
-    const effectiveTitleWeight = (titleWeight === 40) ? 400 : titleWeight;
 
     return (
         // Apply only structural/visual props to Paper, not padding
         <Paper
             shadow="sm"
-            radius="md"
-            {...paperProps}
-        >
+            {...paperProps}>
             {/* Apply padding and gap directly to the Stack */}
             <Stack
                 gap={getSpacingValue(contentGap)} // Use the configurable gap
@@ -73,11 +70,7 @@ export function ProjectSectionCard({
             >
                 <Title
                     order={titleOrder}
-                    fw={effectiveTitleWeight}
-                    size={titleSize}
-                    // Removed mb="xs" - let Stack gap handle spacing
-                    {...titleProps}
-                >
+                    {...titleProps}>
                     {title}
                 </Title>
                 {/* Section Content */}

@@ -1,3 +1,4 @@
+import { asErrorLike } from '@utils/apiClient';
 import React, { useState } from 'react';
 import {
     Paper, Stack, Title, Text, TextInput, Group, PasswordInput,
@@ -32,7 +33,7 @@ export default function LogInPage() {
     const locationState = location.state as {
         message?: string;
         nextPath?: string;
-        nextPathState?: any;
+        nextPathState?: unknown;
         from?: { pathname: string }; // For redirecting back after login
     } | null;
     const displayMessage = locationState?.message; // Message from confirmation page
@@ -65,21 +66,17 @@ export default function LogInPage() {
         setErrors((prev) => ({ ...prev, apiError: null }));
 
         try {
-            console.log('[LoginPage] Attempting Cognito sign in for:', email);
-            const { isSignedIn, nextStep } = await signIn({
+            const { isSignedIn } = await signIn({
                 username: email,
                 password: password,
             });
 
-            console.log('[LoginPage] Cognito signIn result:', { isSignedIn, nextStep });
 
             if (isSignedIn) {
                 // AuthContext Hub listener will update the global state.
-                console.log('[LoginPage] Login successful!');
 
                 // --- CHANGE: Check if we need to redirect to profile completion ---
                 if (locationState?.nextPath === '/signup' && locationState?.nextPathState) {
-                    console.log('[LoginPage] Redirecting to signup profile completion...');
                     navigate(locationState.nextPath, {
                         replace: true,
                         state: locationState.nextPathState // Pass the state along
@@ -87,20 +84,17 @@ export default function LogInPage() {
                 } else {
                     // Default redirect (e.g., to dashboard or original intended page)
                     const from = locationState?.from?.pathname || '/my-projects';
-                    console.log(`[LoginPage] Redirecting to default location: ${from}`);
                     navigate(from, { replace: true });
                 }
                 // --- END CHANGE ---
 
             } else {
-                console.warn('[LoginPage] Unhandled signIn next step:', nextStep);
                 setErrors({ apiError: 'Login requires additional steps (MFA not implemented).' });
                 setIsSubmitting(false);
             }
 
-        } catch (error: any) {
-            console.error('[LoginPage] Cognito Login failed:', error);
-            let errorMessage = 'Login failed. Please check your credentials or sign up.';
+        } catch (errorRaw: unknown) { const error = asErrorLike(errorRaw);
+            let errorMessage: string;
             if (error.name === 'UserNotFoundException') { errorMessage = 'User does not exist. Please sign up.'; }
             else if (error.name === 'NotAuthorizedException') { errorMessage = 'Incorrect email or password.'; }
             else if (error.name === 'UserNotConfirmedException') {
@@ -120,11 +114,11 @@ export default function LogInPage() {
         <GradientBackground className={styles.container}
                             gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%, rgba(55, 197, 231, 0.3) 35%,
                              rgba(255, 255, 255, 1) 100%">
-            <Paper my="xl" px="clamp(20px, 5vw, 32px)" shadow="sm" w="min(600px, calc(100vw - 32px))" radius="lg" pt="50px" pb="40px">
+            <Paper my="xl" px="clamp(20px, 5vw, 32px)" shadow="sm" w="min(600px, calc(100vw - 32px))" pt={48} pb={32}>
                 <Stack justify="flex-end" align="center" mt="lg" mb="xl" pb="xs">
-                    <Title order={2} size="30px" fw={600}>Sign In</Title>
+                    <Title order={2}>Sign In</Title>
                     {/* Display message from confirmation page if present */}
-                    <Text size="15px" lh="1.5" ta="center">
+                    <Text size="md" lh="1.5" ta="center">
                         {displayMessage}
                     </Text>
                 </Stack>
@@ -133,9 +127,9 @@ export default function LogInPage() {
                     <PasswordInput variant="unstyled" label="Password" placeholder="Enter your password" name="password" required value={password} onChange={handleInputChange} error={errors.password} classNames={{ wrapper: styles.inputWrapper, innerInput: styles.passwordInnerInput }} />
                     {errors.apiError && <Text c="red" size="sm" ta="center">{errors.apiError}</Text>}
                 </Stack>
-                <Group justify="space-between" mt="100px">
-                    <RoundedButton color="mainBlue.6" textColor="mainBlue.6" variant="outline" size="md" fw="400" w="110px" borderWidth="2" onClick={handleCancel} disabled={isSubmitting}> Cancel </RoundedButton>
-                    <RoundedButton color="mainBlue.6" textColor="white" variant="filled" size="md" fw="500" w="110px" borderWidth="2" onClick={handleLogin} loading={isSubmitting} disabled={isSubmitting}> Log In </RoundedButton>
+                <Group justify="space-between" mt={64}>
+                    <RoundedButton variant="default" size="md" onClick={handleCancel} disabled={isSubmitting}> Cancel </RoundedButton>
+                    <RoundedButton variant="filled" size="md" onClick={handleLogin} loading={isSubmitting} disabled={isSubmitting}> Log In </RoundedButton>
                 </Group>
             </Paper>
         </GradientBackground>

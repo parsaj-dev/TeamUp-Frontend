@@ -1,10 +1,84 @@
 import { createTheme } from "@mantine/core";
-import '@fonts/Altivo/Altivo.css';
+import '@fontsource/roboto/latin-400.css';
+import '@fontsource/roboto/latin-500.css';
+import '@fontsource/roboto/latin-700.css';
+
+/*
+ * Design tokens. Everything visual in the app is expressed through this file and the CSS
+ * variables in global.css; components should not carry their own pixel values or colours.
+ *
+ * Spacing   4 / 8 / 12 / 16 / 24 / 32 / 48 / 64   (xs 8, sm 12, md 16, lg 24, xl 32; 4, 48, 64 via --tu-space-*)
+ * Radius    4 (chips) / 8 (inputs, buttons) / 12 (cards, modals) / 999 (pills)
+ * Border    1px solid gray-3 (--tu-border)
+ * Shadow    sm (resting cards), md (raised: menus, hover), lg (modals)
+ * Type      h1 36/1.2/700, h2 28/1.25/600, h3 22/1.3/600, h4 18/1.4/600, body 16/1.5, small 14/1.5, label 14/500
+ * Buttons   sm 32, md 40, lg 48 (hero only); weight 500; radius 8
+ */
+const FONT = 'Roboto, system-ui, -apple-system, "Segoe UI", sans-serif';
 
 export const theme = createTheme({
-    fontFamily: 'Roboto, sans-serif',
+    fontFamily: FONT,
     headings: {
-        fontFamily: 'Roboto, sans-serif',
+        fontFamily: FONT,
+        fontWeight: '600',
+        sizes: {
+            h1: { fontSize: 'clamp(1.75rem, 1.2rem + 2vw, 2.25rem)', lineHeight: '1.2', fontWeight: '700' },
+            h2: { fontSize: 'clamp(1.375rem, 1.1rem + 1vw, 1.75rem)', lineHeight: '1.25', fontWeight: '600' },
+            h3: { fontSize: '1.375rem', lineHeight: '1.3', fontWeight: '600' },
+            h4: { fontSize: '1.125rem', lineHeight: '1.4', fontWeight: '600' },
+            h5: { fontSize: '1rem', lineHeight: '1.4', fontWeight: '600' },
+            h6: { fontSize: '0.875rem', lineHeight: '1.4', fontWeight: '600' },
+        },
+    },
+    fontSizes: { xs: '0.75rem', sm: '0.875rem', md: '1rem', lg: '1.125rem', xl: '1.25rem' },
+    lineHeights: { xs: '1.4', sm: '1.5', md: '1.5', lg: '1.5', xl: '1.4' },
+    spacing: { xs: '0.5rem', sm: '0.75rem', md: '1rem', lg: '1.5rem', xl: '2rem' },
+    radius: { xs: '0.25rem', sm: '0.5rem', md: '0.75rem', lg: '0.75rem', xl: '62.5rem' },
+    defaultRadius: 'sm',
+    black: '#111418',
+    primaryColor: 'mainBlue',
+    primaryShade: 6,
+    // The brand blue is light, so filled controls use dark text to stay readable.
+    autoContrast: true,
+    luminanceThreshold: 0.35,
+    focusRing: 'auto',
+    cursorType: 'pointer',
+    shadows: {
+        xs: '0 1px 2px rgba(17, 20, 24, 0.06)',
+        sm: '0 1px 2px rgba(17, 20, 24, 0.06), 0 1px 3px rgba(17, 20, 24, 0.08)',
+        md: '0 4px 12px rgba(17, 20, 24, 0.10)',
+        lg: '0 12px 28px rgba(17, 20, 24, 0.14)',
+        xl: '0 12px 28px rgba(17, 20, 24, 0.14)',
+        xxl: '0 4px 12px rgba(17, 20, 24, 0.10)',
+        xxxl: '0 12px 28px rgba(17, 20, 24, 0.14)',
+    },
+    components: {
+        Container: { defaultProps: { size: 'lg', px: 0 } },
+        Button: {
+            defaultProps: { size: 'md', fw: 500 },
+            styles: { root: { transition: 'background-color 120ms ease, border-color 120ms ease, transform 80ms ease' } },
+        },
+        ActionIcon: { defaultProps: { size: 'lg', variant: 'subtle', color: 'gray.8' } },
+        TextInput: { defaultProps: { size: 'md' } },
+        PasswordInput: { defaultProps: { size: 'md' } },
+        Textarea: { defaultProps: { size: 'md' } },
+        Select: { defaultProps: { size: 'md', checkIconPosition: 'right' } },
+        MultiSelect: { defaultProps: { size: 'md' } },
+        TagsInput: { defaultProps: { size: 'md' } },
+        DateInput: { defaultProps: { size: 'md' } },
+        Input: { styles: { input: { borderColor: 'var(--tu-border-input)' } } },
+        InputWrapper: { styles: { label: { fontWeight: 500, fontSize: 'var(--mantine-font-size-sm)', marginBottom: 4, color: 'var(--mantine-color-black)' }, error: { fontSize: 'var(--mantine-font-size-sm)' } } },
+        Paper: { defaultProps: { radius: 'md' } },
+        Card: { defaultProps: { radius: 'md' } },
+        Modal: { defaultProps: { radius: 'md', centered: true, shadow: 'lg' }, styles: { title: { fontWeight: 600, fontSize: 'var(--mantine-font-size-lg)' } } },
+        Alert: { defaultProps: { radius: 'md' } },
+        Badge: { defaultProps: { radius: 'xl', size: 'md', fw: 500, tt: 'none' } },
+        Pill: { defaultProps: { radius: 'xl' } },
+        Avatar: { defaultProps: { radius: 'xl' } },
+        Anchor: { defaultProps: { c: 'mainBlue.8', underline: 'hover' } },
+        Menu: { defaultProps: { radius: 'md', shadow: 'md' } },
+        Tooltip: { defaultProps: { radius: 'sm' } },
+        Divider: { defaultProps: { color: 'gray.3' } },
     },
     colors: {
         mainPurple: [
@@ -156,9 +230,5 @@ export const theme = createTheme({
             '#D6D6D6',
             '#C9C9C9'
         ]
-    },
-    shadows: {
-        xxl: '0 8px 20px 0 rgba(0, 0, 0, 0.15), 0 16px 30px 0 rgba(0, 0, 0, 0.1)',
-        xxxl: '8px 8px 20px 8px rgba(0, 0, 0, 0.15), 8px 16px 30px 8px rgba(0, 0, 0, 0.1)',
     },
 });

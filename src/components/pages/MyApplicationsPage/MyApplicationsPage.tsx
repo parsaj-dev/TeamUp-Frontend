@@ -1,9 +1,11 @@
+import { ApiErrorState } from '@components/shared/ApiErrorState/ApiErrorState';
+import { getErrorMessage } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import {
     Container, Stack, Title, Text, Group, Avatar, Button, Divider,
-    Select, Loader, Alert, Center, Box, Tabs
+    Select, Loader, Center, Box, Tabs
 } from '@mantine/core';
-import { IconClock, IconAlertCircle, IconChevronDown } from '@tabler/icons-react';
+import { IconClock, IconChevronDown } from '@tabler/icons-react';
 import { useNavigate } from "react-router-dom";
 import { apiClient } from '@utils/apiClient';
 import { getUserDisplayName } from '@utils/userDisplay';
@@ -40,7 +42,6 @@ export default function MyApplicationsPage() {
         }
         setIsLoadingApplications(true);
         setApplicationsError(null);
-        console.log(`Fetching applications: filter=${activeTab}, projectId=${selectedProjectId}`);
         try {
             const queryParams: FindApplicationsQueryDto = {
                 filter: activeTab,
@@ -50,13 +51,12 @@ export default function MyApplicationsPage() {
             // Remove undefined keys (no change needed here)
             Object.keys(queryParams).forEach(key => queryParams[key as keyof FindApplicationsQueryDto] === undefined && delete queryParams[key as keyof FindApplicationsQueryDto]);
 
-            const params = new URLSearchParams(queryParams as any).toString();
+            const params = new URLSearchParams(queryParams as Record<string, string>).toString();
             const data = await apiClient<{ applications: ApplicationDto[], total: number }>(`/applications?${params}`);
             setApplications(data.applications);
-        } catch (err: any) {
-            console.error('[MyApplicationsPage] Error fetching applications:', err);
+        } catch (err: unknown) {
             // Ensure the error message reflects the actual backend response if available
-            setApplicationsError(err.data?.message || err.message || 'Failed to load applications.');
+            setApplicationsError(getErrorMessage(err, 'Failed to load applications.'));
             setApplications([]);
         } finally {
             setIsLoadingApplications(false);
@@ -74,7 +74,6 @@ export default function MyApplicationsPage() {
                 ...projects.map(p => ({ value: p.id, label: p.title }))
             ]);
         } catch (err) {
-            console.error("Failed to fetch projects for filter dropdown:", err);
             setProjectOptions([{ value: '', label: 'All projects' }]);
         } finally {
             setIsLoadingProjects(false);
@@ -107,9 +106,8 @@ export default function MyApplicationsPage() {
             const payload: UpdateApplicationStatusPayload = { status };
             await apiClient<ApplicationDto>(`/applications/${applicationId}/status`, { method: 'PATCH', body: payload });
             fetchApplications();
-        } catch (err: any) {
-            console.error(`[MyApplicationsPage] Error ${status.toLowerCase()}ing application ${applicationId}:`, err);
-            setApplicationsError(err.data?.message || err.message || `Failed to ${status.toLowerCase()} application.`);
+        } catch (err: unknown) {
+            setApplicationsError(getErrorMessage(err, `Failed to ${status.toLowerCase()} application.`));
         } finally {
             setIsProcessingAction(null);
         }
@@ -140,7 +138,7 @@ export default function MyApplicationsPage() {
                     {/* Left Side */}
                     <Stack gap="xs" style={{ flexGrow: 1, overflow: 'hidden', marginRight: 'var(--mantine-spacing-md)' }}>
                         <Group gap="xs" className={classes.itemHeader}>
-                            <IconClock size={16} color='black' stroke={1.5}/>
+                            <IconClock size={16} color='black' />
                             <Text size="xs" c="black" title={dayjs(app.createdAt).format('YYYY-MM-DD HH:mm')}>
                                 {formatRelativeTime(app.createdAt)}
                             </Text>
@@ -159,7 +157,7 @@ export default function MyApplicationsPage() {
                                 onClick={() => handleProfileClick(app.applicantId)}
                                 wrap="nowrap"
                             >
-                                <Avatar radius="xl" size="sm" className={classes.applicantAvatar}>
+                                <Avatar alt="" size={32} className={classes.applicantAvatar}>
                                     {app.applicant.firstName?.[0] || '?'}
                                     {app.applicant.lastName?.[0] || ''}
                                 </Avatar>
@@ -181,24 +179,20 @@ export default function MyApplicationsPage() {
                         <Group gap="sm" wrap="nowrap" style={{ flexShrink: 0 }}>
                             <Button
                                 variant="filled"
-                                radius="xl"
                                 size="sm"
                                 className={`${classes.actionButton} ${classes.acceptButton}`}
                                 onClick={() => handleApplicationStatusUpdate(app.id, 'Accepted')}
                                 loading={isProcessingAction === app.id}
-                                disabled={!!isProcessingAction}
-                            >
+                                disabled={!!isProcessingAction}>
                                 Accept
                             </Button>
                             <Button
-                                variant="outline"
-                                radius="xl"
+                                variant="default"
                                 size="sm"
                                 className={`${classes.actionButton} ${classes.declineButton}`}
                                 onClick={() => handleApplicationStatusUpdate(app.id, 'Declined')}
                                 loading={isProcessingAction === app.id}
-                                disabled={!!isProcessingAction}
-                            >
+                                disabled={!!isProcessingAction}>
                                 Decline
                             </Button>
                         </Group>
@@ -210,7 +204,7 @@ export default function MyApplicationsPage() {
     };
 
     return (
-        <Container size="lg" className={classes.pageWrapper}>
+        <Container className={classes.pageWrapper}>
             <Stack align="center">
                 <Title order={1} className={classes.title}>Application</Title>
                 <Text className={classes.subtitle}>
@@ -229,6 +223,8 @@ export default function MyApplicationsPage() {
                             <Tabs.Tab value="sent">Sent</Tabs.Tab>
                             <Tabs.Tab value="received">Received</Tabs.Tab>
                         </Tabs.List>
+                        <Tabs.Panel value="sent" keepMounted>{null}</Tabs.Panel>
+                        <Tabs.Panel value="received" keepMounted>{null}</Tabs.Panel>
                     </Tabs>
 
                     <Select
@@ -249,9 +245,7 @@ export default function MyApplicationsPage() {
                     {/* Application List */}
                     {isLoadingApplications && <Center><Loader my="xl" /></Center>}
                     {!isLoadingApplications && applicationsError && (
-                        <Alert color="red" title="Error Loading Applications" icon={<IconAlertCircle />} mt="md">
-                            {applicationsError}
-                        </Alert>
+                        <ApiErrorState message={applicationsError} onRetry={fetchApplications} />
                     )}
                     {!isLoadingApplications && !applicationsError && applications.length === 0 && (
                         <Center mih={150}>

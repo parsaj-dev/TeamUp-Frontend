@@ -2,8 +2,8 @@
 /* UPDATED STYLES V3 - Exact Match */
 
 .pageWrapper {
-    padding: clamp(16px, 4vw, 32px);
-    background-color: #f8f9fa; /* Light background for the page */
+    padding-block: clamp(var(--tu-space-4), 4vw, var(--tu-space-6));
+    background-color: var(--tu-surface-muted); /* Light background for the page */
     min-height: calc(100vh - var(--app-shell-header-height, 0px) - var(--app-shell-footer-height, 0px));
 }
 
@@ -27,8 +27,8 @@
     background-color: white;
     /* Use mainBlue.6 for border */
     border: 1px solid var(--mantine-color-mainBlue-6);
-    border-radius: var(--mantine-radius-lg);
-    padding: clamp(16px, 3vw, 32px);
+    border-radius: var(--tu-radius-card);
+    padding: clamp(var(--tu-space-4), 3vw, var(--tu-space-6));
     box-shadow: none; /* Explicitly remove shadow */
 }
 
@@ -53,7 +53,7 @@
 
     &:hover {
         background-color: transparent;
-        color: var(--mantine-color-mainBlue-6); /* Blue text on hover */
+        color: var(--mantine-color-mainBlue-9); /* Blue text on hover */
     }
     &:focus, &:focus-visible {
         outline: none;
@@ -62,7 +62,7 @@
 
     /* Active state */
     &[data-active] {
-        color: var(--mantine-color-mainBlue-6); /* Blue text */
+        color: var(--mantine-color-mainBlue-9); /* Blue text */
         border-bottom-color: var(--mantine-color-mainBlue-6); /* Blue border bottom */
         background-color: transparent;
     }
@@ -74,10 +74,10 @@
     margin-bottom: var(--mantine-spacing-xl);
     & .mantine-Select-input {
         border-color: var(--mantine-color-mainBlue-6); /* Blue border */
-        color: var(--mantine-color-mainBlue-6); /* Blue text */
-        border-radius: var(--mantine-radius-md);
+        color: var(--mantine-color-mainBlue-9); /* Blue text */
+        border-radius: var(--tu-radius-card);
         &::placeholder { /* Style placeholder */
-            color: var(--mantine-color-mainBlue-6);
+            color: var(--mantine-color-mainBlue-9);
             opacity: 0.8; /* Slightly lighter placeholder */
         }
         &:focus-within {
@@ -86,7 +86,7 @@
         }
     }
     & .mantine-Select-dropdown {
-        border-radius: var(--mantine-radius-md);
+        border-radius: var(--tu-radius-card);
         border-color: var(--mantine-color-mainBlue-6); /* Blue border */
     }
     & .mantine-Select-option {
@@ -145,7 +145,7 @@
 
 
 .actionButton {
-    border-radius: var(--mantine-radius-xl);
+    border-radius: var(--tu-radius-pill);
     font-weight: 500;
     min-width: 90px;
     height: 36px;
@@ -156,7 +156,7 @@
 
 .acceptButton {
     background-color: var(--mantine-color-mainBlue-6); /* Blue background */
-    color: white;
+    color: var(--mantine-color-black);
     border: none;
     &:hover {
         background-color: var(--mantine-color-mainBlue-7); /* Darker blue */
@@ -165,7 +165,7 @@
 
 .declineButton {
     background-color: white;
-    color: var(--mantine-color-mainBlue-6); /* Blue text */
+    color: var(--mantine-color-mainBlue-9); /* Blue text */
     border: 1px solid var(--mantine-color-mainBlue-6); /* Blue border */
     &:hover {
         background-color: var(--mantine-color-blue-0); /* Very light blue */

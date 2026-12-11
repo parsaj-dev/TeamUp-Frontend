@@ -19,27 +19,51 @@ export function LoggedOut({ orientation = 'horizontal', onNavigate }: LoggedOutP
     if (orientation === 'vertical') {
         return (
             <Stack gap="xs">
-                <Button variant="subtle" color="black" fw={400} justify="flex-start" fullWidth
+                <Button
+                        variant="subtle"
+                        color="black"
+                        justify="flex-start"
+                        fullWidth
                         onClick={() => go("/Discover")}>Discover</Button>
-                <Button variant="subtle" color="black" fw={400} justify="flex-start" fullWidth
+                <Button
+                        variant="subtle"
+                        color="black"
+                        justify="flex-start"
+                        fullWidth
                         onClick={() => go("/AboutUs")}>About</Button>
-                <Button color="mainBlue.6" variant="subtle" fw={600} radius="md" fullWidth
+                <Button
+                        variant="subtle"
+                        color="mainBlue.9"
+                        fullWidth
                         onClick={() => go("/LogIn")}>Sign In</Button>
-                <Button color="mainBlue.6" variant="filled" fw={600} radius="md" fullWidth
+                <Button
+                        variant="filled"
+                        fullWidth
                         onClick={() => go("/SignUp")}>Sign Up</Button>
             </Stack>
         );
     }
 
     return (
-        <Group h="100%" p="0" justify="flex-end" gap="xl" wrap="nowrap">
-            <Button variant="white" color="black" fw={400} size="md"
+        <Group h="100%" p={0} justify="flex-end" gap="xl" wrap="nowrap">
+            <Button
+                    variant="subtle"
+                    color="black"
+                    size="md"
                     onClick={() => navigate("/Discover")}>Discover</Button>
-            <Button variant="white" color="black" fw={400} size="md"
+            <Button
+                    variant="subtle"
+                    color="black"
+                    size="md"
                     onClick={() => navigate("/AboutUs")}>About</Button>
-            <Button color="mainBlue.6" variant="subtle" size="sm" fw="600" radius="md"
+            <Button
+                    variant="subtle"
+                    color="mainBlue.9"
+                    size="sm"
                     onClick={() => navigate("/LogIn")}>Sign In</Button>
-            <Button color="mainBlue.6" variant="filled" size="sm" fw="600" radius="md"
+            <Button
+                    variant="filled"
+                    size="sm"
                     onClick={() => navigate("/SignUp")}>Sign Up</Button>
         </Group>
     );

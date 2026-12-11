@@ -32,17 +32,17 @@ export default function SuccessPage() {
         width: 145,
         height: 145,
         borderRadius: '50%',
-        backgroundColor: theme.colors.mainPurple?.[6],
+        backgroundColor: theme.colors.mainBlue[6],
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        border: '10px solid #d9d9d9', // Specific border color
+        border: '10px solid var(--mantine-color-gray-3)', // Specific border color
     };
 
     // Styles for the checkmark icon itself
     const checkmarkIconStyle = {
         size: 100,
-        color: "#d9d9d9", // Specific icon color
+        color: "var(--mantine-color-gray-3)", // Specific icon color
         stroke: 2.5,
     };
 
@@ -103,13 +103,9 @@ export default function SuccessPage() {
 
                     {/* Homepage Button */}
                     <Button
-                        color="mainBlue.6"
                         variant="filled"
-                        radius="xl"
-                        fw={500}
                         onClick={handleHomepageClick}
-                        size="md"
-                    >
+                        size="md">
                         Homepage
                     </Button>
                 </Stack>

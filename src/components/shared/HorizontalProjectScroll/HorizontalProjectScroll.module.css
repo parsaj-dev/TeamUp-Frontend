@@ -1,17 +1,11 @@
+/* The clip edge matches the page container's right edge. */
 .scrollbarRoot {
-     width: 84% !important;
-}
-
-/* On phones/tablets use the full width so cards do not leave dead space on the right. */
-@media (max-width: 48em) {
-    .scrollbarRoot {
-        width: 100% !important;
-    }
+    width: 100% !important;
 }
 
 .scrollbar {
     background-color: transparent;
-    border-radius: 10px;
+    border-radius: var(--tu-radius-card);
     height: 11px !important; /* Match landing page */
 
     /* Styles for hover state on the scrollbar track */
@@ -19,24 +13,24 @@
         background-color: var(--mantine-color-mainBlue-6) !important; /* Blue track on hover */
         & .scrollbarThumb {
             background-color: var(--mantine-color-lightBlue-6) !important; /* Lighter blue thumb on hover */
-            margin: 1px 8px 1px 8px; /* Adjust margin slightly on hover if needed */
+            margin: var(--tu-space-1) var(--tu-space-2) var(--tu-space-1) var(--tu-space-2); /* Adjust margin slightly on hover if needed */
         }
     }
 }
 
 .scrollbarThumb {
     background-color: var(--mantine-color-mainBlue-6) !important; /* Default blue thumb */
-    border-radius: 10px;
-    margin: 0px 8px 0px 8px; /* Default margin */
+    border-radius: var(--tu-radius-card);
+    margin: 0 var(--tu-space-2) 0 var(--tu-space-2); /* Default margin */
 
     /* Styles for hover state directly on the thumb (redundant if track hover is sufficient) */
     /* @mixin hover {
         background-color: var(--mantine-color-lightBlue-6) !important;
-        margin: 1px 8px 1px 8px;
+        margin: var(--tu-space-1) var(--tu-space-2) var(--tu-space-1) var(--tu-space-2);
     } */
 }
 
 .scrollbarViewport {
-    padding-bottom: 20px !important; /* Ensure space for scrollbar */
+    padding-bottom: var(--tu-space-4) !important; /* Ensure space for scrollbar */
     /* Add padding-left if needed, e.g., padding-left: var(--mantine-spacing-md); */
 }

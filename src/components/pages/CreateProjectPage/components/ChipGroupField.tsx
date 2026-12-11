@@ -22,7 +22,7 @@ export function ChipGroupField({
 
     const LabelComponent = labelComponent ? ( <>{labelComponent}</> )
         : required && label ? ( <LabelWithAsterisk>{label}</LabelWithAsterisk> )
-            : label ? ( <Title order={3} size="15px" fw={400} mb="10px">{label}</Title> )
+            : label ? ( <Title order={3} mb={8}>{label}</Title> )
                 : null;
 
     return (

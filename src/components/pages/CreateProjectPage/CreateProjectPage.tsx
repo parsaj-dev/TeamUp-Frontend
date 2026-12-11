@@ -16,22 +16,21 @@ export default function CreateProjectPage() {
 
     return (
         <GradientBackground
+            gutter
             gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%, rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)"
         >
-            <Box p="clamp(12px, 3vw, 32px)"> {/* Outer padding for the content area */}
+            <Box py="clamp(12px, 3vw, 32px)"> {/* Outer padding for the content area */}
                 {/* Container for the main form content */}
                 <Container
-                    size="md" // Max width of the container
-                    py="xl" // Vertical padding
-                    px="clamp(16px, 4vw, 32px)" // Horizontal padding shrinks on small screens
-                    bg="white" // White background for the form container
+                    py="xl"
+                    px="clamp(16px, 4vw, 32px)"
+                    bg="white"
                     style={{
                         borderRadius: theme.radius.md, // Rounded corners
                         boxShadow: theme.shadows.xxl, // Strong shadow for depth
-                    }}
-                >
+                    }}>
                     {/* Page Title */}
-                    <Title order={1} c="black" fw={300} mb="xl">
+                    <Title order={1} c="black" mb="xl">
                         Create New Project
                     </Title>
 

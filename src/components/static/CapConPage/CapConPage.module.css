@@ -1,9 +1,9 @@
 /* Base container */
 .pageWrapper {
     min-height: 100vh;
-    background-color: #f7f7f7;
+    background-color: var(--tu-surface-muted);
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    padding: 40px 20px;
+    padding: var(--tu-space-6) var(--tu-space-4);
 }
 
 /* Main content container */
@@ -11,15 +11,15 @@
     max-width: 1200px;
     margin: 0 auto;
     background-color: white;
-    border-radius: 24px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+    border-radius: var(--tu-radius-pill);
+    box-shadow: var(--tu-shadow-sm);
     overflow: hidden;
 }
 
 /* Header section */
 .header {
-    padding: 60px 40px;
-    background: linear-gradient(120deg, #4FD8F9 0%, #37C5E7 100%);
+    padding: var(--tu-space-8) var(--tu-space-6);
+    background: linear-gradient(120deg, var(--tu-brand) 0%, var(--tu-brand) 100%);
     text-align: center;
     position: relative;
 }
@@ -35,15 +35,15 @@
 
 .title {
     color: white;
-    font-size: 48px;
+    font-size: var(--tu-fs-h2);
     font-weight: 800;
-    margin-bottom: 12px;
+    margin-bottom: var(--tu-space-3);
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .subtitle {
     color: rgba(255, 255, 255, 0.9);
-    font-size: 18px;
+    font-size: var(--mantine-font-size-lg);
     max-width: 600px;
     margin: 0 auto;
     line-height: 1.6;
@@ -53,11 +53,11 @@
 .projectBadge {
     background-color: rgba(255, 255, 255, 0.2);
     color: white;
-    font-size: 14px;
+    font-size: var(--tu-fs-small);
     font-weight: 600;
-    padding: 8px 16px;
-    border-radius: 50px;
-    margin-top: 20px;
+    padding: var(--tu-space-2) var(--tu-space-4);
+    border-radius: var(--tu-radius-pill);
+    margin-top: var(--tu-space-4);
     display: inline-block;
     backdrop-filter: blur(4px);
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -65,10 +65,10 @@
 
 /* Link buttons in header */
 .headerButtonsContainer {
-    margin-top: 30px;
+    margin-top: var(--tu-space-6);
     display: flex;
     justify-content: center;
-    gap: 16px;
+    gap: var(--tu-space-4);
     flex-wrap: wrap;
 }
 
@@ -76,13 +76,13 @@
     background-color: rgba(255, 255, 255, 0.1);
     color: white;
     border: 2px solid rgba(255, 255, 255, 0.3);
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-size: 15px;
+    border-radius: var(--tu-radius-control);
+    padding: var(--tu-space-2) var(--tu-space-4);
+    font-size: var(--tu-fs-body);
     font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--tu-space-2);
     backdrop-filter: blur(4px);
     transition: all 0.2s ease;
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -92,19 +92,19 @@
     background-color: rgba(255, 255, 255, 0.2);
     border-color: rgba(255, 255, 255, 0.5);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--tu-shadow-sm);
 }
 
 /* Team section */
 .teamSection {
-    padding: 60px 40px;
+    padding: var(--tu-space-8) var(--tu-space-6);
     text-align: center;
 }
 
 .teamHeading {
-    font-size: 28px;
-    color: #333;
-    margin-bottom: 50px;
+    font-size: var(--tu-fs-h2);
+    color: var(--mantine-color-gray-9);
+    margin-bottom: var(--tu-space-7);
     position: relative;
     display: inline-block;
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -118,22 +118,22 @@
     transform: translateX(-50%);
     width: 60px;
     height: 3px;
-    background-color: #37C5E7;
-    border-radius: 3px;
+    background-color: var(--tu-brand);
+    border-radius: var(--tu-radius-chip);
 }
 
 /* Team grid and cards */
 .teamGrid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 30px;
-    margin-top: 30px;
+    gap: var(--tu-space-6);
+    margin-top: var(--tu-space-6);
 }
 
 .memberCard {
     background-color: white;
-    border-radius: 16px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    border-radius: var(--tu-radius-card);
+    box-shadow: var(--tu-shadow-sm);
     overflow: hidden;
     transition: all 0.3s ease;
     height: 100%;
@@ -141,13 +141,13 @@
     flex-direction: column;
     text-align: center;
     position: relative;
-    border: 1px solid #eee;
+    border: 1px solid var(--tu-border-color);
 }
 
 .memberCard:hover {
     transform: translateY(-8px);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-    border-color: #37C5E7;
+    box-shadow: var(--tu-shadow-sm);
+    border-color: var(--tu-brand);
 }
 
 /* Profile image/initial */
@@ -155,17 +155,17 @@
     width: 120px;
     height: 120px;
     border-radius: 50%;
-    margin: 30px auto 20px;
+    margin: var(--tu-space-6) auto var(--tu-space-4);
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #4FD8F9 0%, #37C5E7 100%);
+    background: linear-gradient(135deg, var(--tu-brand) 0%, var(--tu-brand) 100%);
     color: white;
-    font-size: 50px;
+    font-size: var(--tu-fs-h2);
     font-weight: 700;
     position: relative;
     z-index: 1;
-    box-shadow: 0 5px 15px rgba(55, 197, 231, 0.3);
+    box-shadow: 0 5px 15px var(--tu-brand-tint-strong);
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -174,40 +174,40 @@
     position: absolute;
     inset: 4px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #37C5E7 0%, #4FD8F9 100%);
+    background: linear-gradient(135deg, var(--tu-brand) 0%, var(--tu-brand) 100%);
     z-index: -1;
 }
 
 /* Member info */
 .memberName {
-    font-size: 18px;
+    font-size: var(--mantine-font-size-lg);
     font-weight: 700;
-    color: #333;
-    margin: 0 0 5px;
+    color: var(--mantine-color-gray-9);
+    margin: 0 0 var(--tu-space-1);
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .memberTitle {
-    font-size: 14px;
-    color: #666;
-    margin-bottom: 20px;
+    font-size: var(--tu-fs-small);
+    color: var(--mantine-color-gray-7);
+    margin-bottom: var(--tu-space-4);
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 /* LinkedIn button */
 .linkedinBtn {
     margin-top: auto;
-    margin-bottom: 24px;
+    margin-bottom: var(--tu-space-5);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--tu-space-2);
     background-color: transparent;
-    color: #0077b5;
-    border: 2px solid #0077b5;
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-size: 14px;
+    color: var(--tu-brand-text);
+    border: 2px solid var(--tu-brand-text);
+    border-radius: var(--tu-radius-control);
+    padding: var(--tu-space-2) var(--tu-space-4);
+    font-size: var(--tu-fs-small);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -215,7 +215,7 @@
 }
 
 .linkedinBtn:hover {
-    background-color: #0077b5;
+    background-color: var(--tu-brand-text);
     color: white;
 }
 
@@ -226,16 +226,16 @@
 
 /* Footer */
 .footer {
-    padding: 30px 40px;
-    border-top: 1px solid #eee;
+    padding: var(--tu-space-6) var(--tu-space-6);
+    border-top: 1px solid var(--tu-border-color);
     text-align: center;
-    color: #666;
-    font-size: 14px;
+    color: var(--mantine-color-gray-7);
+    font-size: var(--tu-fs-small);
     font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .footerHighlight {
-    color: #37C5E7;
+    color: var(--tu-brand);
     font-weight: 600;
 }
 
@@ -273,65 +273,65 @@
 
 @media (max-width: 768px) {
     .pageWrapper {
-        padding: 20px 15px;
+        padding: var(--tu-space-4) var(--tu-space-4);
     }
 
     .header {
-        padding: 40px 20px;
+        padding: var(--tu-space-6) var(--tu-space-4);
     }
 
     .title {
-        font-size: 36px;
+        font-size: var(--tu-fs-h2);
     }
 
     .subtitle {
-        font-size: 16px;
+        font-size: var(--tu-fs-body);
     }
 
     .teamSection {
-        padding: 40px 20px;
+        padding: var(--tu-space-6) var(--tu-space-4);
     }
 
     .teamGrid {
         grid-template-columns: repeat(2, 1fr);
-        gap: 20px;
+        gap: var(--tu-space-4);
     }
 
     .profileCircle {
         width: 100px;
         height: 100px;
-        font-size: 40px;
+        font-size: var(--tu-fs-h2);
     }
 
     .memberName {
-        font-size: 16px;
+        font-size: var(--tu-fs-body);
     }
 }
 
 @media (max-width: 480px) {
     .pageWrapper {
-        padding: 10px;
+        padding: var(--tu-space-2);
     }
 
     .container {
-        border-radius: 16px;
+        border-radius: var(--tu-radius-card);
     }
 
     .header {
-        padding: 30px 15px;
+        padding: var(--tu-space-6) var(--tu-space-4);
     }
 
     .title {
-        font-size: 30px;
+        font-size: var(--tu-fs-h2);
     }
 
     .subtitle {
-        font-size: 14px;
+        font-size: var(--tu-fs-small);
     }
 
     .teamHeading {
-        font-size: 24px;
-        margin-bottom: 40px;
+        font-size: var(--tu-fs-h3);
+        margin-bottom: var(--tu-space-6);
     }
 
     .teamGrid {

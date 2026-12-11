@@ -51,55 +51,23 @@ export function ProjectCard({
 
     const openProject = (e: React.MouseEvent) => {
         e.stopPropagation();
-        if (id) {
-            navigate(`/project/${id}`);
-        } else {
-            console.warn('ProjectCard: Missing project ID, cannot navigate.');
-        }
+        if (id) navigate(`/project/${id}`);
     };
 
     // --- Mentor Badge Logic ---
+    const MENTOR_BADGES: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
+        looking: { label: 'Looking for Mentor', color: 'mainOrange', icon: <IconBulb size={16} /> },
+        open: { label: 'Open to Feedback', color: 'mainBlue', icon: <IconMessageCircleQuestion size={16} /> },
+        'one-time': { label: 'One-time Chat', color: 'mainPurple', icon: <IconCoffee size={16} /> },
+    };
     const renderMentorBadge = () => {
-        switch (mentorRequest) {
-            case 'looking':
-                return (
-                    <Badge
-                        variant="outline"
-                        color="mainOrange.6" // Orange for looking
-                        size="md" h="25px" radius="xl" fw={500}
-                        leftSection={<IconBulb size={14} />}
-                        styles={{ root: { background: '#fffdf7', border: `1px solid var(--mantine-color-mainOrange-6)`, color: 'black', textTransform: 'none' }, label: { fontSize: '12px' } }}
-                    >
-                        Looking for Mentor
-                    </Badge>
-                );
-            case 'open':
-                return (
-                    <Badge
-                        variant="outline"
-                        color="mainBlue.6" // Blue for open
-                        size="md" h="25px" radius="xl" fw={500}
-                        leftSection={<IconMessageCircleQuestion size={14} />}
-                        styles={{ root: { background: '#f0f9ff', border: `1px solid var(--mantine-color-mainBlue-6)`, color: 'black', textTransform: 'none' }, label: { fontSize: '12px' } }}
-                    >
-                        Open to Feedback
-                    </Badge>
-                );
-            case 'one-time':
-                return (
-                    <Badge
-                        variant="outline"
-                        color="mainPurple.6" // Purple for one-time
-                        size="md" h="25px" radius="xl" fw={500}
-                        leftSection={<IconCoffee size={14} />}
-                        styles={{ root: { background: '#f8f0ff', border: `1px solid var(--mantine-color-mainPurple-6)`, color: 'black', textTransform: 'none' }, label: { fontSize: '12px' } }}
-                    >
-                        One-time Chat
-                    </Badge>
-                );
-            default:
-                return null; // No badge if no specific request
-        }
+        const badge = mentorRequest ? MENTOR_BADGES[mentorRequest] : undefined;
+        if (!badge) return null;
+        return (
+            <Badge variant="outline" color={`${badge.color}.7`} c="black" bg="var(--mantine-color-white)" leftSection={badge.icon}>
+                {badge.label}
+            </Badge>
+        );
     };
     // --- End Mentor Badge Logic ---
 
@@ -113,16 +81,16 @@ export function ProjectCard({
                 {/* --- Front Face --- */}
                 <Box className={`${classes.cardFace} ${classes.cardFront}`}>
                     <Card
-                        padding="lg" radius="lg" h="100%"
-                        style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', backgroundColor: 'transparent', border: 'none', boxShadow: 'none' }}
-                    >
+                        padding="lg"
+                        h="100%"
+                        style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', backgroundColor: 'transparent', border: 'none', boxShadow: 'none' }}>
                         {/* Top content stack */}
                         <Stack gap="md">
                             <Group gap="xs">
-                                <IconUsers size={17} color="grey" />
+                                <IconUsers size={16} color="grey" />
                                 <Text c="dimmed" size="sm">{numOfMembers}</Text>
                             </Group>
-                            <Title order={2} size={27} fw={600} c="#1696b6" lineClamp={1}> {title} </Title>
+                            <Title order={2} c="mainBlue.7" className={classes.cardTitle}> {title} </Title>
                             <Group gap="xs" wrap="nowrap">
                                 <Text fw={600} size="sm">Primary Skills:</Text>
                                 <Group gap={4} style={{ overflow: 'hidden', whiteSpace: 'nowrap' }}>
@@ -145,10 +113,10 @@ export function ProjectCard({
 
                             {/* Render Recommendation Reasons Badges */}
                             {recommendationReasons.length > 0 && (
-                                <Group gap={6}>
+                                <Group gap={4}>
                                     <IconSparkles size={16} color="orange" />
                                     {recommendationReasons.map((reason, index) => (
-                                        <Badge key={index} variant="light" color="orange" size="sm" radius="sm"> {reason} </Badge>
+                                        <Badge key={index} variant="light" color="orange"> {reason} </Badge>
                                     ))}
                                 </Group>
                             )}
@@ -159,13 +127,13 @@ export function ProjectCard({
                 {/* --- Back Face --- */}
                 <Box className={`${classes.cardFace} ${classes.cardBack}`}>
                     <Stack gap="sm" style={{ height: '100%' }}>
-                        <Title order={2} size={27} fw={600} c="#1696b6" lineClamp={1}> {title} </Title>
-                        <Title order={4} c="mainBlue.7" fw={500}>Description</Title>
-                        <Box className={classes.descriptionText}>
+                        <Title order={2} c="mainBlue.9" className={classes.cardTitle}> {title} </Title>
+                        <Title order={4} c="mainBlue.9">Description</Title>
+                        <Box className={classes.descriptionText} tabIndex={0}>
                             <Text> {description} </Text>
                         </Box>
                         <Group justify="flex-end" mt="auto">
-                            <Button variant="filled" color="mainBlue.6" radius="xl" onClick={openProject} disabled={!id}> Open </Button>
+                            <Button variant="filled" onClick={openProject} disabled={!id}> Open </Button>
                         </Group>
                     </Stack>
                 </Box>

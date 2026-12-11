@@ -1,3 +1,5 @@
+import { ApiErrorState, isUnreachableMessage } from '@components/shared/ApiErrorState/ApiErrorState';
+import { getErrorMessage, asErrorLike } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import { signIn } from 'aws-amplify/auth';
 import {
@@ -63,15 +65,13 @@ export default function LandingPage() {
 
     // --- Fetch Latest Projects (Fallback) ---
     const fetchLatestProjects = useCallback(async () => {
-        console.log('[LandingPage] Fetching latest projects (fallback)...');
         setIsLoadingLatest(true);
         setLatestError(null);
         try {
             const response = await apiClient<{ projects: ProjectDto[], total: number }>('/projects?take=10&skip=0');
             setLatestProjects(response.projects);
-        } catch (err: any) {
-            console.error('[LandingPage] Error fetching latest projects:', err);
-            setLatestError(err.data?.message || err.message || 'Failed to load latest projects.');
+        } catch (err: unknown) {
+            setLatestError(getErrorMessage(err, 'Failed to load latest projects.'));
             setLatestProjects([]);
         } finally {
             setIsLoadingLatest(false);
@@ -85,16 +85,14 @@ export default function LandingPage() {
             setRecommendedProjectsAI([]);
             return; // Don't fetch if not authenticated
         }
-        console.log('[LandingPage] Fetching AI recommendations...');
         setIsLoadingRecommendations(true); // Use separate loading state
         setRecommendationsError(null);
         try {
             const response = await apiClient<RecommendedProjectDto[]>('/recommendations/projects');
             setRecommendedProjectsAI(response);
-        } catch (err: any) {
-            console.error('[LandingPage] Error fetching recommendations:', err);
+        } catch (errRaw: unknown) { const err = asErrorLike(errRaw);
             if (err.status !== 401) {
-                setRecommendationsError(err.data?.message || err.message || 'Could not load recommendations.');
+                setRecommendationsError(getErrorMessage(err, 'Could not load recommendations.'));
             }
             setRecommendedProjectsAI([]);
         } finally {
@@ -109,15 +107,13 @@ export default function LandingPage() {
             setMyProjects([]); // Ensure it's empty
             return;
         }
-        console.log('[LandingPage] Fetching my projects...');
         setIsLoadingMyProjects(true); // Start loading only if authenticated
         setMyProjectsError(null);
         try {
             const data = await apiClient<ProjectDto[]>('/projects/me');
             setMyProjects(data);
-        } catch (err: any) {
-            console.error('[LandingPage] Error fetching my projects:', err);
-            setMyProjectsError(err.data?.message || err.message || 'Failed to load your projects.');
+        } catch (err: unknown) {
+            setMyProjectsError(getErrorMessage(err, 'Failed to load your projects.'));
             setMyProjects([]);
         } finally {
             setIsLoadingMyProjects(false);
@@ -169,12 +165,12 @@ export default function LandingPage() {
     const categoryIconSize = 48;
     const categoryIconColor = theme.colors.mainBlue[6];
     const categories = [
-        { label: 'Design', icon: <IconPalette size={categoryIconSize} color={categoryIconColor} stroke={1.5}/> },
-        { label: 'Development', icon: <IconCode size={categoryIconSize} color={categoryIconColor} stroke={1.5}/> },
-        { label: 'Business', icon: <IconBriefcase size={categoryIconSize} color={categoryIconColor} stroke={1.5}/> },
-        { label: 'Community', icon: <IconUsers size={categoryIconSize} color={categoryIconColor} stroke={1.5}/> },
-        { label: 'Content & Media', icon: <IconDeviceTv size={categoryIconSize} color={categoryIconColor} stroke={1.5}/> },
-        { label: 'Science', icon: <IconFlask size={categoryIconSize} color={categoryIconColor} stroke={1.5}/> },
+        { label: 'Design', icon: <IconPalette size={categoryIconSize} color={categoryIconColor} /> },
+        { label: 'Development', icon: <IconCode size={categoryIconSize} color={categoryIconColor} /> },
+        { label: 'Business', icon: <IconBriefcase size={categoryIconSize} color={categoryIconColor} /> },
+        { label: 'Community', icon: <IconUsers size={categoryIconSize} color={categoryIconColor} /> },
+        { label: 'Content & Media', icon: <IconDeviceTv size={categoryIconSize} color={categoryIconColor} /> },
+        { label: 'Science', icon: <IconFlask size={categoryIconSize} color={categoryIconColor} /> },
     ];
 
     // Determine navigation target for Create Project buttons
@@ -192,7 +188,7 @@ export default function LandingPage() {
                         gap={{ base: 'xl', md: '100px' }}
                     >
                         <Stack align="flex-start" gap="xs">
-                            <Title order={1} ta="left" fw={600} lh={1.2} className={classes.heroTitle}>
+                            <Title order={1} ta="left" lh={1.2} className={classes.heroTitle}>
                                 Turn your ideas into reality.{' '}
                                 <Text span c="mainBlue.6" inherit>Build. Collaborate. Launch.</Text>
                             </Title>
@@ -200,41 +196,51 @@ export default function LandingPage() {
                                 Post your project ideas and find the best‑fit team members.
                             </Text>
                             <Group mt="xl" w="100%">
-                                <Button variant="filled" color="mainBlue.6" radius="md" size="lg" className={classes.heroButton}
+                                <Button
+                                        variant="filled"
+                                        size="lg"
+                                        className={classes.heroButton}
                                         onClick={() => navigate(createProjectTarget)}>Create Project</Button>
-                                <Button variant="filled" color="mainBlue.6" radius="md" size="lg" className={classes.heroButton}
+                                <Button
+                                        variant="filled"
+                                        size="lg"
+                                        className={classes.heroButton}
                                         onClick={() => navigate("/Discover")}>Find a Project</Button>
                                 {showDemoButton && (
-                                    <Button variant="outline" color="mainBlue.6" radius="md" size="lg" className={classes.heroButton}
-                                            onClick={handleDemoLogin} loading={isDemoLoading}>
+                                    <Button
+                                            variant="default"
+                                            size="lg"
+                                            className={classes.heroButton}
+                                            onClick={handleDemoLogin}
+                                            loading={isDemoLoading}>
                                         Try Demo
                                     </Button>
                                 )}
                             </Group>
-                            {demoError && <Text size="sm" c="red" mt="xs">{demoError}</Text>}
+                            {demoError && <Text size="sm" c="red.8" mt="xs">{demoError}</Text>}
                         </Stack>
-                        <Image src="/landing_image.png" className={classes.heroImage} />
+                        <Image src="/landing-hero.webp" width={760} height={750} fetchPriority="high" alt="" className={classes.heroImage} />
                     </Flex>
                 </Box>
             </GradientBackground>
 
             {/* Recommended / Latest Section - UPDATED */}
             <GradientBackground gradient="linear-gradient(0deg, rgba(255, 255, 255, 1) 0%, rgba(55, 197, 231, 0.3) 30%, rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
-                <Stack pt="50px" pb="50px" pl="var(--page-gutter)" pr="0" gap="xl">
+                <Stack pt={48} pb={48} px="var(--page-gutter)" gap="xl">
                     {/* Use dynamic title */}
-                    <Title order={2} fw={400} className={classes.sectionTitle}>{sectionTitle}</Title>
+                    <Title order={2} className={classes.sectionTitle}>{sectionTitle}</Title>
 
                     {/* Handle loading state */}
                     {isLoadingSection && <Center><Loader /></Center>}
 
                     {/* Handle error state */}
                     {!isLoadingSection && errorSection && (
-                        <Container size="lg" px={0}><Alert color="red" title="Error" icon={<IconAlertCircle />}>{errorSection}</Alert></Container>
+                        <Container w="100%"><ApiErrorState message={errorSection} onRetry={fetchLatestProjects} /></Container>
                     )}
 
                     {/* Handle no projects found */}
                     {!isLoadingSection && !errorSection && projectsToDisplay.length === 0 && (
-                        <Container size="lg" px={0}><Text c="dimmed">No projects found.</Text></Container>
+                        <Container><Text c="dimmed">No projects found.</Text></Container>
                     )}
 
                     {/* Display projects */}
@@ -245,9 +251,9 @@ export default function LandingPage() {
             </GradientBackground>
 
             {/* Explore Project By Category Section */}
-            <Container size="lg" py="xl" mt="60px" mb="130px">
+            <Container py="xl" mt={64} mb={64}>
                 <Stack align="center" gap="lg">
-                    <Title order={2} ta="center" fw={400} className={classes.sectionTitle}>Explore Project By Category</Title>
+                    <Title order={2} ta="center" className={classes.sectionTitle}>Explore Project By Category</Title>
                     <Text ta="center" size="lg" c="dimmed" maw={600}>
                         Find projects that match your interests and skills
                     </Text>
@@ -261,13 +267,11 @@ export default function LandingPage() {
                             <Paper
                                 key={category.label}
                                 component="button"
-                                shadow="xl"
-                                radius="lg"
+                                shadow="md"
                                 p="lg"
                                 withBorder
-                                onClick={() => navigate(`/discover?category=${encodeURIComponent(category.label)}`)}
-                                className={classes.categoryPaper} // Use class from CSS module
-                            >
+                                onClick={() => navigate(`/discover?tag=${encodeURIComponent(category.label)}`)}
+                                className={classes.categoryPaper}>
                                 <Stack align="center" gap="md">
                                     {category.icon}
                                     <Text fw={500} ta="center">{category.label}</Text>
@@ -281,10 +285,10 @@ export default function LandingPage() {
             {/* My Current Projects Section (Conditional) */}
             {isAuthenticated && initialCheckComplete && !isLoadingMyProjects && myProjects && myProjects.length > 0 && (
                 <GradientBackground gradient="">
-                    <Container size="lg" py="xl" mt="xl" mb="xl">
+                    <Container py="xl" mt="xl" mb="xl">
                         <Stack gap="lg">
                             <Group justify="space-between" mb="xl">
-                                <Title order={2} fw={400} className={classes.sectionTitle}>My Current Projects</Title>
+                                <Title order={2} className={classes.sectionTitle}>My Current Projects</Title>
                             </Group>
                             {/* No needT for separate loading/error here as it depends on the outer condition */}
                             <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xl">
@@ -303,29 +307,29 @@ export default function LandingPage() {
                         </Stack>
                         <Group justify="flex-end">
                             <Anchor onClick={() => navigate('/my-projects')} c="dimmed" size="sm">
-                                FULL PAGE <IconArrowRight size={14} style={{ verticalAlign: 'middle' }}/>
+                                FULL PAGE <IconArrowRight size={16} style={{ verticalAlign: 'middle' }} />
                             </Anchor></Group>
                     </Container>
                 </GradientBackground>
             )}
             {/* Render error for My Projects if applicable and user is logged in */}
-            {isAuthenticated && initialCheckComplete && myProjectsError && (
-                <Container size="lg" py="xl" mt="xl" mb="xl">
+            {isAuthenticated && initialCheckComplete && myProjectsError && !isUnreachableMessage(myProjectsError) && (
+                <Container py="xl" mt="xl" mb="xl">
                     <Alert color="red" title="Error Loading Your Projects" icon={<IconAlertCircle />}>{myProjectsError}</Alert>
                 </Container>
             )}
 
             {/* What is TeamUp? Section */}
             <GradientBackground gradient="">
-                <Box bg={theme.colors.gray[1]} py={110}>
-                    <Container size="lg">
+                <Box bg={theme.colors.gray[1]} py={64}>
+                    <Container>
                         <Stack align="center" gap="lg">
-                            <Title order={2} ta="center" fw={400} className={classes.sectionTitle}>What is TeamUp?</Title>
+                            <Title order={2} ta="center" className={classes.sectionTitle}>What is TeamUp?</Title>
                             <Text ta="center" size="lg" lh={1.6} maw={700}>
                                 TeamUp helps students and creators find the perfect teammates and bring ideas to life.
                                 Whether you're starting your own project or joining someone else's — you're in the right place.
                             </Text>
-                            <Image src="/TeamUpLogo.svg" h={80} w="285" mt="lg" />
+                            <Image src="/TeamUpLogo.svg" alt="TeamUp" h={80} w="285" mt="lg" />
                         </Stack>
                     </Container>
                 </Box>
@@ -337,19 +341,16 @@ export default function LandingPage() {
                 rgba(255, 255, 255, 1) 100%)"
                 py={80}
             >
-                <Container size="lg">
-                    <Stack align="center" gap="xl" py="140px">
-                        <Title order={2} ta="center" fw={500} className={classes.sectionTitle}>
+                <Container>
+                    <Stack align="center" gap="xl" py={64}>
+                        <Title order={2} ta="center" className={classes.sectionTitle}>
                             Have an idea? Post your first project now
                         </Title>
                         <Button
                             variant="filled"
-                            color={theme.colors.mainBlue[6]}
                             size="md"
-                            radius="md"
                             mt="md"
-                            onClick={() => navigate(createProjectTarget)} // Use conditional target
-                        >
+                            onClick={() => navigate(createProjectTarget)}>
                             Create Project
                         </Button>
                     </Stack>

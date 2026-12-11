@@ -1,3 +1,6 @@
+import { ApiErrorState } from '@components/shared/ApiErrorState/ApiErrorState';
+import { useDocumentTitle } from '../../../hooks/useDocumentTitle';
+import { getErrorMessage } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import {
     Avatar, Badge, Box, Button, Container, Group, Paper, SimpleGrid, Stack, Text, Title,
@@ -27,6 +30,7 @@ export default function ProjectPage() {
     const [isBookmarking, setIsBookmarking] = useState(false);
     const [isBookmarked, setIsBookmarked] = useState(false); // Track bookmark status
 
+    useDocumentTitle(projectData?.title ?? (error ? 'Project' : undefined));
     const lgPadding = theme.spacing.lg;
 
     // --- Fetch Project Data ---
@@ -36,14 +40,12 @@ export default function ProjectPage() {
             setIsLoading(false);
             return;
         }
-        console.log(`[ProjectPage] Fetching project data for ID: ${projectId}`);
         setIsLoading(true); setError(null);
         try {
             const data = await apiClient<ProjectDto>(`/projects/${projectId}`);
             setProjectData(data);
-        } catch (err: any) {
-            console.error('[ProjectPage] Error fetching project data:', err);
-            setError(err.data?.message || err.message || 'Failed to load project details.');
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, 'Failed to load project details.'));
         } finally {
             setIsLoading(false);
         }
@@ -55,15 +57,12 @@ export default function ProjectPage() {
             setIsBookmarked(false); // Ensure it's false if not logged in or check not complete
             return;
         }
-        console.log(`[ProjectPage] Fetching initial bookmark status for project: ${projectId}`);
         try {
             const bookmarks = await apiClient<BookmarkDto[]>('/users/me/bookmarks');
             const bookmarked = bookmarks.some(b => b.projectId === projectId);
             setIsBookmarked(bookmarked);
-            console.log(`[ProjectPage] Project ${projectId} is initially bookmarked: ${bookmarked}`);
-        } catch (err: any) {
+        } catch (err: unknown) {
             // Don't block page load for bookmark status error, just log it
-            console.error('[ProjectPage] Error fetching initial bookmark status:', err);
             setIsBookmarked(false); // Assume not bookmarked on error
         }
     }, [projectId, isAuthenticated, initialCheckComplete]);
@@ -87,7 +86,6 @@ export default function ProjectPage() {
             return;
         }
         setIsApplying(true); setError(null);
-        console.log(`[ProjectPage] Applying to project: ${projectId}`);
         try {
             // Use empty object {} for body as CreateApplicationDto is optional/empty
             await apiClient<ApplicationDto>(`/applications/apply/${projectId}`, {
@@ -95,9 +93,8 @@ export default function ProjectPage() {
                 body: {}
             });
             navigate('/submitted', { state: { action: 'Applied' } });
-        } catch (err: any) {
-            console.error('[ProjectPage] Error applying to project:', err);
-            setError(err.data?.message || err.message || 'Failed to submit application.');
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, 'Failed to submit application.'));
             setIsApplying(false);
         }
         // No finally block needed for setIsApplying(false) here because we navigate away on success
@@ -111,7 +108,6 @@ export default function ProjectPage() {
         }
         setIsBookmarking(true); setError(null);
         const currentBookmarkStatus = isBookmarked; // Store current status before API call
-        console.log(`[ProjectPage] Toggling bookmark for project: ${projectId}. Currently bookmarked: ${currentBookmarkStatus}`);
         try {
             if (currentBookmarkStatus) {
                 // --- Unbookmark ---
@@ -119,19 +115,16 @@ export default function ProjectPage() {
                     method: 'DELETE',
                 });
                 setIsBookmarked(false);
-                console.log('[ProjectPage] Bookmark removed.');
             } else {
                 // --- Bookmark ---
                 await apiClient<BookmarkDto>(`/users/me/bookmarks/project/${projectId}`, {
                     method: 'POST',
                 });
                 setIsBookmarked(true);
-                console.log('[ProjectPage] Bookmark added.');
             }
-        } catch (err: any) {
-            console.error('[ProjectPage] Error toggling bookmark:', err);
+        } catch (err: unknown) {
             // Handle potential errors (e.g., 404 on delete if already removed)
-            setError(err.data?.message || err.message || 'Failed to update bookmark.');
+            setError(getErrorMessage(err, 'Failed to update bookmark.'));
             // Optionally revert optimistic UI update: setIsBookmarked(currentBookmarkStatus);
         } finally {
             setIsBookmarking(false);
@@ -144,10 +137,10 @@ export default function ProjectPage() {
         return ( <Center style={{ height: '80vh' }}> <Loader color="mainBlue.6" /> </Center> );
     }
     if (error && !projectData) { // Only show full page error if project data failed to load initially
-        return ( <Container style={{ paddingTop: '5vh' }}> <Alert icon={<IconAlertCircle size="1rem" />} title="Error" color="red" radius="md"> {error} </Alert> </Container> );
+        return ( <Container style={{ paddingTop: '5vh' }}> <ApiErrorState message={error} onRetry={fetchProject} /> </Container> );
     }
     if (!projectData) {
-        return ( <Container style={{ paddingTop: '5vh' }}> <Alert icon={<IconAlertCircle size="1rem" />} title="Not Found" color="orange" radius="md"> Project details could not be loaded or the project does not exist. </Alert> </Container> );
+        return ( <Container style={{ paddingTop: '5vh' }}> <Alert icon={<IconAlertCircle size="1rem" />} title="Not Found" color="orange"> Project details could not be loaded or the project does not exist. </Alert> </Container> );
     }
 
     // --- Prepare data for rendering ---
@@ -159,27 +152,27 @@ export default function ProjectPage() {
 
     // --- Render Logic ---
     return (
-        <GradientBackground gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
+        <GradientBackground gutter gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
                 rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
-            <Box p="clamp(12px, 3vw, 32px)">
-                <Container size="md" py="xl" px="clamp(16px, 4vw, 32px)" bg="rgba(217, 217, 217, 0.40)" style={{ borderRadius: theme.radius.md }} >
+            <Box py="clamp(12px, 3vw, 32px)">
+                <Container py="xl" px="clamp(16px, 4vw, 32px)" bg="rgba(217, 217, 217, 0.40)" style={{ borderRadius: theme.radius.md }}>
                     {/* Display API error for actions (e.g., apply/bookmark failure) */}
                     {error && ( <Alert icon={<IconAlertCircle size="1rem" />} title="Action Error" color="red" withCloseButton onClose={() => setError(null)} mb="lg"> {error} </Alert> )}
 
                     {/* Project Header */}
                     <Group justify="flex-start" gap="xl" align="center" mb="xl">
-                        <Title order={1} c="black" fw={500}> {title} </Title>
+                        <Title order={1} c="black"> {title} </Title>
                         <Group gap="lg">
-                            {tags.map((tag) => ( <Badge key={tag} color="mainBlue.6" c="black" fw={500} variant="filled" size="lg" radius="sm"> {tag} </Badge> ))}
+                            {tags.map((tag) => ( <Badge key={tag} color="mainBlue.6" c="black" variant="filled"> {tag} </Badge> ))}
                         </Group>
                     </Group>
 
                     {/* Content Sections */}
                     <Stack gap="lg">
                         {/* Project Owner Section */}
-                        <Paper shadow="sm" radius="md">
+                        <Paper shadow="sm">
                             <Group pt={lgPadding} pb={lgPadding} pr={lgPadding} pl="9%">
-                                <Avatar src={owner.avatarUrl || undefined} radius="xl" size="lg" color="gray" />
+                                <Avatar alt="" src={owner.avatarUrl || undefined} size={56} color="gray" />
                                 <Stack gap={0}>
                                     <Text size="sm" c="dimmed">Project Owner</Text>
                                     <Text fw={500}>{ownerName}</Text> {/* Updated name format */}
@@ -195,7 +188,7 @@ export default function ProjectPage() {
                                 <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="sm">
                                     {members.map((member) => (
                                         <Stack key={member.id} align="left" ta="left" gap="xs">
-                                            <Avatar src={member.user.avatarUrl || undefined} radius="xl" size="lg" color="gray" />
+                                            <Avatar alt="" src={member.user.avatarUrl || undefined} size={56} color="gray" />
                                             <Text
                                                 fw={500} 
                                                 mt="xs" 
@@ -228,31 +221,23 @@ export default function ProjectPage() {
                                 <Text size="sm" c="dimmed">No specific skills listed.</Text>
                             ) : (
                                 <Group gap="sm">
-                                    {requiredSkills.map((skill) => ( <Badge key={skill} color="mainBlue.6" c="black" fw={400} variant="filled" size="lg" radius="xl"> {skill} </Badge> ))}
+                                    {requiredSkills.map((skill) => ( <Badge key={skill} color="mainBlue.6" c="black" variant="filled"> {skill} </Badge> ))}
                                 </Group>
                             )}
                             <Group justify="flex-end" mt="md">
                                 <Button
-                                    variant="outline"
-                                    radius="xl"
-                                    color="mainBlue.6"
-                                    fw={400}
+                                    variant="default"
                                     onClick={handleBookmarkClick}
                                     loading={isBookmarking}
-                                    disabled={!isAuthenticated || isBookmarking} // Disable if not logged in or action in progress
-                                    leftSection={isBookmarked ? <IconBookmarkFilled size={16} /> : <IconBookmark size={16} />}
-                                >
+                                    disabled={!isAuthenticated || isBookmarking}
+                                    leftSection={isBookmarked ? <IconBookmarkFilled size={16} /> : <IconBookmark size={16} />}>
                                     {isBookmarked ? 'Bookmarked' : 'Bookmark'}
                                 </Button>
                                 <Button
-                                    color="mainBlue.6"
                                     variant="filled"
-                                    radius="xl"
-                                    fw={400}
                                     onClick={handleApplyClick}
                                     loading={isApplying}
-                                    disabled={!isAuthenticated || isOwner || isMember || isApplying} // Disable if not logged in, owner, member, or applying
-                                >
+                                    disabled={!isAuthenticated || isOwner || isMember || isApplying}>
                                     Apply
                                 </Button>
                             </Group>

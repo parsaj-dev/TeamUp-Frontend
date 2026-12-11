@@ -1,3 +1,4 @@
+import { asErrorLike } from '@utils/apiClient';
 // src/components/pages/auth/ConfirmSignUpPage/ConfirmSignUpPage.tsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -33,7 +34,6 @@ export default function ConfirmSignUpPage() {
 
     useEffect(() => {
         if (!username) {
-            console.error("[ConfirmSignUpPage] Username not found in location state. Redirecting to sign up.");
             navigate('/signup', { replace: true, state: { error: 'Verification requires a username.' } });
         }
     }, [username, navigate]);
@@ -64,13 +64,11 @@ export default function ConfirmSignUpPage() {
         setResendMessage('');
 
         try {
-            console.log('[ConfirmSignUpPage] Attempting Cognito confirmSignUp for:', username);
             await confirmSignUp({
                 username: username,
                 confirmationCode: code,
             });
 
-            console.log('[ConfirmSignUpPage] Account confirmed successfully!');
             // --- CHANGE: Navigate to LOGIN page, passing state to indicate next step ---
             navigate('/login', {
                 replace: true, // Replace history entry
@@ -85,9 +83,8 @@ export default function ConfirmSignUpPage() {
             });
             // --- END CHANGE ---
 
-        } catch (error: any) {
-            console.error('[ConfirmSignUpPage] Cognito Confirmation failed:', error);
-            let apiErrorMessage = 'Confirmation failed. Please check the code and try again.';
+        } catch (errorRaw: unknown) { const error = asErrorLike(errorRaw);
+            let apiErrorMessage: string;
             if (error.name === 'CodeMismatchException') { apiErrorMessage = 'Invalid verification code.'; }
             else if (error.name === 'ExpiredCodeException') { apiErrorMessage = 'Verification code has expired. Please request a new one.'; }
             else if (error.name === 'UserNotFoundException') { apiErrorMessage = 'User not found. Please sign up again.'; }
@@ -103,11 +100,9 @@ export default function ConfirmSignUpPage() {
         if (isResending || !username) return;
         setIsResending(true); setResendMessage(''); setErrors(prev => ({ ...prev, apiError: null }));
         try {
-            console.log('[ConfirmSignUpPage] Attempting Cognito resendSignUpCode for:', username);
             await resendSignUpCode({ username: username });
             setResendMessage('Verification code resent successfully. Check your email.');
-        } catch (error: any) {
-            console.error('[ConfirmSignUpPage] Cognito Resend code failed:', error);
+        } catch (errorRaw: unknown) { const error = asErrorLike(errorRaw);
             setResendMessage(`Failed to resend code: ${error.message || 'Please try again later.'}`);
         } finally { setIsResending(false); }
     };
@@ -118,30 +113,30 @@ export default function ConfirmSignUpPage() {
         width: 145, height: 145, borderRadius: '50%',
         backgroundColor: theme.colors.mainBlue?.[6] || theme.primaryColor,
         display: 'flex', justifyContent: 'center', alignItems: 'center',
-        border: `10px solid ${theme.colors.gray?.[3] || '#d9d9d9'}`,
+        border: `10px solid ${theme.colors.gray?.[3]}`,
         marginBottom: theme.spacing.xl,
     };
-    const emailIconStyle = { size: 80, color: theme.colors.gray?.[3] || "#d9d9d9", strokeWidth: 2.5 };
+    const emailIconStyle = { size: 80, color: theme.colors.gray?.[3], strokeWidth: 2.5 };
 
     return (
         <GradientBackground className={styles.container} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
                 rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
             <Stack align="center" justify="center" style={{ minHeight: '100vh', padding: '20px' }}>
                 <Box style={emailIconContainerStyle}> <IconMail {...emailIconStyle} /> </Box>
-                <Title order={2} size="clamp(1.5rem, 6vw, 32px)" fw={400} c="mainBlue.6" ta="center"> Verify Email Address </Title>
-                <Text size="15px" lh={1.5} ta="center" maw={450} mb="lg">
+                <Title order={2} c="mainBlue.6" ta="center"> Verify Email Address </Title>
+                <Text size="md" lh={1.5} ta="center" maw={450} mb="lg">
                     We sent a verification code to{' '} <Text span fw={500}>{username || 'your email'}</Text>.{' '}
                     Please enter the 6-digit code below. <br />
                     <Anchor component="button" type="button" onClick={handleChangeEmail} size="sm"> Click here </Anchor>
                     {' '}if this is not the correct email address.
                 </Text>
-                <PinInput type="number" length={6} size={isNarrow ? 'sm' : 'lg'} value={code} onChange={handleCodeChange} error={!!errors.code || !!errors.apiError} autoFocus aria-label="Verification Code" />
+                <PinInput type="number" length={6} size={isNarrow ? 'sm' : 'lg'} value={code} onChange={handleCodeChange} error={!!errors.code || !!errors.apiError} aria-label="Verification Code" />
                 {errors.code && <Text c="red" size="sm" ta="center" mt="xs">{errors.code}</Text>}
                 {errors.apiError && <Text c="red" size="sm" ta="center" mt="xs">{errors.apiError}</Text>}
                 {resendMessage && <Text c={resendMessage.startsWith('Failed') ? 'red' : 'green'} size="sm" ta="center" mt="xs">{resendMessage}</Text>}
                 <Group mt="xl" gap="xl">
-                    <RoundedButton color="mainBlue.6" textColor="black" variant="outline" size="md" fw="400" w="175px" borderWidth="2" onClick={handleResend} loading={isResending} disabled={isResending || isSubmitting} > Resend Code </RoundedButton>
-                    <RoundedButton color="mainBlue.6" textColor="white" variant="filled" size="md" fw="500" w="175px" borderWidth="2" onClick={handleConfirm} loading={isSubmitting} disabled={isSubmitting || isResending || code.length !== 6} > Confirm Account </RoundedButton>
+                    <RoundedButton variant="default" size="md" onClick={handleResend} loading={isResending} disabled={isResending || isSubmitting}> Resend Code </RoundedButton>
+                    <RoundedButton variant="filled" size="md" onClick={handleConfirm} loading={isSubmitting} disabled={isSubmitting || isResending || code.length !== 6}> Confirm Account </RoundedButton>
                 </Group>
             </Stack>
         </GradientBackground>

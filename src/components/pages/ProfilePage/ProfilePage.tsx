@@ -1,3 +1,5 @@
+import { ApiErrorState } from '@components/shared/ApiErrorState/ApiErrorState';
+import { getErrorMessage, asErrorLike } from '@utils/apiClient';
 import React, {useCallback, useEffect, useState} from 'react';
 import {useParams} from 'react-router-dom';
 import {
@@ -66,19 +68,24 @@ function SectionCard({
                      }: SectionCardProps) {
     const displayShowAll = showAllLink && onShowAll && totalItemCount !== undefined && itemCount !== undefined && totalItemCount > itemCount;
     return (
-        <Paper withBorder radius="md" p="lg" shadow="sm">
+        <Paper withBorder p="lg" shadow="sm">
             <Stack gap="md">
                 <Group justify="space-between">
-                    <Title order={3} fw={500}>{title}</Title>
+                    <Title order={3}>{title}</Title>
                     {/* Only show edit icon if it's own profile and onEdit is provided */}
-                    {isOwnProfile && onEdit && (<ActionIcon variant="filled" color="gray" onClick={onEdit}><IconPencil
-                        size={18}/></ActionIcon>)}
+                    {isOwnProfile && onEdit && (<ActionIcon variant="filled" color="gray" onClick={onEdit} aria-label={`Edit ${title.toLowerCase()}`}><IconPencil
+                        size={16}/></ActionIcon>)}
                 </Group>
                 <Divider color="black"/>
                 {children}
                 {displayShowAll && (
-                    <Button variant="transparent" color="dark" rightSection={<IconArrowRight size={16}/>} p={0}
-                            style={{alignSelf: 'flex-end'}} styles={{label: {fontWeight: 400}}}
+                    <Button
+                            variant="subtle"
+                            color="dark"
+                            rightSection={<IconArrowRight size={16}/>}
+                            p={0}
+                            style={{alignSelf: 'flex-end'}}
+                            styles={{label: {fontWeight: 400}}}
                             onClick={onShowAll}> Show All </Button>)}
             </Stack>
         </Paper>
@@ -175,19 +182,16 @@ export default function ProfilePage() {
         try {
             let data: UserDto;
             if (isOwn && isAuthenticated) {
-                console.log(`[ProfilePage] Fetching own profile (/users/me)`);
                 data = await apiClient<UserDto>('/users/me');
             } else {
-                console.log(`[ProfilePage] Fetching profile for user ID: ${profileUserId}`);
                 data = await apiClient<UserDto>(`/users/${profileUserId}`);
             }
             setProfileUserData(data);
-        } catch (err: any) {
-            console.error(`[ProfilePage] Error fetching profile data for ${profileUserId}:`, err);
+        } catch (errRaw: unknown) { const err = asErrorLike(errRaw);
             if (err.status === 404) {
                 setError("Profile not found.");
             } else {
-                setError(err.data?.message || err.message || 'Failed to load profile data.');
+                setError(getErrorMessage(err, 'Failed to load profile data.'));
             }
             setProfileUserData(null); // Clear data on error
         } finally {
@@ -262,8 +266,8 @@ export default function ProfilePage() {
             await apiClient<UserDto>('/profiles/me', {method: 'PATCH', body: profileEditData as UpdateProfilePayload});
             closeProfileEdit();
             fetchData(false);
-        } catch (err: any) {
-            setProfileModalError(err.data?.message || err.message || 'Failed to save profile information.');
+        } catch (err: unknown) {
+            setProfileModalError(getErrorMessage(err, 'Failed to save profile information.'));
         } finally {
             setIsSavingProfile(false);
         }
@@ -275,8 +279,8 @@ export default function ProfilePage() {
             await apiClient<UserDto>('/profiles/me', {method: 'PATCH', body: {skills: skillsEditData}});
             closeSkillsEdit();
             fetchData(false);
-        } catch (err: any) {
-            setSkillsModalError(err.data?.message || err.message || 'Failed to save skills.');
+        } catch (err: unknown) {
+            setSkillsModalError(getErrorMessage(err, 'Failed to save skills.'));
         } finally {
             setIsSavingSkills(false);
         }
@@ -288,8 +292,8 @@ export default function ProfilePage() {
             await apiClient<UserDto>('/profiles/me', {method: 'PATCH', body: {interests: interestsEditData}});
             closeInterestsEdit();
             fetchData(false);
-        } catch (err: any) {
-            setInterestsModalError(err.data?.message || err.message || 'Failed to save interests.');
+        } catch (err: unknown) {
+            setInterestsModalError(getErrorMessage(err, 'Failed to save interests.'));
         } finally {
             setIsSavingInterests(false);
         }
@@ -319,8 +323,8 @@ export default function ProfilePage() {
             }
             closeExperienceEdit();
             fetchData(false);
-        } catch (err: any) {
-            setExperienceModalError(err.data?.message || err.message || 'Failed to save experience.');
+        } catch (err: unknown) {
+            setExperienceModalError(getErrorMessage(err, 'Failed to save experience.'));
         } finally {
             setIsSavingExperience(false);
         }
@@ -331,8 +335,8 @@ export default function ProfilePage() {
         try {
             await apiClient<void>(`/profiles/me/work-experiences/${experienceId}`, {method: 'DELETE'});
             fetchData(false);
-        } catch (err: any) {
-            setExperienceModalError(err.data?.message || err.message || 'Failed to delete experience.');
+        } catch (err: unknown) {
+            setExperienceModalError(getErrorMessage(err, 'Failed to delete experience.'));
         } finally {
             setIsSavingExperience(false);
         }
@@ -354,8 +358,8 @@ export default function ProfilePage() {
             await apiClient<PortfolioProjectDto>('/profiles/me/portfolio-projects', {method: 'POST', body: payload});
             closePortfolioProjectAdd();
             fetchData(false);
-        } catch (err: any) {
-            setPortfolioAddModalError(err.data?.message || err.message || 'Failed to add portfolio project.');
+        } catch (err: unknown) {
+            setPortfolioAddModalError(getErrorMessage(err, 'Failed to add portfolio project.'));
         } finally {
             setIsSavingNewPortfolioProject(false);
         }
@@ -381,8 +385,8 @@ export default function ProfilePage() {
             });
             closePortfolioProjectEdit();
             fetchData(false);
-        } catch (err: any) {
-            setPortfolioEditModalError(err.data?.message || err.message || 'Failed to update portfolio project.');
+        } catch (err: unknown) {
+            setPortfolioEditModalError(getErrorMessage(err, 'Failed to update portfolio project.'));
         } finally {
             setIsSavingEditedPortfolioProject(false);
         }
@@ -396,8 +400,8 @@ export default function ProfilePage() {
             if (editingPortfolioProject?.id === projectId) {
                 closePortfolioProjectEdit();
             }
-        } catch (err: any) {
-            setPortfolioEditModalError(err.data?.message || err.message || 'Failed to delete portfolio project.');
+        } catch (err: unknown) {
+            setPortfolioEditModalError(getErrorMessage(err, 'Failed to delete portfolio project.'));
         } finally {
             setIsSavingEditedPortfolioProject(false);
         }
@@ -432,14 +436,13 @@ export default function ProfilePage() {
         return (<Center style={{height: '80vh'}}> <Loader color="mainBlue.6"/> </Center>);
     }
     if (error && !profileUserData) {
-        return (<Container style={{paddingTop: '5vh'}}> <Alert icon={<IconAlertCircle size="1rem"/>}
-                                                               title="Error Loading Profile" color="red"
-                                                               radius="md"> {error} <Button
-            onClick={() => fetchData(true)} mt="sm">Retry</Button> </Alert> </Container>);
+        return (<Container style={{paddingTop: '5vh'}}> <ApiErrorState message={error} onRetry={() => fetchData(true)} /> </Container>);
     }
     if (!profileUserData || !profileUserData.profile) {
-        return (<Container style={{paddingTop: '5vh'}}> <Alert icon={<IconAlertCircle size="1rem"/>}
-                                                               title="Profile Not Found" color="orange" radius="md"> The
+        return (<Container style={{paddingTop: '5vh'}}> <Alert
+                                                               icon={<IconAlertCircle size="1rem"/>}
+                                                               title="Profile Not Found"
+                                                               color="orange"> The
             requested user profile could not be loaded or does not exist. </Alert> </Container>);
     }
 
@@ -461,16 +464,22 @@ export default function ProfilePage() {
     // --- Render Main Content ---
     return (
         <GradientBackground
+            gutter
             gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%, rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
-            <Container mx="var(--page-gutter)" size="100%" style={{borderRadius: theme.radius.md}} p="xl">
+            <Container style={{borderRadius: theme.radius.md}} py="xl">
                 {/* General Page Error */}
                 {error && !profileEditOpened && !skillsEditOpened && !interestsEditOpened && !experienceEditOpened && !portfolioProjectAddOpened && !portfolioProjectEditOpened && (
-                    <Alert icon={<IconAlertCircle size="1rem"/>} title="Operation Error" color="red" radius="md"
-                           withCloseButton onClose={() => setError(null)} mb="lg"> {error} </Alert>
+                    <Alert
+                           icon={<IconAlertCircle size="1rem"/>}
+                           title="Operation Error"
+                           color="red"
+                           withCloseButton
+                           onClose={() => setError(null)}
+                           mb="lg"> {error} </Alert>
                 )}
                 <Stack gap="lg">
                     {/* Profile Header Card */}
-                    <Paper withBorder radius="md" p={0} shadow="sm" style={{overflow: 'visible'}}>
+                    <Paper withBorder p={0} shadow="sm" style={{overflow: 'visible'}}>
                         <Box h={150} bg={bannerUrl ? undefined : theme.colors.gray[2]} style={{
                             borderTopLeftRadius: theme.radius.md,
                             borderTopRightRadius: theme.radius.md,
@@ -483,8 +492,12 @@ export default function ProfilePage() {
                                 <Group justify="center" align="center" style={{height: '100%'}}><IconPhoto size="3rem"
                                                                                                            color={theme.colors.gray[5]}/></Group>}
                         </Box>
-                        <Box px="xl" pb="xl" pt={60} style={{position: 'relative'}}>
-                            <Avatar src={avatarUrl || undefined} size={120} radius="50%" color="gray.3" style={{
+                        <Box px="xl" pb="xl" pt={64} style={{position: 'relative'}}>
+                            <Avatar alt=""
+                                src={avatarUrl || undefined}
+                                size={96}
+                                color="gray.3"
+                                style={{
                                 position: 'absolute',
                                 top: -60,
                                 left: theme.spacing.xl,
@@ -496,21 +509,23 @@ export default function ProfilePage() {
                             <Group justify="space-between" align="flex-start" mt="md">
                                 <Stack gap="xs" style={{flexGrow: 1}}>
                                     <Group justify='space-between' wrap="nowrap">
-                                        <Title order={2} fw={500}>{displayName || 'User Name'}</Title>
+                                        <Title order={2}>{displayName || 'User Name'}</Title>
                                         {/* Only show edit icon if it's own profile */}
-                                        {isOwnProfile && <ActionIcon variant="subtle" color="gray"
+                                        {isOwnProfile && <ActionIcon variant="subtle" color="gray" aria-label="Edit profile"
                                                                      onClick={handleOpenProfileEdit}><IconPencil
-                                            size={18}/></ActionIcon>}
+                                            size={16}/></ActionIcon>}
                                     </Group>
                                     <Group gap="sm">
-                                        {status && <Badge color="mainBlue.6" variant="filled" radius="xl"
-                                                          size="sm">{status}</Badge>}
+                                        {status && <Badge
+                                                          color="mainBlue.6"
+                                                          variant="filled">{status}</Badge>}
                                         {institution && <Text size="sm" c="dimmed">{institution}</Text>}
                                     </Group>
                                     {bio && <Text size="sm" c="dimmed" mt="xs" maw={500}>{bio}</Text>}
                                 </Stack>
                                 {/* Only show message button if NOT own profile */}
-                                {!isOwnProfile && <Button color="mainBlue.6" radius="xl" mt={5} fw={400}
+                                {!isOwnProfile && <Button
+                                                          mt={4}
                                                           style={{flexShrink: 0}}> Message </Button>}
                             </Group>
                         </Box>
@@ -523,8 +538,8 @@ export default function ProfilePage() {
                         <Stack gap="md">
                             {skills.length === 0 && <Text size="sm" c="dimmed">No skills added yet.</Text>}
                             {skills.slice(0, initialItemsToShow).map((skill, index) => (
-                                <Stack key={skill.id} gap="xs"> <Title order={5}
-                                                                       fw={500}>{skill.name}</Title> {skill.description &&
+                                <Stack key={skill.id} gap="xs"> <Title
+                                                                       order={5}>{skill.name}</Title> {skill.description &&
                                     <Text size="sm"
                                           c="black">{skill.description}</Text>} {index < initialItemsToShow - 1 && index < skills.length - 1 &&
                                     <Divider color="black" mt="xs"/>} </Stack>))}
@@ -538,8 +553,8 @@ export default function ProfilePage() {
                         <Stack gap="md">
                             {interests.length === 0 && <Text size="sm" c="dimmed">No interests added yet.</Text>}
                             {interests.slice(0, initialItemsToShow).map((interest, index) => (
-                                <Stack key={interest.id} gap="xs"> <Title order={5}
-                                                                          fw={500}>{interest.name}</Title> {interest.description &&
+                                <Stack key={interest.id} gap="xs"> <Title
+                                                                          order={5}>{interest.name}</Title> {interest.description &&
                                     <Text size="sm"
                                           c="black">{interest.description}</Text>} {index < initialItemsToShow - 1 && index < interests.length - 1 &&
                                     <Divider color="black" mt="xs"/>} </Stack>))}
@@ -560,16 +575,16 @@ export default function ProfilePage() {
                                         {/* Only show edit/delete icons if own profile */}
                                         {isOwnProfile && (
                                             <Group gap="xs">
-                                                <ActionIcon size="xs" variant="subtle"
+                                                <ActionIcon size="xs" variant="subtle" aria-label="Edit experience"
                                                             onClick={() => handleOpenExperienceEdit(exp)}><IconPencil
-                                                    size={14}/></ActionIcon>
-                                                <ActionIcon size="xs" variant="subtle" color="red"
+                                                    size={16}/></ActionIcon>
+                                                <ActionIcon size="xs" variant="subtle" color="red" aria-label="Delete experience"
                                                             onClick={() => handleExperienceDelete(exp.id)}><IconX
-                                                    size={14}/></ActionIcon>
+                                                    size={16}/></ActionIcon>
                                             </Group>
                                         )}
                                     </Group>
-                                    <Title order={5} fw={500}>{exp.workName}</Title>
+                                    <Title order={5}>{exp.workName}</Title>
                                     <Text size="sm" c="black">{exp.description}</Text>
                                     {index < initialItemsToShow - 1 && index < workExperiences.length - 1 &&
                                         <Divider color="black" mt="xs"/>}
@@ -581,29 +596,35 @@ export default function ProfilePage() {
             </Container>
 
             {/* --- Portfolio Projects Section --- */}
-            <Container mx="var(--page-gutter)" size="100%" mt="lg" p="xl" pt="0">
-                <Paper radius="md" p="lg" shadow="sm">
+            <Container mt="lg" p="xl" pt={0}>
+                <Paper p="lg" shadow="sm">
                     <Stack gap="lg">
-                        <Title order={3} fw={500}>Portfolio Projects</Title>
+                        <Title order={3}>Portfolio Projects</Title>
                         {portfolioProjects.length === 0 &&
                             <Text size="sm" c="dimmed">No portfolio projects added yet.</Text>}
                         {portfolioProjects.map((project) => (
-                            <Paper key={project.id} withBorder radius="md" p="lg" shadow="xs"
+                            <Paper
+                                   key={project.id}
+                                   withBorder
+                                   p="lg"
+                                   shadow="sm"
                                    style={{position: 'relative'}}>
                                 {/* Only show edit icon if own profile */}
-                                {isOwnProfile && <ActionIcon variant="subtle" color="gray" style={{
+                                {isOwnProfile && <ActionIcon variant="subtle" color="gray" aria-label="Edit section" style={{
                                     position: 'absolute',
                                     top: theme.spacing.sm,
                                     right: theme.spacing.sm,
                                     zIndex: 1
-                                }} onClick={() => handleOpenPortfolioProjectEdit(project)}> <IconPencil size={18}/>
+                                }} onClick={() => handleOpenPortfolioProjectEdit(project)}> <IconPencil size={16} />
                                 </ActionIcon>}
                                 <Flex direction={{base: 'column', sm: 'row'}} align="flex-start" gap="xl">
                                     <Stack gap="md" style={{flex: 1}}>
-                                        <Title order={4} fw={500}>{project.title}</Title>
+                                        <Title order={4}>{project.title}</Title>
                                         <Group gap="xs"> {project.tags?.map(tag => (
-                                            <Badge key={tag} color="mainBlue.6" variant="light" radius="sm"
-                                                   size="sm">{tag}</Badge>))} </Group>
+                                            <Badge
+                                                   key={tag}
+                                                   color="mainBlue.6"
+                                                   variant="light">{tag}</Badge>))} </Group>
                                         <Text size="sm" c="black" lineClamp={3}>{project.description}</Text>
                                     </Stack>
                                     <Box w={200} miw={150}>
@@ -626,7 +647,10 @@ export default function ProfilePage() {
                                 {/* Only show delete button if own profile */}
                                 {isOwnProfile && (
                                     <Group justify="flex-end" mt="md">
-                                        <Button size="xs" variant="light" color="red"
+                                        <Button
+                                                size="sm"
+                                                variant="default"
+                                                color="red"
                                                 onClick={() => handlePortfolioProjectDelete(project.id)}
                                                 leftSection={<IconX size={14}/>}>Delete</Button>
                                     </Group>
@@ -635,16 +659,21 @@ export default function ProfilePage() {
                         ))}
                         {/* Only show add button if own profile */}
                         {isOwnProfile &&
-                            <Button variant='outline' color='mainBlue.6' onClick={handleOpenPortfolioProjectAdd}
-                                    leftSection={<IconPlus size={16}/>} radius="md"> Add Portfolio Project </Button>}
+                            <Button
+                                    variant="default"
+                                    onClick={handleOpenPortfolioProjectAdd}
+                                    leftSection={<IconPlus size={16}/>}> Add Portfolio Project </Button>}
                     </Stack>
                 </Paper>
             </Container>
 
             {/* --- Modals (Keep unchanged, they are only opened if isOwnProfile is true) --- */}
             {/* Profile Info Edit Modal */}
-            <Modal opened={profileEditOpened} onClose={closeProfileEdit} title="Edit Profile Information" centered
-                   size="md" radius="md">
+            <Modal
+                   opened={profileEditOpened}
+                   onClose={closeProfileEdit}
+                   title="Edit Profile Information"
+                   size="md">
                 <Stack> {profileModalError &&
                     <Alert color="red" title="Save Error" icon={<IconAlertCircle size="1rem"/>} withCloseButton
                            onClose={() => setProfileModalError(null)}>{profileModalError}</Alert>} <TextInput
@@ -657,59 +686,76 @@ export default function ProfilePage() {
                                                                      value={profileEditData.institution || ''}
                                                                      onChange={handleProfileInputChange}/> <Textarea
                     name="bio" label="Bio" value={profileEditData.bio || ''} onChange={handleProfileInputChange}
-                    minRows={3}/> <Group justify="flex-end" mt="md"> <Button color="mainBlue.6" variant="outline"
+                    minRows={3}/> <Group justify="flex-end" mt="md"> <Button
+                                                                             variant="default"
                                                                              onClick={closeProfileEdit}
                                                                              disabled={isSavingProfile}>Cancel</Button>
-                    <Button color="mainBlue.6" onClick={handleProfileInfoSave} loading={isSavingProfile}>Save
+                    <Button onClick={handleProfileInfoSave} loading={isSavingProfile}>Save
                         Changes</Button> </Group> </Stack>
             </Modal>
             {/* Skills Edit Modal */}
-            <Modal opened={skillsEditOpened} onClose={closeSkillsEdit} title="Edit Skills" centered size="lg"
-                   radius="md">
+            <Modal
+                   opened={skillsEditOpened}
+                   onClose={closeSkillsEdit}
+                   title="Edit Skills"
+                   size="lg">
                 <Stack> {skillsModalError &&
                     <Alert color="red" title="Save Error" icon={<IconAlertCircle size="1rem"/>} withCloseButton
                            onClose={() => setSkillsModalError(null)}>{skillsModalError}</Alert>} <TagsInput
                     label="Your Skills" placeholder="Enter skills and press Enter"
                     description="Add relevant skills one by one." data={[]} value={skillsEditData}
                     onChange={setSkillsEditData} clearable/> <Group justify="flex-end" mt="md"> <Button
-                    color="mainBlue.6" variant="outline" onClick={closeSkillsEdit}
+                    variant="default"
+                    onClick={closeSkillsEdit}
                     disabled={isSavingSkills}>Cancel</Button>
                     <Button
-                        color="mainBlue.6" onClick={handleSkillsSave} loading={isSavingSkills}>Save Skills</Button>
+                        onClick={handleSkillsSave}
+                        loading={isSavingSkills}>Save Skills</Button>
                 </Group> </Stack>
             </Modal>
             {/* Skills Show All Modal */}
-            <Modal opened={skillsShowAllOpened} onClose={closeSkillsShowAll} title="All Skills" centered size="lg"
-                   radius="md">
+            <Modal
+                   opened={skillsShowAllOpened}
+                   onClose={closeSkillsShowAll}
+                   title="All Skills"
+                   size="lg">
                 <ScrollArea h={400}> <Stack gap="md"> {(profileUserData?.profile?.skills || []).map((skill, index) => (
-                    <React.Fragment key={skill.id}> <Stack gap="xs"> <Title order={5} fw={500}>{skill.name}</Title>
+                    <React.Fragment key={skill.id}> <Stack gap="xs"> <Title order={5}>{skill.name}</Title>
                         <Text size="sm" c="black">{skill.description || 'No description provided.'}</Text>
                     </Stack> {index < (profileUserData?.profile?.skills?.length || 0) - 1 && <Divider color="black"/>}
                     </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end' mt="md"><Button
                 variant="default" onClick={closeSkillsShowAll}>Close</Button></Group>
             </Modal>
             {/* Interests Edit Modal */}
-            <Modal opened={interestsEditOpened} onClose={closeInterestsEdit} title="Edit Interests" centered size="lg"
-                   radius="md">
+            <Modal
+                   opened={interestsEditOpened}
+                   onClose={closeInterestsEdit}
+                   title="Edit Interests"
+                   size="lg">
                 <Stack> {interestsModalError &&
                     <Alert color="red" title="Save Error" icon={<IconAlertCircle size="1rem"/>} withCloseButton
                            onClose={() => setInterestsModalError(null)}>{interestsModalError}</Alert>} <TagsInput
                     label="Your Interests" placeholder="Enter interests and press Enter"
                     description="Add relevant interests one by one." data={[]} value={interestsEditData}
                     onChange={setInterestsEditData} clearable/> <Group justify="flex-end" mt="md"> <Button
-                    color="mainBlue.6" variant="outline" onClick={closeInterestsEdit}
+                    variant="default"
+                    onClick={closeInterestsEdit}
                     disabled={isSavingInterests}>Cancel</Button>
                     <Button
-                        color="mainBlue.6" onClick={handleInterestsSave} loading={isSavingInterests}>Save
+                        onClick={handleInterestsSave}
+                        loading={isSavingInterests}>Save
                         Interests</Button> </Group> </Stack>
             </Modal>
             {/* Interests Show All Modal */}
-            <Modal opened={interestsShowAllOpened} onClose={closeInterestsShowAll} title="All Interests" centered
-                   size="lg" radius="md">
+            <Modal
+                   opened={interestsShowAllOpened}
+                   onClose={closeInterestsShowAll}
+                   title="All Interests"
+                   size="lg">
                 <ScrollArea h={400}> <Stack
                     gap="md"> {(profileUserData?.profile?.interests || []).map((interest, index) => (
-                    <React.Fragment key={interest.id}> <Stack gap="xs"> <Title order={5}
-                                                                               fw={500}>{interest.name}</Title> <Text
+                    <React.Fragment key={interest.id}> <Stack gap="xs"> <Title
+                                                                               order={5}>{interest.name}</Title> <Text
                         size="sm" c="black">{interest.description || 'No description provided.'}</Text>
                     </Stack> {index < (profileUserData?.profile?.interests?.length || 0) - 1 &&
                         <Divider color="black"/>} </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end'
@@ -717,8 +763,11 @@ export default function ProfilePage() {
                 variant="default" onClick={closeInterestsShowAll}>Close</Button></Group>
             </Modal>
             {/* Experience Edit/Add Modal */}
-            <Modal opened={experienceEditOpened} onClose={closeExperienceEdit} radius="md"
-                   title={isEditingExperience ? "Edit Experience" : "Add Experience"} centered size="lg">
+            <Modal
+                   opened={experienceEditOpened}
+                   onClose={closeExperienceEdit}
+                   title={isEditingExperience ? "Edit Experience" : "Add Experience"}
+                   size="lg">
                 <Stack> {experienceModalError &&
                     <Alert color="red" title="Save Error" icon={<IconAlertCircle size="1rem"/>} withCloseButton
                            onClose={() => setExperienceModalError(null)}>{experienceModalError}</Alert>} <TextInput
@@ -732,22 +781,26 @@ export default function ProfilePage() {
                                                                                                                 value={currentExperience.description || ''}
                                                                                                                 onChange={handleExperienceInputChange}
                                                                                                                 minRows={3}/>
-                    <Group justify="flex-end" mt="md"> <Button color="mainBlue.6" variant="outline"
+                    <Group justify="flex-end" mt="md"> <Button
+                                                               variant="default"
                                                                onClick={closeExperienceEdit}
                                                                disabled={isSavingExperience}>Cancel</Button> <Button
-                        color="mainBlue.6" onClick={handleExperienceSave} loading={isSavingExperience}>Save
+                        onClick={handleExperienceSave}
+                        loading={isSavingExperience}>Save
                         Experience</Button> </Group> </Stack>
             </Modal>
             {/* Experience Show All Modal */}
-            <Modal opened={experienceShowAllOpened} onClose={closeExperienceShowAll} title="All Experience" centered
-                   radius="md"
+            <Modal
+                   opened={experienceShowAllOpened}
+                   onClose={closeExperienceShowAll}
+                   title="All Experience"
                    size="lg">
                 <ScrollArea h={400}> <Stack
                     gap="md"> {(profileUserData?.profile?.workExperiences || []).map((exp, index) => (
                     <React.Fragment key={exp.id}> <Stack gap="xs"> <Group gap="xs"> <IconClock size={16}
                                                                                                color={theme.colors.gray[6]}/>
-                        <Text size="xs" c="black">{exp.dateRange}</Text> </Group> <Title order={5}
-                                                                                         fw={500}>{exp.workName}</Title>
+                        <Text size="xs" c="black">{exp.dateRange}</Text> </Group> <Title
+                                                                                         order={5}>{exp.workName}</Title>
                         <Text size="sm" c="black">{exp.description}</Text>
                     </Stack> {index < (profileUserData?.profile?.workExperiences?.length || 0) - 1 &&
                         <Divider color="black"/>} </React.Fragment>))} </Stack> </ScrollArea> <Group justify='flex-end'
@@ -755,8 +808,11 @@ export default function ProfilePage() {
                 variant="default" onClick={closeExperienceShowAll}>Close</Button></Group>
             </Modal>
             {/* Portfolio Project Modals */}
-            <Modal opened={portfolioProjectEditOpened} onClose={closePortfolioProjectEdit} radius="md"
-                   title={`Edit Portfolio Project: ${editingPortfolioProject?.title || ''}`} centered size="lg">
+            <Modal
+                   opened={portfolioProjectEditOpened}
+                   onClose={closePortfolioProjectEdit}
+                   title={`Edit Portfolio Project: ${editingPortfolioProject?.title || ''}`}
+                   size="lg">
                 {editingPortfolioProject && (<Stack> {portfolioEditModalError &&
                     <Alert color="red" title="Save Error" icon={<IconAlertCircle size="1rem"/>} withCloseButton
                            onClose={() => setPortfolioEditModalError(null)}>{portfolioEditModalError}</Alert>}
@@ -771,7 +827,9 @@ export default function ProfilePage() {
                         label="Tags" placeholder="Enter tags and press Enter" data={[]}
                         value={editingPortfolioProjectData.tags || []}
                         onChange={(value) => setEditingPortfolioProjectData(d => ({...d, tags: value}))} clearable/>
-                    <Box> <Text size="sm" fw={500} mb={4}>Project Image</Text> <Paper withBorder p="lg" radius="md"
+                    <Box> <Text size="sm" fw={500} mb={4}>Project Image</Text> <Paper
+                                                                                      withBorder
+                                                                                      p="lg"
                                                                                       style={{
                                                                                           display: 'flex',
                                                                                           flexDirection: 'column',
@@ -782,14 +840,19 @@ export default function ProfilePage() {
                                                                                       }}> <IconPhoto size="3rem"
                                                                                                      color={theme.colors.gray[5]}/>
                         <Text size="sm" c="dimmed" mt="xs">Image Upload Not Implemented</Text> </Paper> </Box> <Group
-                        justify="flex-end" mt="md"> <Button color="mainBlue.6" variant="outline"
+                        justify="flex-end" mt="md"> <Button
+                                                            variant="default"
                                                             onClick={closePortfolioProjectEdit}
                                                             disabled={isSavingEditedPortfolioProject}>Cancel</Button>
-                        <Button color="mainBlue.6" onClick={handlePortfolioProjectEditSave}
+                        <Button
+                                onClick={handlePortfolioProjectEditSave}
                                 loading={isSavingEditedPortfolioProject}>Save Changes</Button> </Group> </Stack>)}
             </Modal>
-            <Modal opened={portfolioProjectAddOpened} onClose={closePortfolioProjectAdd} title="Add Portfolio Project"
-                   centered size="lg" radius="md">
+            <Modal
+                   opened={portfolioProjectAddOpened}
+                   onClose={closePortfolioProjectAdd}
+                   title="Add Portfolio Project"
+                   size="lg">
                 <Stack> {portfolioAddModalError &&
                     <Alert color="red" title="Save Error" icon={<IconAlertCircle size="1rem"/>} withCloseButton
                            onClose={() => setPortfolioAddModalError(null)}>{portfolioAddModalError}</Alert>} <TextInput
@@ -805,7 +868,9 @@ export default function ProfilePage() {
                                                                                                            ...d,
                                                                                                            tags: value
                                                                                                        }))} clearable/>
-                    <Box> <Text size="sm" fw={500} mb={4}>Project Image</Text> <Paper withBorder p="lg" radius="md"
+                    <Box> <Text size="sm" fw={500} mb={4}>Project Image</Text> <Paper
+                                                                                      withBorder
+                                                                                      p="lg"
                                                                                       style={{
                                                                                           display: 'flex',
                                                                                           flexDirection: 'column',
@@ -816,10 +881,12 @@ export default function ProfilePage() {
                                                                                       }}> <IconPhoto size="3rem"
                                                                                                      color={theme.colors.gray[5]}/>
                         <Text size="sm" c="dimmed" mt="xs">Image Upload Not Implemented</Text> </Paper> </Box> <Group
-                        justify="flex-end" mt="md"> <Button color="mainBlue.6" variant="outline"
+                        justify="flex-end" mt="md"> <Button
+                                                            variant="default"
                                                             onClick={closePortfolioProjectAdd}
                                                             disabled={isSavingNewPortfolioProject}>Cancel</Button>
-                        <Button color="mainBlue.6" onClick={handlePortfolioProjectAddSave}
+                        <Button
+                                onClick={handlePortfolioProjectAddSave}
                                 loading={isSavingNewPortfolioProject}>Add Project</Button> </Group> </Stack>
             </Modal>
 

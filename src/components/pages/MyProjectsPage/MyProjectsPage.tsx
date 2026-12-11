@@ -1,9 +1,10 @@
+import { ApiErrorState } from '@components/shared/ApiErrorState/ApiErrorState';
+import { getErrorMessage } from '@utils/apiClient';
 import { useState, useEffect, useCallback } from 'react';
 import {
     Container, Stack, Title, Text, Group, Button,
-    SimpleGrid, Loader, Alert, Center
+    SimpleGrid, Loader, Center
 } from '@mantine/core';
-import { IconAlertCircle } from '@tabler/icons-react';
 import { useNavigate } from "react-router-dom";
 import { apiClient } from '@utils/apiClient';
 import { ProjectDto } from '../../../types/api';
@@ -28,16 +29,14 @@ export default function MyProjectsPage() {
             setMyProjects([]); // Ensure it's empty if not authenticated
             return;
         }
-        console.log('[MyProjectsPage] Fetching my projects...');
         setIsLoading(true);
         setError(null);
         try {
             // Fetch all projects user is part of (owned or member)
             const data = await apiClient<ProjectDto[]>('/projects/me');
             setMyProjects(data);
-        } catch (err: any) {
-            console.error('[MyProjectsPage] Error fetching my projects:', err);
-            setError(err.data?.message || err.message || 'Failed to load your projects.');
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, 'Failed to load your projects.'));
             setMyProjects([]);
         } finally {
             setIsLoading(false);
@@ -52,9 +51,9 @@ export default function MyProjectsPage() {
     }, [fetchMyProjects, initialCheckComplete]); // Add initialCheckComplete dependency
 
     return (
-        <GradientBackground className={classes.pageWrapper} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
+        <GradientBackground gutter className={classes.pageWrapper} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
                 rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
-            <Container size="lg">
+            <Container>
                 <Stack gap="xl">
                     {/* Header Section */}
                     <Group justify="space-between" className={classes.headerGroup}>
@@ -65,22 +64,20 @@ export default function MyProjectsPage() {
                             </Text>
                         </Stack>
                         <Group>
-                            <Button variant="outline" radius="md" className={classes.draftsButton}>
+                            <Button variant="default" className={classes.draftsButton}>
                                 Drafts
                             </Button>
                             <Button
                                 variant="filled"
-                                radius="md"
                                 className={classes.actionButton}
-                                onClick={() => navigate('/create-project')}
-                            >
+                                onClick={() => navigate('/create-project')}>
                                 Create New Project
                             </Button>
                             {/* Placeholder Menu for future actions */}
                             {/*<Menu shadow="md" width={200}>*/}
                             {/*    <Menu.Target>*/}
-                            {/*        <ActionIcon variant="outline" size="lg" radius="md" className={classes.menuButton}>*/}
-                            {/*            <IconDots size={18} />*/}
+                            {/*        <ActionIcon variant="outline" size="lg" className={classes.menuButton}>*/}
+                            {/*            <IconDots size={16} />*/}
                             {/*        </ActionIcon>*/}
                             {/*    </Menu.Target>*/}
                             {/*    /!*<Menu.Dropdown>*!/*/}
@@ -95,9 +92,7 @@ export default function MyProjectsPage() {
                     {/* Projects Grid Section */}
                     {isLoading && <Center><Loader /></Center>}
                     {!isLoading && error && (
-                        <Alert color="red" title="Error Loading Projects" icon={<IconAlertCircle />}>
-                            {error}
-                        </Alert>
+                        <ApiErrorState message={error} onRetry={fetchMyProjects} />
                     )}
                     {!isLoading && !error && myProjects.length === 0 && (
                         <Center mih={200}>

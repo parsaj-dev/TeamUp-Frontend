@@ -8,7 +8,7 @@ import RoundedButton from "@components/shared/RoundedButton/RoundedButton.tsx";
 import { useNavigate, useLocation } from "react-router-dom";
 import UserTypeToggle from "@components/shared/UserTypeToggle/UserTypeToggle.tsx";
 import { signUp } from 'aws-amplify/auth';
-import { apiClient } from '@utils/apiClient';
+import { apiClient, asErrorLike } from '@utils/apiClient';
 import { useAuth } from '@contexts/AuthContext';
 import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx";
 
@@ -36,7 +36,7 @@ interface UserProfileDto {
     updatedAt: Date; // Or string if dates are serialized
     skills?: { id: string; name: string; description?: string }[];
     interests?: { id: string; name: string; description?: string }[];
-    workExperiences?: any[]; // Define properly if needed
+    workExperiences?: unknown[]; // Define properly if needed
 }
 
 // --- Form Data & Errors ---
@@ -66,20 +66,14 @@ export default function SignUpPage() {
             username?: string;
         } | null;
 
-        console.log("[SignUpPage] useEffect - Location State:", state);
-        console.log("[SignUpPage] useEffect - Auth User:", user);
-        console.log("[SignUpPage] useEffect - Auth Loading:", isAuthLoading);
-        console.log("[SignUpPage] useEffect - Current Step (active):", active);
 
         // Don't run logic until auth state is resolved
         if (isAuthLoading) {
-            console.log("[SignUpPage] useEffect - Auth loading, waiting...");
             return;
         }
 
         // Scenario 1: Coming from Login page for profile completion
         if (state?.postLoginProfileCompletion && state?.username && user && user.username === state.username) {
-            console.log('[SignUpPage] Detected post-login profile completion flow for user:', state.username);
             // Pre-fill email if not already set
             if (!formData.email) {
                 setFormData(prev => ({ ...prev, email: state.username }));
@@ -93,14 +87,12 @@ export default function SignUpPage() {
         }
         // Scenario 2: User is logged in but somehow landed on Step 0
         else if (user && active === 0) {
-            console.warn('[SignUpPage] User is logged in but on Step 0. Moving to Step 1.');
             // Pre-fill email from authenticated user
             setFormData(prev => ({ ...prev, email: user.username }));
             setActive(1);
         }
         // Scenario 3: User is NOT logged in and tries to access Steps 1 or 2
         else if (!user && active > 0) {
-            console.warn('[SignUpPage] User is not logged in but on profile steps. Resetting to Step 0.');
             setActive(0);
             // Clear any potentially stale form data for profile steps
             setFormData(prev => ({
@@ -110,7 +102,7 @@ export default function SignUpPage() {
             }));
         }
 
-    }, [location.state, navigate, active, user, isAuthLoading, formData.email]);
+    }, [location.state, location.pathname, navigate, active, user, isAuthLoading, formData.email]);
 
     // --- Handlers ---
     const handleInputChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -167,7 +159,6 @@ export default function SignUpPage() {
         // Step 0: Call Cognito signUp
         if (active === 0) {
             try {
-                console.log('[SignUpPage] Attempting Cognito Sign Up...');
                 await signUp({
                     username: formData.email!, password: formData.password!,
                     options: {
@@ -181,12 +172,10 @@ export default function SignUpPage() {
                         },
                     }
                 });
-                console.log('[SignUpPage] Cognito Sign Up successful. Redirecting to confirmation...');
                 navigate('/confirm-signup', { state: { username: formData.email } });
                 // Keep isSubmitting true as we navigate away
-            } catch (error: any) {
-                console.error('[SignUpPage] Cognito Sign up failed:', error);
-                let apiErrorMessage = 'Sign up failed. Please try again.';
+            } catch (errorRaw: unknown) { const error = asErrorLike(errorRaw);
+                let apiErrorMessage: string;
                 if (error.name === 'UsernameExistsException') { apiErrorMessage = 'An account with this email already exists.'; }
                 else if (error.name === 'InvalidPasswordException') { apiErrorMessage = 'Password does not meet complexity requirements.'; }
                 else if (error.name === 'InvalidParameterException') { apiErrorMessage = `Invalid input: ${error.message}`; }
@@ -203,7 +192,6 @@ export default function SignUpPage() {
         // Step 2: Call Backend API to complete profile (if authenticated)
         else if (active === 2 && user) {
             try {
-                console.log('[SignUpPage] Attempting to complete profile via backend API...');
                 const profilePayload: CompleteSignupProfilePayload = {
                     userType: formData.userType!,
                     program: formData.program!,
@@ -211,17 +199,14 @@ export default function SignUpPage() {
                     interests: formData.interests!,
                     skills: formData.skills!,
                 };
-                console.log('[SignUpPage] Calling POST /profiles/me/complete-signup with payload:', profilePayload);
                 await apiClient<UserProfileDto>('/profiles/me/complete-signup', {
                     method: 'POST',
                     body: profilePayload,
                 });
-                console.log('[SignUpPage] Profile data saved successfully via backend.');
                 // Navigate to dashboard or profile page after successful completion
                 navigate('/my-projects', { state: { message: 'Profile setup complete!' } });
                 // Keep isSubmitting true as we navigate away
-            } catch (error: any) {
-                console.error('[SignUpPage] Failed to save profile data via backend:', error);
+            } catch (errorRaw: unknown) { const error = asErrorLike(errorRaw);
                 const backendMessage = error?.data?.message || error?.message || 'Please try again.';
                 if (error.status === 401) {
                     setErrors({ apiError: `Authentication error. Please log in again.` });
@@ -231,7 +216,6 @@ export default function SignUpPage() {
                 setIsSubmitting(false); // Allow retry
             }
         } else {
-            console.error('[SignUpPage] handleNext called in unexpected state:', { active, user });
             setIsSubmitting(false);
         }
     };
@@ -269,7 +253,7 @@ export default function SignUpPage() {
     return (
         <GradientBackground className={styles.container} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
                             rgba(55, 197, 231, 0.3) 35%, rgba(255, 255, 255, 1) 100%">
-            <Paper my="xl" p="clamp(16px, 4vw, 32px)" shadow="sm" w="min(600px, calc(100vw - 32px))" radius="lg">
+            <Paper my="xl" p="clamp(16px, 4vw, 32px)" shadow="sm" w="min(600px, calc(100vw - 32px))">
                 {/* Stepper Component */}
                 <Stepper
                     mx="clamp(8px, 8vw, 70px)"
@@ -291,8 +275,8 @@ export default function SignUpPage() {
 
                 {/* Title and Description */}
                 <Stack justify="flex-end" align="center" mt="xl">
-                    <Title order={2} size="clamp(1.35rem, 5vw, 30px)" fw={600} ta="center">{title}</Title>
-                    <Text size="15px" lh="1.5" ta="center">{description}</Text>
+                    <Title order={2} ta="center">{title}</Title>
+                    <Text size="md" lh="1.5" ta="center">{description}</Text>
                 </Stack>
 
                 {/* Form Fields */}
@@ -369,18 +353,18 @@ export default function SignUpPage() {
                 {/* Navigation Buttons */}
                 <Group justify="space-between" mt="xl">
                     <RoundedButton
-                        color="mainBlue.6" textColor="mainBlue.6" variant="outline" size="md" fw="400" w="110px" borderWidth="2"
+                        variant="default"
+                        size="md"
                         onClick={active === 0 ? handleCancel : handleBack}
-                        disabled={isSubmitting || (active === 1 && !!user)} // Prevent back from step 1 if logged in
-                    >
+                        disabled={isSubmitting || (active === 1 && !!user)}>
                         {active === 0 ? 'Cancel' : 'Back'}
                     </RoundedButton>
                     <RoundedButton
-                        color="mainBlue.6" textColor="white" variant="filled" size="md" fw="500" w="110px" borderWidth="2"
+                        variant="filled"
+                        size="md"
                         onClick={handleNext}
                         loading={isSubmitting}
-                        disabled={isSubmitting || (active > 0 && !user)} // Disable if on step 1/2 but not logged in
-                    >
+                        disabled={isSubmitting || (active > 0 && !user)}>
                         {active === 2 ? 'Sign Up' : 'Next'}
                     </RoundedButton>
                 </Group>
