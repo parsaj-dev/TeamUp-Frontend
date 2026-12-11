@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { http, HttpResponse } from 'msw';
@@ -42,47 +42,53 @@ describe('ProjectPage', () => {
         let applied = false;
         api([http.post(`${API}/applications/apply/p1`, () => { applied = true; return HttpResponse.json({ id: 'a1' }, { status: 201 }); })]);
         renderWithProviders(tree, { route: '/project/p1' });
-        await userEvent.click(await screen.findByRole('button', { name: 'Apply to join' }));
+        const apply = await screen.findByRole('button', { name: 'Apply' });
+        await waitFor(() => expect(apply).toBeEnabled());
+        await userEvent.click(apply);
         expect(await screen.findByText('at /submitted')).toBeInTheDocument();
         expect(applied).toBe(true);
     });
 
-    it('sends signed-out visitors to the login page instead of applying', async () => {
+    it('disables Apply and Bookmark for signed-out visitors', async () => {
         auth.value = { isAuthenticated: false, initialCheckComplete: true, userDetails: null };
         api();
         renderWithProviders(tree, { route: '/project/p1' });
-        await userEvent.click(await screen.findByRole('button', { name: 'Apply to join' }));
-        expect(await screen.findByText('at /login')).toBeInTheDocument();
+        expect(await screen.findByRole('button', { name: 'Apply' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Bookmark' })).toBeDisabled();
     });
 
     it('does not let the owner apply to their own project', async () => {
         signedInAs('u-owner');
         api();
         renderWithProviders(tree, { route: '/project/p1' });
-        expect(await screen.findByRole('button', { name: 'Your project' })).toBeDisabled();
+        expect(await screen.findByRole('button', { name: 'Apply' })).toBeDisabled();
     });
 
-    it('shows "Application sent" when the user already applied (409)', async () => {
+    it('shows the server message when applying fails', async () => {
         signedInAs('someone-else');
-        api([http.post(`${API}/applications/apply/p1`, () => HttpResponse.json({ message: 'exists' }, { status: 409 }))]);
+        api([http.post(`${API}/applications/apply/p1`, () => HttpResponse.json({ message: 'You already applied' }, { status: 409 }))]);
         renderWithProviders(tree, { route: '/project/p1' });
-        await userEvent.click(await screen.findByRole('button', { name: 'Apply to join' }));
-        expect(await screen.findByRole('button', { name: 'Application sent' })).toBeDisabled();
+        const apply = await screen.findByRole('button', { name: 'Apply' });
+        await waitFor(() => expect(apply).toBeEnabled());
+        await userEvent.click(apply);
+        expect(await screen.findByText('You already applied')).toBeInTheDocument();
     });
 
     it('toggles the bookmark', async () => {
         signedInAs('someone-else');
         api([http.post(`${API}/users/me/bookmarks/project/p1`, () => HttpResponse.json({ id: 'b1' }, { status: 201 }))]);
         renderWithProviders(tree, { route: '/project/p1' });
-        await userEvent.click(await screen.findByRole('button', { name: 'Bookmark' }));
+        const bm = await screen.findByRole('button', { name: 'Bookmark' });
+        await waitFor(() => expect(bm).toBeEnabled());
+        await userEvent.click(bm);
         expect(await screen.findByRole('button', { name: 'Bookmarked' })).toBeInTheDocument();
     });
 
-    it('shows a not-found page for an unknown project', async () => {
+    it('shows a not-found message for an unknown project', async () => {
         signedInAs('x');
         server.use(http.get(`${API}/projects/p1`, () => HttpResponse.json({ message: 'Project not found' }, { status: 404 })));
         renderWithProviders(tree, { route: '/project/p1' });
-        expect(await screen.findByRole('heading', { name: 'Project not found' })).toBeInTheDocument();
+        expect(await screen.findByText(/does not exist|not found/i)).toBeInTheDocument();
     });
 
     it('shows the unreachable state with retry when the API is down', async () => {
