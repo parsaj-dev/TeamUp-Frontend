@@ -6,7 +6,7 @@ import { IconBrandLinkedinFilled, IconBrandFigma } from '@tabler/icons-react';
 // Wave decoration for header
 const HeaderWave = () => (
     <svg className={classes.headerWave} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 100" preserveAspectRatio="none">
-        <path d="M0,0 C240,95 480,100 720,85 C960,70 1200,50 1440,90 L1440,100 L0,100 Z" fill="white" />
+        <path d="M0,0 C240,95 480,100 720,85 C960,70 1200,50 1440,90 L1440,100 L0,100 Z" fill="var(--tu-surface)" />
     </svg>
 );
 

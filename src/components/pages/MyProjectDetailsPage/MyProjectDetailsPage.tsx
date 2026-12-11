@@ -356,8 +356,8 @@ export default function MyProjectDetailsPage() {
                                     <Text className={classes.memberRole}>{member.role}</Text>
                                     {member.user.bio && <Text className={classes.memberDescription}>{member.user.bio}</Text>}
                                     <Group justify="center" gap="sm" className={classes.memberActions}>
-                                        <Tooltip label="Send Message (Not Implemented)"><ActionIcon variant="subtle" color="gray"><IconMail size={16} /></ActionIcon></Tooltip>
-                                        <Tooltip label="View Profile"><ActionIcon variant="subtle" color="gray" onClick={() => navigate(`/profile/${member.userId}`)}><IconArrowRight size={16} /></ActionIcon></Tooltip>
+                                        <Tooltip label="Send Message (Not Implemented)"><ActionIcon variant="subtle" color="gray.7"><IconMail size={16} /></ActionIcon></Tooltip>
+                                        <Tooltip label="View Profile"><ActionIcon variant="subtle" color="gray.7" onClick={() => navigate(`/profile/${member.userId}`)}><IconArrowRight size={16} /></ActionIcon></Tooltip>
                                         {isOwner && member.userId !== projectData.owner.id && (
                                             <Tooltip label="Remove Member">
                                                 <ActionIcon variant="subtle" color="red" onClick={() => handleRemoveMember(member.userId)} loading={isProcessingMember === member.userId} disabled={!!isProcessingMember}> <IconTrash size={16} /> </ActionIcon>

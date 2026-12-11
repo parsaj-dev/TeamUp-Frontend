@@ -7,6 +7,7 @@ import { ProjectSearchInput } from "@components/layout/NavBar/ProjectSearchInput
 import { useAuth } from "@contexts/AuthContext.tsx";
 import { useNavigate } from "react-router-dom";
 import { DemoBanner } from "@components/shared/DemoBanner/DemoBanner";
+import { ThemeToggle } from "@components/shared/ThemeToggle/ThemeToggle";
 
 export function NavBar() {
     const { isAuthenticated } = useAuth();
@@ -32,11 +33,15 @@ export function NavBar() {
                 {/* Desktop: search and nav links sit inline in the bar */}
                 <Group h="100%" justify="space-between" gap="xs" wrap="nowrap" pl={64} flex="1" visibleFrom="sm">
                     <ProjectSearchInput w="35%" />
-                    {isAuthenticated ? <LoggedIn /> : <LoggedOut />}
+                    <Group gap="md" wrap="nowrap">
+                        {isAuthenticated ? <LoggedIn /> : <LoggedOut />}
+                        <ThemeToggle />
+                    </Group>
                 </Group>
 
                 {/* Mobile: collapse everything behind a burger */}
                 <DemoBanner placement="inline" />
+                <ThemeToggle hiddenFrom="sm" mr="xs" />
                 <Burger opened={drawerOpened} onClick={open} hiddenFrom="sm" aria-label="Open navigation" />
             </Group>
 

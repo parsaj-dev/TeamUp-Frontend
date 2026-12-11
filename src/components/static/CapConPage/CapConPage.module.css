@@ -10,7 +10,7 @@
 .container {
     max-width: 1200px;
     margin: 0 auto;
-    background-color: white;
+    background-color: var(--tu-surface);
     border-radius: var(--tu-radius-pill);
     box-shadow: var(--tu-shadow-sm);
     overflow: hidden;
@@ -30,7 +30,7 @@
     left: 0;
     width: 100%;
     height: 40px;
-    fill: white;
+    fill: var(--tu-surface);
 }
 
 .title {
@@ -131,7 +131,7 @@
 }
 
 .memberCard {
-    background-color: white;
+    background-color: var(--tu-surface);
     border-radius: var(--tu-radius-card);
     box-shadow: var(--tu-shadow-sm);
     overflow: hidden;

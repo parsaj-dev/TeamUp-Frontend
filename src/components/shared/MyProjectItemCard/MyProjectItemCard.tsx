@@ -102,7 +102,7 @@ export function MyProjectItemCard({ id, title, date, category, isOngoing, member
                         )}
                     </Group>
                     {/* Chevron Icon */}
-                    <ActionIcon variant="transparent" color="gray" size="lg" aria-label="Open project">
+                    <ActionIcon variant="transparent" color="gray.7" size="lg" aria-label="Open project">
                         <IconChevronRight size={20} />
                     </ActionIcon>
                 </Group>

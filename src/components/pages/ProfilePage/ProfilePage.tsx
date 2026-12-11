@@ -73,7 +73,7 @@ function SectionCard({
                 <Group justify="space-between">
                     <Title order={3}>{title}</Title>
                     {/* Only show edit icon if it's own profile and onEdit is provided */}
-                    {isOwnProfile && onEdit && (<ActionIcon variant="filled" color="gray" onClick={onEdit} aria-label={`Edit ${title.toLowerCase()}`}><IconPencil
+                    {isOwnProfile && onEdit && (<ActionIcon variant="filled" color="gray.7" onClick={onEdit} aria-label={`Edit ${title.toLowerCase()}`}><IconPencil
                         size={16}/></ActionIcon>)}
                 </Group>
                 <Divider color="var(--mantine-color-black)"/>
@@ -510,7 +510,7 @@ export default function ProfilePage() {
                                     <Group justify='space-between' wrap="nowrap">
                                         <Title order={2}>{displayName || 'User Name'}</Title>
                                         {/* Only show edit icon if it's own profile */}
-                                        {isOwnProfile && <ActionIcon variant="subtle" color="gray" aria-label="Edit profile"
+                                        {isOwnProfile && <ActionIcon variant="subtle" color="gray.7" aria-label="Edit profile"
                                                                      onClick={handleOpenProfileEdit}><IconPencil
                                             size={16}/></ActionIcon>}
                                     </Group>
@@ -609,7 +609,7 @@ export default function ProfilePage() {
                                    shadow="sm"
                                    style={{position: 'relative'}}>
                                 {/* Only show edit icon if own profile */}
-                                {isOwnProfile && <ActionIcon variant="subtle" color="gray" aria-label="Edit section" style={{
+                                {isOwnProfile && <ActionIcon variant="subtle" color="gray.7" aria-label="Edit section" style={{
                                     position: 'absolute',
                                     top: theme.spacing.sm,
                                     right: theme.spacing.sm,

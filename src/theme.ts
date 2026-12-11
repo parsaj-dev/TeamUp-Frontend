@@ -57,7 +57,7 @@ export const theme = createTheme({
     components: {
         Container: { defaultProps: { size: 'lg', px: 0 } },
         Button: {
-            defaultProps: { size: 'md', fw: 500 },
+            defaultProps: { size: 'md', fw: 500, variant: 'filled' },
             styles: { root: { transition: 'background-color 120ms ease, border-color 120ms ease, transform 80ms ease' } },
         },
         ActionIcon: { defaultProps: { size: 'lg', variant: 'subtle', color: 'gray.8' } },
