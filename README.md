@@ -66,7 +66,7 @@ GitHub Pages, from `.github/workflows/deploy.yml`. A push to `main` first runs t
 
 ## Known limitations
 
-- The API has no endpoint to delete a project from the UI, and the nav "Messages" item and the "Drafts" button on My Projects are not implemented.
+- There is no way to delete a project from the UI (the API supports it), and the nav "Messages" item and the "Drafts" button on My Projects are not implemented.
 - Discover's project status filter only works in the browser: the API ignores a `status` parameter, so "Closed" always shows nothing. Filtering by skill hits a backend error (`GET /projects?skill=...` returns 500), so the frontend falls back to filtering the full list client-side.
 - The public `GET /projects/:id` response includes owners' and members' email addresses, which it should not.
 - Destructive actions use the browser's `confirm` dialog.
