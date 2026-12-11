@@ -1,8 +1,14 @@
-import { Avatar, Button, Divider, Group, Menu, Skeleton, Stack, Text, UnstyledButton } from "@mantine/core";
-import { Link, useNavigate } from 'react-router-dom';
-import { IconInbox, IconLayoutDashboard, IconLogout, IconUser } from "@tabler/icons-react";
+import { Avatar, Box, Button, Divider, Group, Menu, Stack, Title, Skeleton } from "@mantine/core";
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from "@contexts/AuthContext";
 import { getUserDisplayName } from "@utils/userDisplay";
+import {
+    IconLayoutDashboardFilled,
+    IconLogout,
+    IconSettings,
+    IconUser,
+    IconInbox
+} from "@tabler/icons-react";
 
 interface LoggedInProps {
     // "vertical" lays the menu out as a full-width list for the mobile drawer.
@@ -12,65 +18,150 @@ interface LoggedInProps {
 
 export function LoggedIn({ orientation = 'horizontal', onNavigate }: LoggedInProps) {
     const navigate = useNavigate();
+    // Get userDetails and the specific isLoading flag from context
     const { logout, userDetails, isLoading, initialCheckComplete } = useAuth();
 
+    // --- Get username and avatar from userDetails ---
     const displayName = userDetails ? getUserDisplayName(userDetails) : '';
-    const avatarUrl = userDetails?.profile?.avatarUrl || '/avatar-blue.svg';
+
+    // Get avatar URL from profile within userDetails
+    // const avatarUrl = userDetails?.profile?.avatarUrl;
+    const avatarUrl='/avatar-blue.svg';
+    // --- END MODIFIED ---
+
+    // Determine if we should show loading skeletons
     const showLoadingState = isLoading || !initialCheckComplete;
 
-    const signOut = async () => {
-        await logout();
+    // Wrap navigation so the drawer can close itself after a tap.
+    const go = (path: string) => {
+        navigate(path);
         onNavigate?.();
-        navigate('/');
     };
 
+    // --- Mobile drawer: flat, full-width list instead of an avatar dropdown ---
     if (orientation === 'vertical') {
-        const item = (to: string, label: string, icon?: React.ReactNode) => (
-            <Button component={Link} to={to} variant="subtle" color="dark" fw={500} justify="flex-start" fullWidth leftSection={icon} onClick={onNavigate}>
-                {label}
-            </Button>
-        );
         return (
             <Stack gap="xs">
                 <Group gap="sm" px="xs" pb="xs" wrap="nowrap">
-                    {showLoadingState ? <Skeleton height={40} circle /> : <Avatar src={avatarUrl} alt="" radius="xl" size={40} />}
-                    {showLoadingState ? <Skeleton height={16} width={120} /> : <Text fw={600}>{displayName || 'Your account'}</Text>}
+                    {showLoadingState ? (
+                        <Skeleton height={42} circle />
+                    ) : (
+                        <Avatar src={avatarUrl || undefined} alt="Profile Avatar" size={40} color="mainPurple.1" />
+                    )}
+                    {showLoadingState ? (
+                        <Skeleton height={16} width={120} />
+                    ) : (
+                        <Title order={2} c="black">{displayName || 'User'}</Title>
+                    )}
                 </Group>
                 <Divider />
-                {item('/discover', 'Discover')}
-                {item('/my-projects', 'My projects', <IconLayoutDashboard size={20} />)}
-                {item('/my-applications', 'My applications', <IconInbox size={20} />)}
-                {item('/profile', 'My profile', <IconUser size={20} />)}
+                <Button
+                        variant="subtle"
+                        color="black"
+                        justify="flex-start"
+                        fullWidth
+                        onClick={() => go("/Discover")}>Discover</Button>
+                <Button
+                        variant="subtle"
+                        color="black"
+                        justify="flex-start"
+                        fullWidth
+                        leftSection={<IconLayoutDashboardFilled color="var(--tu-brand-text)" size={21} />}
+                        onClick={() => go("/my-projects")}>My Projects</Button>
+                <Button
+                        variant="subtle"
+                        color="black"
+                        justify="flex-start"
+                        fullWidth
+                        onClick={() => { onNavigate?.(); }}>Messages</Button>
+                <Button
+                        variant="subtle"
+                        color="black"
+                        justify="flex-start"
+                        fullWidth
+                        leftSection={<IconInbox size={21} />}
+                        onClick={() => go("/my-applications")}>My Applications</Button>
+                <Button
+                        variant="subtle"
+                        color="black"
+                        justify="flex-start"
+                        fullWidth
+                        leftSection={<IconUser size={22} />}
+                        onClick={() => go("/profile")}>My Profile</Button>
                 <Divider />
-                <Button variant="subtle" color="red.8" fw={500} justify="flex-start" fullWidth leftSection={<IconLogout size={20} />} onClick={signOut}>
-                    Sign out
-                </Button>
+                <Button
+                        variant="subtle"
+                        color="black"
+                        justify="flex-start"
+                        fullWidth
+                        leftSection={<IconLogout color="var(--mantine-color-red-8)" size={22} />}
+                        onClick={() => { logout(); onNavigate?.(); }}>Logout</Button>
+                <Button
+                        variant="subtle"
+                        color="black"
+                        justify="flex-start"
+                        fullWidth
+                        leftSection={<IconSettings size={22} />}>Settings</Button>
             </Stack>
         );
     }
 
     return (
-        <Group h="100%" justify="flex-end" gap="sm" wrap="nowrap">
-            <Button component={Link} to="/discover" variant="subtle" color="dark" fw={500}>Discover</Button>
-            <Button component={Link} to="/my-projects" variant="subtle" color="dark" fw={500}>My projects</Button>
-            <Button component={Link} to="/my-applications" variant="subtle" color="dark" fw={500}>Applications</Button>
-            <Menu position="bottom-end" withinPortal width={240} radius="md">
+        <Group h="100%" p={0} justify="flex-end" gap="xl" wrap="nowrap">
+            <Button
+                    variant="subtle"
+                    color="black"
+                    size="md"
+                    onClick={() => navigate("/Discover")}>Discover</Button>
+            <Button
+                    variant="subtle"
+                    color="black"
+                    size="md"
+                    onClick={() => navigate("/my-projects")}>My Projects</Button>
+            <Button
+                    variant="subtle"
+                    color="black"
+                    size="md"
+                    onClick={() => {}}>Messages</Button>
+            <Menu
+                  position="bottom"
+                  withinPortal
+                  width="250px"
+                  trigger="click-hover"
+                  styles={{
+                      dropdown: { border: 'none', boxShadow: '0 0 25px rgba(0, 0, 0, 0.2)' }
+                  }}>
                 <Menu.Target>
+                    {/* Show Skeleton while loading user details */}
                     {showLoadingState ? (
-                        <Skeleton height={40} circle />
+                        <Skeleton height={42} circle />
                     ) : (
-                        <UnstyledButton aria-label="Account menu" style={{ borderRadius: '50%' }}>
-                            <Avatar src={avatarUrl} alt="" radius="xl" size={40} />
-                        </UnstyledButton>
+                        <Avatar src={avatarUrl || undefined} alt="Profile Avatar" size={40} style={{ cursor: 'pointer' }} color="mainPurple.1" />
                     )}
                 </Menu.Target>
                 <Menu.Dropdown>
-                    <Menu.Label>{displayName || 'Your account'}</Menu.Label>
-                    <Menu.Item component={Link} to="/profile" leftSection={<IconUser size={18} />}>My profile</Menu.Item>
-                    <Menu.Item component={Link} to="/my-projects" leftSection={<IconLayoutDashboard size={18} />}>My projects</Menu.Item>
-                    <Menu.Item component={Link} to="/my-applications" leftSection={<IconInbox size={18} />}>My applications</Menu.Item>
-                    <Menu.Divider />
-                    <Menu.Item color="red.8" leftSection={<IconLogout size={18} />} onClick={signOut}>Sign out</Menu.Item>
+                    <Box pb="xs" ta="right"></Box>
+                    <Menu.Label pb="sm">
+                        {/* Show Skeleton while loading */}
+                        {showLoadingState ? (
+                            <Skeleton height={16} width="70%" />
+                        ) : (
+                            <Title order={2} c="black">
+                                {displayName || 'User'} {/* Fallback if name somehow empty */}
+                            </Title>
+                        )}
+                    </Menu.Label>
+                    <Menu.Divider pb="xs" w="90%" m="0 auto"/>
+                    <Menu.Item pb="xs" pl="lg" leftSection={<IconLayoutDashboardFilled color="var(--tu-brand-text)" size={21} style={{marginBottom: "2px"}}/>}
+                               onClick={() => navigate("/my-projects")}>My Projects</Menu.Item>
+                    <Menu.Item pb="xs" pl="lg" leftSection={<IconInbox size={21} style={{marginBottom: "2px"}}/>}
+                               onClick={() => navigate("/my-applications")}>My Applications</Menu.Item>
+
+                    <Menu.Item pb="xs" pl="lg" leftSection={<IconUser size={22} style={{marginBottom: "2px"}}/>}
+                               onClick={() => navigate("/profile")}>My Profile</Menu.Item>
+                    <Menu.Divider pb="xs"  w="90%" m="0 auto"/>
+                    <Menu.Item  pb="xs" pl="lg" onClick={logout} leftSection={<IconLogout color="var(--mantine-color-red-8)" size={22} style={{marginBottom: "2px", marginLeft: "3px"}}/>}>Logout</Menu.Item>
+                    <Menu.Item fw={400} pb="xs" pl="lg" leftSection={<IconSettings size={22} style={{marginBottom: "2px", marginLeft: "1px"}}/>}>Settings</Menu.Item>
                 </Menu.Dropdown>
             </Menu>
         </Group>

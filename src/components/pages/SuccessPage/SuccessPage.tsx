@@ -1,26 +1,115 @@
-import { Button, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core';
+import { Box, Button, Stack, Text, useMantineTheme } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { DecorativeCircle } from './components/DecorativeCircle';
 
-/** Confirmation shown after applying to a project. Reached only through navigation with route state. */
+/**
+ * Displays a success confirmation message to the user after an action
+ * (e.g., applying to a project, creating a project).
+ *
+ * Features a prominent checkmark icon, a dynamic success message based on
+ * the previous action (passed via route state), and a button to navigate
+ * back to the homepage. Includes decorative background circles positioned
+ * absolutely relative to the main content container.
+ */
 export default function SuccessPage() {
-    const location = useLocation();
-    const action = (location.state as { action?: string } | null)?.action;
-    if (!action) return <Navigate to="/" replace />;
+    const theme = useMantineTheme();
+    const navigate = useNavigate(); // Hook for navigation
+    const location = useLocation(); // Hook to access route state
+
+    // Determine the action performed from the route state, default to 'Done'
+    const action = location.state?.action || 'Done';
+    const successMessage = `Successfully ${action}`;
+
+    // Handler for the Homepage button click
+    const handleHomepageClick = () => {
+        // Navigate the user to the homepage route.
+        navigate('/');
+    };
+
+    // Styles for the checkmark icon container
+    const checkmarkContainerStyle: React.CSSProperties = {
+        width: 145,
+        height: 145,
+        borderRadius: '50%',
+        backgroundColor: theme.colors.mainBlue[6],
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        border: '10px solid var(--mantine-color-gray-3)', // Specific border color
+    };
+
+    // Styles for the checkmark icon itself
+    const checkmarkIconStyle = {
+        size: 100,
+        color: "var(--mantine-color-gray-3)", // Specific icon color
+        stroke: 2.5,
+    };
+
+    // Styles for the main content centering container (original implementation)
+    // This container also acts as the positioning context for the absolute circles.
+    const centerContentStyle: React.CSSProperties = {
+        position: 'relative', // Establish positioning context for absolute children (circles and content stack)
+        zIndex: 1, // Ensure content is above circles (which have zIndex 0)
+        textAlign: 'center',
+        justifyContent: 'center',
+        alignItems: 'center',
+        display: 'flex',
+        minHeight: '70vh', // Minimum height to push content down slightly
+    };
 
     return (
-        <Stack align="center" gap="md" py={80} ta="center">
-            <ThemeIcon size={64} radius="xl" color="green" variant="light" aria-hidden>
-                <IconCheck size={36} />
-            </ThemeIcon>
-            <Title order={1} fz="h2">Application sent</Title>
-            <Text c="gray.7" maw={420}>
-                The project owner will see your application. You can follow its status on your applications page.
-            </Text>
-            <Group>
-                <Button component={Link} to="/my-applications">View my applications</Button>
-                <Button component={Link} to="/discover" variant="default">Keep browsing</Button>
-            </Group>
-        </Stack>
+        // Outermost Box - no specific height or positioning needed here
+        <Box>
+            {/* Decorative Circles - positioned absolutely relative to the next Box */}
+            <DecorativeCircle
+                size="400px"
+                color="mainBlue"
+                opacity={0.7}
+                top="55%"
+                left={0}
+                transform="translate(-40%, -50%)"
+            />
+            <DecorativeCircle
+                size="200px"
+                color="mainBlue"
+                opacity={0.55}
+                top="37%"
+                left={0}
+                transform="translate(-50%, -50%)"
+            />
+            <DecorativeCircle
+                size="330px"
+                color="mainBlue"
+                opacity={0.7}
+                top="52%"
+                right={0}
+                transform="translate(50%, -50%)"
+            />
+
+            {/* Center Content Container - applies flex centering and positioning context */}
+            <Box style={centerContentStyle}>
+                {/* Stack for the vertically aligned content elements */}
+                <Stack align="center" gap="xl">
+                    {/* Checkmark Icon Container */}
+                    <Box style={checkmarkContainerStyle}>
+                        <IconCheck {...checkmarkIconStyle} />
+                    </Box>
+
+                    {/* Success Text */}
+                    <Text size="clamp(1.3rem, 5vw, 28px)" fw={400} c="black" ta="center">
+                        {successMessage}
+                    </Text>
+
+                    {/* Homepage Button */}
+                    <Button
+                        variant="filled"
+                        onClick={handleHomepageClick}
+                        size="md">
+                        Homepage
+                    </Button>
+                </Stack>
+            </Box>
+        </Box>
     );
 }

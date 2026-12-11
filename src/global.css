@@ -4,6 +4,78 @@
     box-sizing: border-box;
 }
 
+/* ---- Design tokens (mirrored in src/theme.ts) ---- */
+:root {
+    /* spacing scale */
+    --tu-space-1: 4px;
+    --tu-space-2: 8px;
+    --tu-space-3: 12px;
+    --tu-space-4: 16px;
+    --tu-space-5: 24px;
+    --tu-space-6: 32px;
+    --tu-space-7: 48px;
+    --tu-space-8: 64px;
+
+    /* radius scale */
+    --tu-radius-chip: 4px;
+    --tu-radius-control: 8px;
+    --tu-radius-card: 12px;
+    --tu-radius-pill: 999px;
+
+    /* borders */
+    --tu-border-color: var(--mantine-color-gray-3);
+    --tu-border-input: var(--mantine-color-gray-5);
+    --tu-border: 1px solid var(--tu-border-color);
+
+    /* shadows */
+    --tu-shadow-sm: 0 1px 2px rgba(17, 20, 24, 0.06), 0 1px 3px rgba(17, 20, 24, 0.08);
+    --tu-shadow-md: 0 4px 12px rgba(17, 20, 24, 0.10);
+    --tu-shadow-lg: 0 12px 28px rgba(17, 20, 24, 0.14);
+
+    /* brand */
+    --tu-brand: var(--mantine-color-mainBlue-6);
+    --tu-brand-strong: var(--mantine-color-mainBlue-7);
+    --tu-brand-text: var(--mantine-color-mainBlue-8);
+    --tu-brand-ink: var(--mantine-color-mainBlue-9);
+    --tu-brand-tint: rgba(55, 197, 231, 0.12);
+    --tu-brand-tint-strong: rgba(55, 197, 231, 0.3);
+    --tu-surface: #ffffff;
+    --tu-surface-muted: var(--mantine-color-gray-0);
+
+    /* type */
+    --tu-fs-h1: clamp(1.75rem, 1.2rem + 2vw, 2.25rem);
+    --tu-fs-h2: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+    --tu-fs-h3: 1.375rem;
+    --tu-fs-h4: 1.125rem;
+    --tu-fs-body: 1rem;
+    --tu-fs-small: 0.875rem;
+}
+
+/* One focus ring for everything, in the brand colour at a contrast that works on white. */
+:root :focus-visible,
+:root .mantine-focus-auto:focus-visible {
+    outline: 2px solid var(--tu-brand-text);
+    outline-offset: 2px;
+}
+
+/* All Tabler icons share one stroke weight. */
+svg.tabler-icon {
+    stroke-width: 1.75;
+}
+
+body {
+    color: var(--mantine-color-black);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
 html, body {
     overflow-x: hidden;
     width: 100%;

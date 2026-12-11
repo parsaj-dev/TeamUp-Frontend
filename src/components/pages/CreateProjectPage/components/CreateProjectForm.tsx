@@ -1,178 +1,205 @@
-import { useRef, useState } from 'react';
+import { getErrorMessage } from '@utils/apiClient';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    ActionIcon, Alert, Button, Group, Input, MultiSelect, Paper, SegmentedControl, Select, Stack, TagsInput, Text,
-    TextInput, Textarea, Title,
+    Stack, TextInput, Textarea, Button, Group, Title, Text, TagsInput, Alert,
+    Paper, ActionIcon, Box, MultiSelect
 } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
-import { IconPlus, IconTrash } from '@tabler/icons-react';
-import { apiClient, getErrorMessage } from '@utils/apiClient';
-import type { CreateMilestoneInput, CreateProjectPayload, ProjectDto } from '../../../../types/api';
+import { IconAlertCircle, IconPlus, IconTrash } from '@tabler/icons-react';
+import { ChipGroupField } from './ChipGroupField';
+import styles from '../CreateProjectPage.module.css';
+import {
+    numOfMembersFormOptions, projectTypeFormOptions,
+    mentorRequestFormOptions, preferredMentorFormOptions
+} from '../formConstants.ts';
+import { apiClient } from '@utils/apiClient';
+import { CreateProjectPayload, ProjectDto, CreateMilestoneInput } from '../../../../types/api';
 
-const TEAM_SIZES = [
-    { value: '1', label: 'Just me' },
-    { value: '2-4', label: '2-4' },
-    { value: '5-10', label: '5-10' },
-    { value: '10+', label: '10+' },
-];
-const PROJECT_TYPES = [
-    { value: 'in-person', label: 'In person' },
-    { value: 'remote', label: 'Remote' },
-    { value: 'hybrid', label: 'Hybrid' },
-];
-const MENTOR_OPTIONS = [
-    { value: 'looking', label: 'Looking for a mentor' },
-    { value: 'open', label: 'Open to feedback' },
-];
-const SESSION_OPTIONS = [
-    { value: 'one-time', label: 'One-time coffee chat' },
-    { value: 'regular', label: 'Regular meetings' },
-];
-const CATEGORIES = ['Design', 'Development', 'Business', 'Community', 'Content & Media', 'Science'];
-
-type Errors = Partial<Record<'title' | 'description' | 'numOfMembers' | 'requiredSkills' | 'requiredRoles' | 'projectType' | 'milestones', string>>;
-
+/**
+ * Renders the main form for creating a new project.
+ * Manages form state and handles submission to the backend API.
+ */
 export function CreateProjectForm() {
     const navigate = useNavigate();
-    const errorSummary = useRef<HTMLDivElement>(null);
 
+    // --- Form State ---
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
-    const [numOfMembers, setNumOfMembers] = useState('');
+    const [numOfMembersValue, setNumOfMembersValue] = useState<string>('');
     const [requiredSkills, setRequiredSkills] = useState<string[]>([]);
     const [requiredRoles, setRequiredRoles] = useState('');
-    const [projectType, setProjectType] = useState('');
-    const [mentorRequest, setMentorRequest] = useState<string | null>(null);
-    const [preferredMentor, setPreferredMentor] = useState<string | null>(null);
+    const [projectTypeValue, setProjectTypeValue] = useState<string>('');
+    const [mentorRequestValue, setMentorRequestValue] = useState<string>('');
+    const [preferredMentorValue, setPreferredMentorValue] = useState<string>('');
     const [tags, setTags] = useState<string[]>([]);
-    const [milestones, setMilestones] = useState<CreateMilestoneInput[]>([]);
+    const [milestones, setMilestones] = useState<CreateMilestoneInput[]>([{ title: '', date: '' }]);
 
+    // --- Submission State ---
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitError, setSubmitError] = useState<string | null>(null);
-    const [errors, setErrors] = useState<Errors>({});
+    const [error, setError] = useState<string | null>(null);
+    const [validationErrors, setValidationErrors] = useState<Record<string, string | null>>({});
 
-    const clear = (key: keyof Errors) => setErrors((prev) => ({ ...prev, [key]: undefined }));
-
-    const updateMilestone = (index: number, patch: Partial<CreateMilestoneInput>) => {
-        setMilestones((prev) => prev.map((m, i) => (i === index ? { ...m, ...patch } : m)));
-        clear('milestones');
+    // --- Milestone Handlers ---
+    const handleMilestoneChange = (index: number, field: keyof CreateMilestoneInput, value: string | Date | null) => {
+        const newMilestones = [...milestones];
+        const stringValue = value instanceof Date ? value.toISOString() : value ?? '';
+        newMilestones[index] = { ...newMilestones[index], [field]: stringValue };
+        setMilestones(newMilestones);
+        setValidationErrors(p => ({ ...p, milestones: null }));
     };
 
-    const validate = (): Errors => {
-        const next: Errors = {};
-        if (!title.trim()) next.title = 'Enter a project title.';
-        if (!description.trim()) next.description = 'Describe the project.';
-        if (!numOfMembers) next.numOfMembers = 'Choose a team size.';
-        if (requiredSkills.length === 0) next.requiredSkills = 'Add at least one skill you need.';
-        if (!requiredRoles.trim()) next.requiredRoles = 'Describe the roles you want to fill.';
-        if (!projectType) next.projectType = 'Choose how the team will work.';
-        if (milestones.some((m) => !m.title.trim() || !m.date)) next.milestones = 'Give every milestone a title and a date, or remove it.';
-        return next;
+    const addMilestone = () => {
+        setMilestones([...milestones, { title: '', date: '' }]);
     };
 
-    const submit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setSubmitError(null);
-        const found = validate();
-        setErrors(found);
-        if (Object.keys(found).length > 0) {
-            requestAnimationFrame(() => errorSummary.current?.focus());
+    const removeMilestone = (index: number) => {
+        if (milestones.length > 1) {
+            const newMilestones = milestones.filter((_, i) => i !== index);
+            setMilestones(newMilestones);
+        } else {
+            setMilestones([{ title: '', date: '' }]);
+        }
+    };
+
+    // --- Basic Validation ---
+    const validateForm = (): boolean => {
+        const errors: Record<string, string | null> = {};
+        if (!title.trim()) errors.title = 'Project Title is required.';
+        if (!description.trim()) errors.description = 'Project Description is required.';
+        if (!numOfMembersValue) errors.numOfMembers = 'Number of members selection is required.';
+        if (requiredSkills.length === 0) errors.requiredSkills = 'At least one required skill is needed.';
+        if (!requiredRoles.trim()) errors.requiredRoles = 'Required Roles description is required.';
+        if (!projectTypeValue) errors.projectType = 'Project Type selection is required.';
+
+        const partiallyFilled = milestones.some(m => (m.title.trim() && !m.date) || (!m.title.trim() && m.date));
+        if (partiallyFilled) {
+            errors.milestones = 'Please complete both title and date for all added milestones, or remove incomplete ones.';
+        }
+
+        setValidationErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
+
+    // --- Event Handlers ---
+    const handleCancel = () => {
+        navigate('/my-projects');
+    };
+
+    const handleCreate = async () => {
+        setError(null);
+        if (!validateForm()) {
             return;
         }
         setIsSubmitting(true);
+
+        const milestonesToSend = milestones.filter(m => m.title.trim() && m.date);
+
         const payload: CreateProjectPayload = {
             title: title.trim(),
             description: description.trim(),
-            numOfMembers,
-            requiredSkills,
+            numOfMembers: numOfMembersValue || undefined,
+            requiredSkills: requiredSkills,
             requiredRoles: requiredRoles.trim(),
-            projectType,
-            mentorRequest: mentorRequest ?? undefined,
-            preferredMentor: preferredMentor ?? undefined,
-            tags,
-            milestones: milestones.length > 0 ? milestones : undefined,
+            projectType: projectTypeValue || undefined,
+            mentorRequest: mentorRequestValue || undefined,
+            preferredMentor: preferredMentorValue || undefined,
+            tags: tags,
+            milestones: milestonesToSend.length > 0 ? milestonesToSend : undefined,
         };
+
+
         try {
-            const created = await apiClient<ProjectDto>('/projects', { method: 'POST', body: payload });
-            navigate(`/my-project-details/${created.id}`, { replace: true });
-        } catch (err) {
-            setSubmitError(getErrorMessage(err, 'The project could not be created. Please try again.'));
+            const newProject = await apiClient<ProjectDto>('/projects', { method: 'POST', body: payload });
+            navigate('/my-projects', {
+                replace: true,
+                state: {
+                    selectedProjectId: newProject.id,
+                    message: 'Project created successfully!'
+                }
+            });
+        } catch (err: any) {
+            setError(getErrorMessage(err, 'Failed to create project. Please try again.'));
             setIsSubmitting(false);
         }
     };
 
-    const errorList = Object.values(errors).filter(Boolean);
+    // --- Custom Label Components ---
+    const MentorFeedbackLabel = ( <Title order={3} mb={8}> Mentor<Text component="span" style={{ fontFamily: 'monospace' }}>/</Text>Feedback </Title> );
+    const PreferredMentorLabel = ( <Title order={3} mb={8}> Preferred Mentoring Session </Title> );
 
+    // --- Render Logic ---
     return (
-        <form onSubmit={submit} noValidate>
-            <Stack gap="lg">
-                {(errorList.length > 0 || submitError) && (
-                    <Alert color="red" variant="light" ref={errorSummary} tabIndex={-1} role="alert" title={submitError ? 'The project was not created' : 'Fix the following'}>
-                        {submitError ?? (
-                            <ul style={{ margin: 0, paddingLeft: 18 }}>{errorList.map((m) => <li key={m}>{m}</li>)}</ul>
-                        )}
-                    </Alert>
-                )}
+        <Stack gap="lg">
+            {error && ( <Alert icon={<IconAlertCircle size="1rem" />} title="Error" color="red" withCloseButton onClose={() => setError(null)}> {error} </Alert> )}
 
-                <TextInput label="Title" withAsterisk value={title} maxLength={120}
-                           onChange={(e) => { setTitle(e.currentTarget.value); clear('title'); }} error={errors.title} />
-                <Textarea label="Description" withAsterisk autosize minRows={4} value={description}
-                          description="What is the project, and what will the team build?"
-                          onChange={(e) => { setDescription(e.currentTarget.value); clear('description'); }} error={errors.description} />
+            <TextInput withAsterisk label="Project Title" value={title} onChange={(e) => { setTitle(e.currentTarget.value); setValidationErrors(p => ({ ...p, title: null })); }} error={validationErrors.title} classNames={{ input: styles.textInputOutline, label: styles.textInputLabel, required: styles.textInputAsterisk }} />
+            <Textarea withAsterisk autosize minRows={2} label="Project Description" value={description} onChange={(e) => { setDescription(e.currentTarget.value); setValidationErrors(p => ({ ...p, description: null })); }} error={validationErrors.description} classNames={{ input: styles.textInputOutline, label: styles.textInputLabel, required: styles.textInputAsterisk }} />
+            <ChipGroupField label="How many members are you working with?" options={numOfMembersFormOptions} value={numOfMembersValue} onChange={(newValue) => { setNumOfMembersValue(newValue as string); setValidationErrors(p => ({ ...p, numOfMembers: null })); }} required error={validationErrors.numOfMembers} />
+            <TagsInput withAsterisk label="Which skills do you need?" placeholder="Enter skills and press Enter" value={requiredSkills} onChange={(value) => { setRequiredSkills(value); setValidationErrors(p => ({ ...p, requiredSkills: null })); }} error={validationErrors.requiredSkills} clearable classNames={{ input: styles.textInputOutline, label: styles.textInputLabel, required: styles.textInputAsterisk }} />
+            <MultiSelect required label="Project Tags (Optional)" placeholder="Select multiple" value={tags}
+                         onChange={setTags} clearable data={['Design', 'Development', 'Business', 'Community', 'Content & Media', 'Science']}
+                         classNames={{ wrapper: styles.inputWrapper, dropdown: styles.dropdown, input: styles.textInputOutline, pill: styles.pill, required: styles.textInputAsterisk }} />
 
-                <Input.Wrapper label="Team size" withAsterisk error={errors.numOfMembers}>
-                    <SegmentedControl fullWidth data={TEAM_SIZES} value={numOfMembers} mt={4}
-                                      onChange={(v) => { setNumOfMembers(v); clear('numOfMembers'); }} aria-label="Team size" />
-                </Input.Wrapper>
-                <Input.Wrapper label="How will the team work?" withAsterisk error={errors.projectType}>
-                    <SegmentedControl fullWidth data={PROJECT_TYPES} value={projectType} mt={4}
-                                      onChange={(v) => { setProjectType(v); clear('projectType'); }} aria-label="How the team will work" />
-                </Input.Wrapper>
+            <Textarea withAsterisk autosize minRows={2} label="Required Roles and Descriptions" value={requiredRoles} onChange={(e) => { setRequiredRoles(e.currentTarget.value); setValidationErrors(p => ({ ...p, requiredRoles: null })); }} error={validationErrors.requiredRoles} classNames={{ input: styles.textInputOutline, label: styles.textInputLabel, required: styles.textInputAsterisk }} />
+            <ChipGroupField label="Project Type" options={projectTypeFormOptions} value={projectTypeValue} onChange={(newValue) => { setProjectTypeValue(newValue as string); setValidationErrors(p => ({ ...p, projectType: null })); }} required error={validationErrors.projectType} />
+            <ChipGroupField labelComponent={MentorFeedbackLabel} options={mentorRequestFormOptions} value={mentorRequestValue} onChange={(newValue) => setMentorRequestValue(newValue as string)} />
+            <ChipGroupField labelComponent={PreferredMentorLabel} options={preferredMentorFormOptions} value={preferredMentorValue} onChange={(newValue) => setPreferredMentorValue(newValue as string)} />
 
-                <TagsInput label="Skills you need" withAsterisk placeholder="Type a skill and press Enter" value={requiredSkills}
-                           onChange={(v) => { setRequiredSkills(v); clear('requiredSkills'); }} error={errors.requiredSkills} clearable />
-                <Textarea label="Roles you want to fill" withAsterisk autosize minRows={2} value={requiredRoles}
-                          description="For example: a frontend developer to build the map view."
-                          onChange={(e) => { setRequiredRoles(e.currentTarget.value); clear('requiredRoles'); }} error={errors.requiredRoles} />
-                <MultiSelect label="Categories" placeholder="Pick any that apply" data={CATEGORIES} value={tags} onChange={setTags} clearable />
-
-                <Group grow align="flex-start">
-                    <Select label="Mentoring" placeholder="Not looking" data={MENTOR_OPTIONS} value={mentorRequest} onChange={setMentorRequest} clearable />
-                    <Select label="Preferred mentoring session" placeholder="No preference" data={SESSION_OPTIONS} value={preferredMentor} onChange={setPreferredMentor} clearable />
-                </Group>
-
-                <Paper withBorder p="md" radius="md">
-                    <Stack gap="sm">
-                        <Group justify="space-between">
-                            <div>
-                                <Title order={2} fz="h5">Milestones</Title>
-                                <Text c="gray.7" fz="sm">Optional. Key dates for the project.</Text>
-                            </div>
-                            <Button size="xs" variant="default" leftSection={<IconPlus size={14} />}
-                                    onClick={() => setMilestones((prev) => [...prev, { title: '', date: '' }])}>Add milestone</Button>
-                        </Group>
-                        {errors.milestones && <Text c="red.8" fz="sm">{errors.milestones}</Text>}
-                        {milestones.map((m, i) => (
-                            <Group key={i} align="flex-end" wrap="nowrap" gap="xs">
-                                <TextInput label={i === 0 ? 'Title' : undefined} aria-label={`Milestone ${i + 1} title`} placeholder="Prototype ready" value={m.title}
-                                           onChange={(e) => updateMilestone(i, { title: e.currentTarget.value })} style={{ flex: 1 }} />
-                                <DateInput label={i === 0 ? 'Date' : undefined} aria-label={`Milestone ${i + 1} date`} placeholder="Pick a date" valueFormat="D MMM YYYY"
-                                           value={m.date ? new Date(m.date) : null}
-                                           onChange={(d) => updateMilestone(i, { date: d ? new Date(d).toISOString() : '' })} w={150} />
-                                <ActionIcon variant="subtle" color="red" aria-label={`Remove milestone ${i + 1}`}
-                                            onClick={() => setMilestones((prev) => prev.filter((_, j) => j !== i))}>
-                                    <IconTrash size={18} />
-                                </ActionIcon>
+            {/* --- Milestones Section --- */}
+            <Paper withBorder p="md" mt="md">
+                <Stack gap="sm">
+                    <Group justify="space-between">
+                        <Title order={4}>Project Milestones (Optional)</Title>
+                        <Button size="sm" variant="default" onClick={addMilestone} leftSection={<IconPlus size={14} />}> Add Milestone </Button>
+                    </Group>
+                    <Text size="xs" c="dimmed">Define key dates and deliverables for your project.</Text>
+                    {validationErrors.milestones && <Text c="red" size="xs">{validationErrors.milestones}</Text>}
+                    {milestones.map((milestone, index) => (
+                        <Paper key={index} p="sm" withBorder>
+                            <Group align="flex-start" wrap="nowrap"> {/* Use wrap="nowrap" */}
+                                <Stack gap="xs" style={{ flexGrow: 1 }}>
+                                    {/* Apply outline style to TextInput */}
+                                    <TextInput
+                                        placeholder="Milestone Title (e.g., Phase 1 Complete)"
+                                        value={milestone.title}
+                                        onChange={(e) => handleMilestoneChange(index, 'title', e.currentTarget.value)}
+                                        size="xs"
+                                        classNames={{ input: styles.textInputOutline }} // Apply style
+                                    />
+                                    {/* Apply outline style to DateInput */}
+                                    <DateInput
+                                        placeholder="Select date"
+                                        value={milestone.date ? new Date(milestone.date) : null}
+                                        onChange={(dateValue) => handleMilestoneChange(index, 'date', dateValue)}
+                                        valueFormat="YYYY-MM-DD"
+                                        size="xs"
+                                        classNames={{ input: styles.textInputOutline }} // Apply style
+                                    />
+                                </Stack>
+                                <Box pt={4}> {/* Add padding top to align icon */}
+                                    <ActionIcon
+                                        color="red"
+                                        variant="subtle"
+                                        onClick={() => removeMilestone(index)}
+                                        disabled={milestones.length <= 1 && !milestone.title && !milestone.date} // Allow removing the last row only if it's empty
+                                        title="Remove Milestone"
+                                    >
+                                        <IconTrash size={16} />
+                                    </ActionIcon>
+                                </Box>
                             </Group>
-                        ))}
-                    </Stack>
-                </Paper>
+                        </Paper>
+                    ))}
+                </Stack>
+            </Paper>
+            {/* --- End Milestones Section --- */}
 
-                <Group justify="flex-end">
-                    <Button variant="default" onClick={() => navigate('/my-projects')} disabled={isSubmitting}>Cancel</Button>
-                    <Button type="submit" loading={isSubmitting}>Create project</Button>
-                </Group>
-            </Stack>
-        </form>
+
+            <Group justify="flex-end" mt="md">
+                <Button variant="default" onClick={handleCancel} disabled={isSubmitting}> Cancel </Button>
+                <Button variant="filled" onClick={handleCreate} loading={isSubmitting}> Create </Button>
+            </Group>
+        </Stack>
     );
 }

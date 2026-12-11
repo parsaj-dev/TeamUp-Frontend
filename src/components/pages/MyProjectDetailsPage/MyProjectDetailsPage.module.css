@@ -1,0 +1,209 @@
+.pageWrapper {
+    padding: var(--mantine-spacing-xl);
+    background-color: var(--tu-surface-muted); /* Light grey background */
+    min-height: calc(100vh - var(--app-shell-header-height, 0px) - var(--app-shell-footer-height, 0px));
+}
+
+.pageTitle {
+    font-size: clamp(1.6rem, 5vw, 32px);
+    font-weight: 600;
+    margin-top: var(--mantine-spacing-xl);
+    margin-bottom: var(--mantine-spacing-xl);
+}
+
+.sectionCardGlass {
+    /*background-color: white;*/
+    border-radius: var(--tu-radius-card);
+    padding: clamp(var(--tu-space-4), 3vw, var(--tu-space-6));
+    margin-bottom: var(--mantine-spacing-xl);
+    box-shadow: var(--tu-shadow-sm);
+}
+
+.sectionCard {
+    /*background-color: white;*/
+    border-radius: var(--tu-radius-card);
+    padding: clamp(var(--tu-space-4), 3vw, var(--tu-space-6));
+    margin-bottom: var(--mantine-spacing-xl);
+}
+
+.greySection {
+    background-color: var(--tu-surface-muted);
+    padding: clamp(var(--tu-space-4), 3vw, var(--tu-space-6));
+    margin-bottom: var(--mantine-spacing-xl);
+    box-shadow: var(--tu-shadow-sm);
+}
+
+.fullWidth {
+    width: 100vw; /* Full viewport width */
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    border-radius: 0; /* No border radius for edge-to-edge effect */
+}
+
+.projectHeaderTitle {
+    font-size: clamp(1.5rem, 4vw, 28px);
+    font-weight: 600;
+    margin-bottom: var(--mantine-spacing-xs);
+}
+
+.projectHeaderDescription {
+    color: var(--mantine-color-gray-7);
+    font-size: var(--mantine-font-size-md);
+    margin-bottom: var(--mantine-spacing-lg);
+}
+
+.sectionTitle {
+    font-size: clamp(1.25rem, 3vw, 22px);
+    font-weight: 600;
+    margin-bottom: var(--mantine-spacing-lg);
+}
+
+/* Team Member Card Styles */
+.memberCard {
+    text-align: center;
+}
+
+.memberAvatar {
+    margin: 0 auto var(--mantine-spacing-sm); /* Center horizontally with auto margins */
+    background-color: var(--mantine-color-gray-2); /* Placeholder background */
+    display: block; /* Ensure it can be centered */
+}
+
+.memberName {
+    font-weight: 600;
+    font-size: var(--mantine-font-size-md);
+    margin-bottom: var(--tu-space-1);
+}
+
+.memberRole {
+    font-size: var(--mantine-font-size-sm);
+    color: var(--mantine-color-gray-6);
+    margin-bottom: var(--mantine-spacing-xs);
+}
+
+.memberDescription {
+    font-size: var(--mantine-font-size-xs);
+    color: var(--mantine-color-gray-7);
+    margin-bottom: var(--mantine-spacing-sm);
+    min-height: 40px; /* Ensure some space even if description is short */
+}
+
+.memberActions {
+    /* Styles for the action icon group */
+}
+
+/* Milestone List Styles */
+.milestoneListContainer {
+    /* Container for the list on the left */
+}
+
+.milestoneItem {
+    display: flex;
+    align-items: center;
+    padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+    border-radius: var(--tu-radius-card);
+    margin-bottom: var(--mantine-spacing-xs);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    background-color: var(--mantine-color-yellow-0); /* Default light yellow */
+    border: 1px solid transparent;
+}
+
+.milestoneItemActive {
+    background-color: var(--mantine-color-yellow-1); /* Darker yellow for active */
+    border-color: var(--mantine-color-yellow-3); /* Even darker border for active */
+}
+
+.milestoneItem:hover {
+    background-color: var(--mantine-color-yellow-1); /* Slightly darker on hover */
+}
+
+.milestoneIcon {
+    margin-right: var(--mantine-spacing-sm);
+    flex-shrink: 0;
+    color: var(--mantine-color-yellow-5); /* Yellow icon color */
+}
+
+.milestoneContent {
+    overflow: hidden; /* Prevent long text from breaking layout */
+}
+
+.milestoneDate {
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 500;
+    color: var(--mantine-color-gray-7);
+}
+
+.milestoneTitle {
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    color: var(--mantine-color-black);
+    white-space: normal; /* Allow wrapping */
+    line-height: 1.3;
+}
+
+.milestoneActions {
+    flex-shrink: 0; /* Prevent icons shrinking */
+    /* Hide actions by default, show on hover of the item for owner */
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+}
+
+.milestoneItem:hover .milestoneActions {
+    opacity: 1;
+}
+
+/* Task Details Styles */
+.taskDetailsContainer {
+    /* Container for the task details on the right */
+}
+
+.taskStatus {
+    font-size: var(--mantine-font-size-xs);
+    color: var(--mantine-color-gray-6);
+    margin-bottom: var(--mantine-spacing-xs);
+    text-transform: uppercase;
+}
+
+.taskTitle {
+    font-size: clamp(1.25rem, 3.5vw, 24px); /* Large task title */
+    font-weight: 600;
+    margin-bottom: var(--mantine-spacing-sm);
+}
+
+.taskDescription {
+    font-size: var(--mantine-font-size-sm);
+    color: var(--mantine-color-gray-7);
+    line-height: 1.5;
+    margin-bottom: var(--mantine-spacing-lg);
+}
+
+.taskItem {
+    border-bottom: 1px solid var(--mantine-color-gray-3);
+    padding: var(--mantine-spacing-sm) 0;
+    &:last-of-type {
+        border-bottom: none;
+    }
+}
+
+.taskItemContent {
+    flex-grow: 1;
+    overflow: hidden; /* Prevent long task names from pushing buttons */
+}
+
+.taskItemName {
+    font-weight: 500;
+}
+
+.taskAssignee {
+    font-size: var(--mantine-font-size-xs);
+    color: var(--mantine-color-gray-6);
+}
+
+.taskActions {
+    flex-shrink: 0; /* Prevent action icons from shrinking */
+}
+

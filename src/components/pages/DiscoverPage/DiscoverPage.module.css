@@ -1,0 +1,166 @@
+.pageWrapper {
+    padding-top: var(--mantine-spacing-xl);
+    padding-bottom: var(--mantine-spacing-xl);
+    background-color: white; /* White background */
+    min-height: calc(100vh - var(--app-shell-header-height, 0px) - var(--app-shell-footer-height, 0px));
+}
+
+.headerGroup {
+    margin-bottom: var(--mantine-spacing-xl);
+}
+
+.filterButton {
+    background-color: white;
+    color: var(--mantine-color-gray-7); /* Grey text */
+    border-color: var(--mantine-color-gray-4);
+    font-weight: 500;
+    &:hover {
+        background-color: var(--mantine-color-gray-1);
+    }
+}
+
+/* --- Filter Controls --- */
+.filterControlsContainer {
+    margin-bottom: 0;
+    /* Use Grid for precise layout */
+}
+
+.filterControlWrapper {
+    /* Wrapper for Label + Input + Clear */
+    display: flex;
+    flex-direction: column;
+}
+
+.filterLabelGroup {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--mantine-spacing-xs); /* Space between label and input */
+}
+
+.filterLabel {
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 500;
+    color: var(--mantine-color-black);
+}
+
+.filterClearButton {
+    color: var(--mantine-color-gray-5);
+    font-size: var(--mantine-font-size-xs);
+    background: none;
+    border: none;
+    padding: 0; /* Remove padding */
+    cursor: pointer;
+    line-height: 1;
+
+    &:hover {
+        color: var(--mantine-color-gray-7);
+        text-decoration: underline;
+    }
+}
+
+.filterInput {
+    /* Common styles for TextInput and Select */
+    border: 1px solid var(--mantine-color-gray-4);
+    border-radius: var(--tu-radius-card);
+    background-color: white;
+
+    & .mantine-TextInput-icon,
+    & .mantine-Select-dropdown {
+        color: var(--mantine-color-gray-5);
+    }
+    & .mantine-Select-input {
+        border-radius: var(--tu-radius-card); /* Ensure select input matches */
+        border: none; /* Remove inner border of select */
+        padding-left: var(--tu-space-6); /* Adjust if using left section */
+    }
+    /* Remove focus ring if desired */
+    &:focus-within {
+        outline: none;
+        box-shadow: none;
+        border-color: var(--mantine-color-blue-5); /* Example focus border */
+    }
+}
+
+.filterPillsContainer {
+    margin-top: 0;
+    /*margin-bottom: var(--mantine-spacing-lg);*/
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mantine-spacing-xs);
+}
+
+.filterPill {
+    background-color: var(--mantine-color-yellow-1); /* Light yellow */
+    border: 1px solid var(--mantine-color-yellow-3); /* Darker yellow border */
+    color: var(--mantine-color-orange-8); /* Dark yellow text */
+    font-weight: 500;
+    border-radius: var(--tu-radius-pill);
+    padding-bottom: var(--tu-space-1) var(--mantine-spacing-xl); /* Adjust padding */
+    font-size: var(--mantine-font-size-xs);
+
+    & .mantine-Pill-remove {
+        color: var(--mantine-color-orange-8);
+        &:hover {
+            background-color: rgba(0,0,0,0.1);
+        }
+    }
+}
+
+
+/* --- Results Sections --- */
+.resultsSection {
+    margin-top: var(--mantine-spacing-xl);
+}
+
+.sectionTitle {
+    margin-bottom: var(--mantine-spacing-lg);
+    font-weight: 600;
+    font-size: clamp(1.35rem, 4vw, 28px);
+    color: var(--mantine-color-black);
+}
+
+/* Styles for the InterestedProjectItem */
+.interestedItemPaper {
+    background-color: var(--tu-brand-tint); /* Light blue background */
+    border: none; /* No border */
+    /* Add height to transition for Collapse effect */
+    transition: box-shadow 0.3s ease, height 0.3s ease;
+    cursor: pointer;
+    border-radius: var(--tu-radius-card);
+    box-shadow: var(--tu-shadow-md);
+    overflow: hidden; /* Ensure content doesn't overflow during transition */
+
+    &:hover {
+        box-shadow: var(--tu-shadow-lg);
+    }
+}
+
+.interestedItemBadge {
+    background-color: var(--mantine-color-yellow-0);
+    border: 2px solid var(--mantine-color-yellow-6); /* Yellow border */
+    color: black; /* Dark yellow text */
+    font-weight: 500;
+    text-transform: none;
+    border-radius: var(--tu-radius-card); /* Match screenshot radius */
+    font-size: var(--mantine-font-size-xs); /* Match screenshot size */
+    height: auto; /* Adjust height automatically */
+    padding: var(--tu-space-1) var(--tu-space-2); /* Adjust padding */
+}
+
+.textInputOutline:focus-within {
+    border-color: transparent !important;
+    outline: none  !important;
+    box-shadow: 0 0 12px var(--mantine-color-mainBlue-6);
+    border-radius: var(--tu-radius-card);
+}
+
+.dropdown {
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.7) 0%, var(--tu-brand-tint-strong) 50%, rgba(255, 255, 255, 0.1) 100%);
+    color: black;
+    border: none;
+    box-shadow: var(--tu-brand) 0px 0px 0px 1px, var(--tu-brand) 0px 4px 16px;
+    border-radius: var(--tu-radius-card);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}

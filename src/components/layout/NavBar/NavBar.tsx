@@ -5,10 +5,11 @@ import { LoggedIn } from "@components/layout/NavBar/LoggedIn.tsx";
 import { LoggedOut } from "@components/layout/NavBar/LoggedOut.tsx";
 import { ProjectSearchInput } from "@components/layout/NavBar/ProjectSearchInput.tsx";
 import { useAuth } from "@contexts/AuthContext.tsx";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export function NavBar() {
     const { isAuthenticated } = useAuth();
+    const navigate = useNavigate();
     const [drawerOpened, { open, close }] = useDisclosure(false);
 
     // The burger only exists below "sm"; close the drawer if the viewport grows past it.
@@ -17,21 +18,24 @@ export function NavBar() {
         if (isDesktop && drawerOpened) close();
     }, [isDesktop, drawerOpened, close]);
 
+    const handleLogoClick = () => navigate('/');
+
     return (
         <AppShell.Header>
             <Group h="100%" px="var(--page-gutter)" justify="space-between" wrap="nowrap">
-                <Link to="/" aria-label="TeamUp home" style={{ display: 'flex' }}>
-                    <Image fit="contain" h={57} w={90} src="/TeamUpLogo.svg" alt="TeamUp" />
-                </Link>
+                <Image fit="contain" h={57}
+                       src="/TeamUpLogo.svg" alt="TeamUp Logo"
+                       style={{ cursor: 'pointer' }}
+                       onClick={handleLogoClick}/>
 
                 {/* Desktop: search and nav links sit inline in the bar */}
-                <Group h="100%" justify="space-between" gap="xs" wrap="nowrap" pl="60px" flex="1" visibleFrom="sm">
-                    <ProjectSearchInput w="min(35%, 320px)" />
+                <Group h="100%" justify="space-between" gap="xs" wrap="nowrap" pl={64} flex="1" visibleFrom="sm">
+                    <ProjectSearchInput w="35%" />
                     {isAuthenticated ? <LoggedIn /> : <LoggedOut />}
                 </Group>
 
                 {/* Mobile: collapse everything behind a burger */}
-                <Burger opened={drawerOpened} onClick={open} hiddenFrom="sm" aria-label="Open navigation menu" />
+                <Burger opened={drawerOpened} onClick={open} hiddenFrom="sm" aria-label="Open navigation" />
             </Group>
 
             <Drawer

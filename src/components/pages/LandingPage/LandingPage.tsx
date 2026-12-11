@@ -1,206 +1,362 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Anchor, Box, Button, Container, Flex, Group, Image, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
-import { Link, useNavigate } from 'react-router-dom';
+import { ApiErrorState, isUnreachableMessage } from '@components/shared/ApiErrorState/ApiErrorState';
+import { getErrorMessage } from '@utils/apiClient';
+import { useState, useEffect, useCallback } from 'react';
+import { signIn } from 'aws-amplify/auth';
 import {
-    IconArrowRight, IconBriefcase, IconCode, IconDeviceTv, IconFlask, IconPalette, IconUsers,
-    IconChecklist, IconSend, IconUserSearch,
+    Box, Button, Flex, Group, Image, Stack, Text, Title, useMantineTheme, Loader, Alert, Center,
+    Container, SimpleGrid, Paper, Anchor
+} from '@mantine/core';
+import { useNavigate } from "react-router-dom";
+import GradientBackground from "@components/shared/GradientBackground/GradientBackground.tsx";
+import { ProjectCardProps } from "@components/shared/ProjectCard/ProjectCard.tsx";
+import HorizontalProjectScroll from "@components/shared/HorizontalProjectScroll/HorizontalProjectScroll";
+import { apiClient } from '@utils/apiClient';
+import { ProjectDto, RecommendedProjectDto } from '../../../types/api';
+import {
+    IconAlertCircle, IconPalette, IconCode, IconBriefcase, IconUsers, IconDeviceTv, IconFlask,
+    IconArrowRight
 } from '@tabler/icons-react';
+import { MyProjectItemCard } from '@components/shared/MyProjectItemCard/MyProjectItemCard.tsx';
 import dayjs from 'dayjs';
-import { apiClient, getErrorMessage } from '@utils/apiClient';
-import { useAuth } from '@contexts/AuthContext';
-import { useDemoLogin } from '../../../hooks/useDemoLogin';
-import GradientBackground from '@components/shared/GradientBackground/GradientBackground';
-import { ApiErrorState } from '@components/shared/ApiErrorState/ApiErrorState';
-import { ProjectGrid, ProjectGridSkeleton, toCardProps } from '@components/shared/ProjectGrid/ProjectGrid';
-import { MyProjectItemCard } from '@components/shared/MyProjectItemCard/MyProjectItemCard';
-import type { ProjectDto, RecommendedProjectDto } from '../../../types/api';
+import { useAuth } from "@contexts/AuthContext.tsx";
 import classes from './LandingPage.module.css';
-
-const CATEGORIES = [
-    { label: 'Design', icon: IconPalette },
-    { label: 'Development', icon: IconCode },
-    { label: 'Business', icon: IconBriefcase },
-    { label: 'Community', icon: IconUsers },
-    { label: 'Content & Media', icon: IconDeviceTv },
-    { label: 'Science', icon: IconFlask },
-];
-
-const STEPS = [
-    { icon: IconUserSearch, title: 'Find a project', text: 'Filter open projects by the skills you have and the kind of help the team wants.' },
-    { icon: IconSend, title: 'Apply or recruit', text: 'Send an application to join a project, or post your own and review who applies.' },
-    { icon: IconChecklist, title: 'Run the work', text: 'Project owners track milestones and tasks and manage members from one page.' },
-];
 
 export default function LandingPage() {
     const navigate = useNavigate();
-    const { isAuthenticated, initialCheckComplete, userDetails } = useAuth();
-    const demo = useDemoLogin();
+    const theme = useMantineTheme();
+    const { isAuthenticated, initialCheckComplete } = useAuth();
 
-    const [latest, setLatest] = useState<ProjectDto[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [recommended, setRecommended] = useState<RecommendedProjectDto[]>([]);
+    // --- State for API Data ---
+    // State for Latest Projects (Fallback)
+    const [latestProjects, setLatestProjects] = useState<ProjectDto[]>([]);
+    const [isLoadingLatest, setIsLoadingLatest] = useState(true);
+    const [latestError, setLatestError] = useState<string | null>(null);
+
+    // State for AI Recommendations (Primary if logged in)
+    const [recommendedProjectsAI, setRecommendedProjectsAI] = useState<RecommendedProjectDto[]>([]);
+    const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(true); // Separate loading state
+    const [recommendationsError, setRecommendationsError] = useState<string | null>(null);
+
+    // --- State for My Projects ---
     const [myProjects, setMyProjects] = useState<ProjectDto[]>([]);
-    const [attempt, setAttempt] = useState(0);
+    const [isLoadingMyProjects, setIsLoadingMyProjects] = useState(true);
+    const [myProjectsError, setMyProjectsError] = useState<string | null>(null);
 
-    const loadLatest = useCallback(async () => {
-        setIsLoading(true);
-        setError(null);
+    // --- Demo login ---
+    const [isDemoLoading, setIsDemoLoading] = useState(false);
+    const [demoError, setDemoError] = useState<string | null>(null);
+    const demoEmail = import.meta.env.VITE_DEMO_EMAIL as string | undefined;
+    const demoPassword = import.meta.env.VITE_DEMO_PASSWORD as string | undefined;
+    const showDemoButton = !isAuthenticated && initialCheckComplete && !!demoEmail && !!demoPassword;
+
+    const handleDemoLogin = async () => {
+        if (isDemoLoading || !demoEmail || !demoPassword) return;
+        setIsDemoLoading(true);
+        setDemoError(null);
         try {
-            const res = await apiClient<{ projects: ProjectDto[] }>('/projects?take=6&skip=0');
-            setLatest(res.projects);
-        } catch (e) {
-            setError(getErrorMessage(e, 'Projects could not be loaded.'));
+            await signIn({ username: demoEmail, password: demoPassword });
+            navigate('/discover');
+        } catch {
+            setDemoError('Demo login failed. Please try again.');
         } finally {
-            setIsLoading(false);
+            setIsDemoLoading(false);
+        }
+    };
+
+    // --- Fetch Latest Projects (Fallback) ---
+    const fetchLatestProjects = useCallback(async () => {
+        setIsLoadingLatest(true);
+        setLatestError(null);
+        try {
+            const response = await apiClient<{ projects: ProjectDto[], total: number }>('/projects?take=10&skip=0');
+            setLatestProjects(response.projects);
+        } catch (err: any) {
+            setLatestError(getErrorMessage(err, 'Failed to load latest projects.'));
+            setLatestProjects([]);
+        } finally {
+            setIsLoadingLatest(false);
         }
     }, []);
 
-    useEffect(() => { loadLatest(); }, [loadLatest, attempt]);
+    // --- Fetch AI Recommendations ---
+    const fetchRecommendations = useCallback(async () => {
+        if (!isAuthenticated || !initialCheckComplete) {
+            setIsLoadingRecommendations(false);
+            setRecommendedProjectsAI([]);
+            return; // Don't fetch if not authenticated
+        }
+        setIsLoadingRecommendations(true); // Use separate loading state
+        setRecommendationsError(null);
+        try {
+            const response = await apiClient<RecommendedProjectDto[]>('/recommendations/projects');
+            setRecommendedProjectsAI(response);
+        } catch (err: any) {
+            if (err.status !== 401) {
+                setRecommendationsError(getErrorMessage(err, 'Could not load recommendations.'));
+            }
+            setRecommendedProjectsAI([]);
+        } finally {
+            setIsLoadingRecommendations(false);
+        }
+    }, [isAuthenticated, initialCheckComplete]);
 
-    // Personal sections. Failures here stay quiet: the main section already reports a down server.
+    // --- Fetch My Projects ---
+    const fetchMyProjects = useCallback(async () => {
+        if (!isAuthenticated || !initialCheckComplete) {
+            setIsLoadingMyProjects(false); // Stop loading if not authenticated
+            setMyProjects([]); // Ensure it's empty
+            return;
+        }
+        setIsLoadingMyProjects(true); // Start loading only if authenticated
+        setMyProjectsError(null);
+        try {
+            const data = await apiClient<ProjectDto[]>('/projects/me');
+            setMyProjects(data);
+        } catch (err: any) {
+            setMyProjectsError(getErrorMessage(err, 'Failed to load your projects.'));
+            setMyProjects([]);
+        } finally {
+            setIsLoadingMyProjects(false);
+        }
+    }, [isAuthenticated, initialCheckComplete]); // Depend on auth state
+
+    // --- Effects ---
     useEffect(() => {
-        if (!initialCheckComplete || !isAuthenticated) { setRecommended([]); setMyProjects([]); return; }
-        let cancelled = false;
-        apiClient<RecommendedProjectDto[]>('/recommendations/projects').then((r) => { if (!cancelled) setRecommended(r); }).catch(() => undefined);
-        apiClient<ProjectDto[]>('/projects/me').then((r) => { if (!cancelled) setMyProjects(r); }).catch(() => undefined);
-        return () => { cancelled = true; };
-    }, [isAuthenticated, initialCheckComplete, attempt]);
+        // Always fetch latest projects as a baseline/fallback
+        fetchLatestProjects();
+        // Fetch others based on auth state readiness
+        if (initialCheckComplete) {
+            fetchRecommendations();
+            fetchMyProjects();
+        }
+    }, [fetchLatestProjects, fetchRecommendations, fetchMyProjects, initialCheckComplete]); // Add initialCheckComplete dependency
 
-    const showRecommended = isAuthenticated && recommended.length > 0;
-    const cards = showRecommended
-        ? recommended.slice(0, 6).map((r) => toCardProps(r.project, r.reasons))
-        : latest.map((p) => toCardProps(p));
+    // --- Map Data for Cards ---
+    // Updated to pass mentorRequest
+    const mapProjectToCardProps = (project: ProjectDto): ProjectCardProps & { id: string } => ({
+        id: project.id,
+        title: project.title,
+        description: project.description,
+        skills: project.requiredSkills || [],
+        tags: project.tags || [],
+        numOfMembers: project.numOfMembers || 'N/A',
+        mentorRequest: project.mentorRequest, // Pass mentorRequest
+    });
+
+    // Map AI recommendations, including reasons
+    const mapAIRecsToCardProps = (rec: RecommendedProjectDto): ProjectCardProps & { id: string } => ({
+        ...mapProjectToCardProps(rec.project), // Base mapping
+        recommendationReasons: rec.reasons,   // Add reasons
+    });
+
+    // Map latest projects (no reasons)
+    const latestProjectsForScroll: (ProjectCardProps & { id: string })[] = latestProjects.map(mapProjectToCardProps);
+    // Map AI recommendations
+    const recommendedAIForScroll: (ProjectCardProps & { id: string })[] = recommendedProjectsAI.map(mapAIRecsToCardProps);
+
+    // --- Determine which projects to display in the "Recommended" section ---
+    const displayAIRecommendations = isAuthenticated && initialCheckComplete && !isLoadingRecommendations && recommendedProjectsAI.length > 0;
+    const projectsToDisplay = displayAIRecommendations ? recommendedAIForScroll : latestProjectsForScroll;
+    const isLoadingSection = displayAIRecommendations ? isLoadingRecommendations : isLoadingLatest;
+    const errorSection = displayAIRecommendations ? recommendationsError : latestError;
+    const sectionTitle = displayAIRecommendations ? "Recommended For You" : "Latest Projects";
+
+    // Categories data
+    const categoryIconSize = 48;
+    const categoryIconColor = theme.colors.mainBlue[6];
+    const categories = [
+        { label: 'Design', icon: <IconPalette size={categoryIconSize} color={categoryIconColor} /> },
+        { label: 'Development', icon: <IconCode size={categoryIconSize} color={categoryIconColor} /> },
+        { label: 'Business', icon: <IconBriefcase size={categoryIconSize} color={categoryIconColor} /> },
+        { label: 'Community', icon: <IconUsers size={categoryIconSize} color={categoryIconColor} /> },
+        { label: 'Content & Media', icon: <IconDeviceTv size={categoryIconSize} color={categoryIconColor} /> },
+        { label: 'Science', icon: <IconFlask size={categoryIconSize} color={categoryIconColor} /> },
+    ];
+
+    // Determine navigation target for Create Project buttons
+    const createProjectTarget = isAuthenticated ? "/create-project" : "/SignUp";
 
     return (
         <Stack gap={0}>
-            <GradientBackground gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.18) 0%, rgba(255, 255, 255, 1) 100%)">
-                <Box py="clamp(32px, 6vw, 72px)" px="var(--page-gutter)">
+            {/* Top Section */}
+            <GradientBackground gradient="linear-gradient(270deg, rgba(255, 255, 255, 1) 0%, rgba(55, 197, 231, 0.3) 50%, rgba(255, 255, 255, 1) 100%)">
+                <Box pt="clamp(48px, 8vw, 80px)" pb="clamp(48px, 8vw, 80px)" mb="xl" px="var(--page-gutter)">
                     <Flex
                         justify="center"
-                        align="center"
+                        align={{ base: 'center', md: 'flex-start' }}
                         direction={{ base: 'column', md: 'row' }}
-                        gap={{ base: 'xl', md: 80 }}
+                        gap={{ base: 'xl', md: '100px' }}
                     >
-                        <Stack align="flex-start" gap="md" maw={560}>
-                            <Title order={1} fw={700} lh={1.15} className={classes.heroTitle}>
-                                Find a project. Find your team.
+                        <Stack align="flex-start" gap="xs">
+                            <Title order={1} ta="left" lh={1.2} className={classes.heroTitle}>
+                                Turn your ideas into reality.{' '}
+                                <Text span c="mainBlue.6" inherit>Build. Collaborate. Launch.</Text>
                             </Title>
-                            <Text size="lg" lh={1.5} c="gray.8">
-                                TeamUp is where students post capstone and side projects, and where classmates with the
-                                right skills find them. Browse open projects, apply to the ones you like, or post your
-                                own and review applicants.
+                            <Text size="lg" ta="left" lh={1.4}>
+                                Post your project ideas and find the best‑fit team members.
                             </Text>
-                            <Group mt="sm" gap="sm" w="100%">
-                                {isAuthenticated ? (
-                                    <>
-                                        <Button size="lg" className={classes.heroButton} onClick={() => navigate('/discover')}>Browse projects</Button>
-                                        <Button size="lg" variant="default" className={classes.heroButton} onClick={() => navigate('/create-project')}>Post a project</Button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Button size="lg" className={classes.heroButton} onClick={demo.start} loading={demo.isLoading}>Try the demo</Button>
-                                        <Button size="lg" variant="default" className={classes.heroButton} onClick={() => navigate('/discover')}>Browse projects</Button>
-                                    </>
+                            <Group mt="xl" w="100%">
+                                <Button
+                                        variant="filled"
+                                        size="lg"
+                                        className={classes.heroButton}
+                                        onClick={() => navigate(createProjectTarget)}>Create Project</Button>
+                                <Button
+                                        variant="filled"
+                                        size="lg"
+                                        className={classes.heroButton}
+                                        onClick={() => navigate("/Discover")}>Find a Project</Button>
+                                {showDemoButton && (
+                                    <Button
+                                            variant="default"
+                                            size="lg"
+                                            className={classes.heroButton}
+                                            onClick={handleDemoLogin}
+                                            loading={isDemoLoading}>
+                                        Try Demo
+                                    </Button>
                                 )}
                             </Group>
-                            {!isAuthenticated && (
-                                <Text fz="sm" c="gray.7">
-                                    The demo signs you in to a shared account with sample projects. No sign-up needed.{' '}
-                                    <Anchor component={Link} to="/SignUp" fz="sm">Create an account</Anchor>
-                                </Text>
-                            )}
-                            {demo.error && <Text fz="sm" c="red.8" role="alert">{demo.error}</Text>}
+                            {demoError && <Text size="sm" c="red" mt="xs">{demoError}</Text>}
                         </Stack>
-                        <Image
-                            src="/landing-hero.webp"
-                            alt=""
-                            width={760}
-                            height={750}
-                            fetchPriority="high"
-                            className={classes.heroImage}
-                        />
+                        <Image src="/landing-hero.webp" width={760} height={750} fetchPriority="high" alt="" className={classes.heroImage} />
                     </Flex>
                 </Box>
             </GradientBackground>
 
-            <Container size="lg" w="100%" px={0} py="xl">
-                <Stack gap={56}>
-                    <Stack gap="md" component="section" aria-labelledby="latest-heading">
-                        <Group justify="space-between" align="baseline">
-                            <Title order={2} id="latest-heading" className={classes.sectionTitle}>
-                                {showRecommended ? 'Recommended for you' : 'Latest projects'}
-                            </Title>
-                            <Anchor component={Link} to="/discover" fz="sm" fw={500}>
-                                Browse all <IconArrowRight size={14} style={{ verticalAlign: 'middle' }} aria-hidden />
-                            </Anchor>
-                        </Group>
-                        {isLoading && <ProjectGridSkeleton count={3} />}
-                        {!isLoading && error && <ApiErrorState message={error} onRetry={() => setAttempt((n) => n + 1)} />}
-                        {!isLoading && !error && cards.length === 0 && <Text c="gray.7">No projects have been posted yet.</Text>}
-                        {!isLoading && !error && cards.length > 0 && <ProjectGrid projects={cards} />}
-                    </Stack>
+            {/* Recommended / Latest Section - UPDATED */}
+            <GradientBackground gradient="linear-gradient(0deg, rgba(255, 255, 255, 1) 0%, rgba(55, 197, 231, 0.3) 30%, rgba(55, 197, 231, 0.3) 70%, rgba(255, 255, 255, 1) 100%)">
+                <Stack pt={48} pb={48} pl="var(--page-gutter)" pr={0} gap="xl">
+                    {/* Use dynamic title */}
+                    <Title order={2} className={classes.sectionTitle}>{sectionTitle}</Title>
 
-                    <Stack gap="md" component="section" aria-labelledby="categories-heading">
-                        <Title order={2} id="categories-heading" className={classes.sectionTitle}>Browse by category</Title>
-                        <SimpleGrid cols={{ base: 2, sm: 3, md: 6 }} spacing="sm">
-                            {CATEGORIES.map(({ label, icon: Icon }) => (
-                                <Paper
-                                    key={label}
-                                    component={Link}
-                                    to={`/discover?tag=${encodeURIComponent(label)}`}
-                                    withBorder
-                                    p="md"
-                                    className={classes.categoryPaper}
-                                >
-                                    <Stack align="center" gap="xs">
-                                        <Icon size={32} stroke={1.5} color="var(--mantine-color-mainBlue-8)" aria-hidden />
-                                        <Text fw={500} ta="center" fz="sm">{label}</Text>
-                                    </Stack>
-                                </Paper>
-                            ))}
-                        </SimpleGrid>
-                    </Stack>
+                    {/* Handle loading state */}
+                    {isLoadingSection && <Center><Loader /></Center>}
 
-                    {isAuthenticated && myProjects.length > 0 && (
-                        <Stack gap="md" component="section" aria-labelledby="mine-heading">
-                            <Group justify="space-between" align="baseline">
-                                <Title order={2} id="mine-heading" className={classes.sectionTitle}>Your projects</Title>
-                                <Anchor component={Link} to="/my-projects" fz="sm" fw={500}>
-                                    See all <IconArrowRight size={14} style={{ verticalAlign: 'middle' }} aria-hidden />
-                                </Anchor>
+                    {/* Handle error state */}
+                    {!isLoadingSection && errorSection && (
+                        <Container w="100%" pr="var(--page-gutter)"><ApiErrorState message={errorSection} onRetry={fetchLatestProjects} /></Container>
+                    )}
+
+                    {/* Handle no projects found */}
+                    {!isLoadingSection && !errorSection && projectsToDisplay.length === 0 && (
+                        <Container><Text c="dimmed">No projects found.</Text></Container>
+                    )}
+
+                    {/* Display projects */}
+                    {!isLoadingSection && !errorSection && projectsToDisplay.length > 0 && (
+                        <HorizontalProjectScroll projects={projectsToDisplay} />
+                    )}
+                </Stack>
+            </GradientBackground>
+
+            {/* Explore Project By Category Section */}
+            <Container py="xl" mt={64} mb={64}>
+                <Stack align="center" gap="lg">
+                    <Title order={2} ta="center" className={classes.sectionTitle}>Explore Project By Category</Title>
+                    <Text ta="center" size="lg" c="dimmed" maw={600}>
+                        Find projects that match your interests and skills
+                    </Text>
+                    <SimpleGrid
+                        cols={{ base: 2, sm: 3, md: 6 }}
+                        spacing="sm"
+                        mt="lg"
+                        w="100%"
+                    >
+                        {categories.map((category) => (
+                            <Paper
+                                key={category.label}
+                                component="button"
+                                shadow="md"
+                                p="lg"
+                                withBorder
+                                onClick={() => navigate(`/discover?tag=${encodeURIComponent(category.label)}`)}
+                                className={classes.categoryPaper}>
+                                <Stack align="center" gap="md">
+                                    {category.icon}
+                                    <Text fw={500} ta="center">{category.label}</Text>
+                                </Stack>
+                            </Paper>
+                        ))}
+                    </SimpleGrid>
+                </Stack>
+            </Container>
+
+            {/* My Current Projects Section (Conditional) */}
+            {isAuthenticated && initialCheckComplete && !isLoadingMyProjects && myProjects && myProjects.length > 0 && (
+                <GradientBackground gradient="">
+                    <Container py="xl" mt="xl" mb="xl">
+                        <Stack gap="lg">
+                            <Group justify="space-between" mb="xl">
+                                <Title order={2} className={classes.sectionTitle}>My Current Projects</Title>
                             </Group>
-                            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                            {/* No needT for separate loading/error here as it depends on the outer condition */}
+                            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xl">
                                 {myProjects.slice(0, 2).map((project) => (
                                     <MyProjectItemCard
                                         key={project.id}
                                         id={project.id}
                                         title={project.title}
-                                        date={dayjs(project.createdAt).format('D MMM YYYY')}
+                                        date={dayjs(project.createdAt).format('DD MMM YYYY')}
                                         category={project.tags?.[0] || project.projectType || 'General'}
                                         isOngoing={!project.endDate}
                                         members={project.members || []}
-                                        role={userDetails && project.owner?.id === userDetails.id ? 'Owner' : 'Member'}
                                     />
                                 ))}
                             </SimpleGrid>
                         </Stack>
-                    )}
+                        <Group justify="flex-end">
+                            <Anchor onClick={() => navigate('/my-projects')} c="dimmed" size="sm">
+                                FULL PAGE <IconArrowRight size={16} style={{ verticalAlign: 'middle' }} />
+                            </Anchor></Group>
+                    </Container>
+                </GradientBackground>
+            )}
+            {/* Render error for My Projects if applicable and user is logged in */}
+            {isAuthenticated && initialCheckComplete && myProjectsError && !isUnreachableMessage(myProjectsError) && (
+                <Container py="xl" mt="xl" mb="xl">
+                    <Alert color="red" title="Error Loading Your Projects" icon={<IconAlertCircle />}>{myProjectsError}</Alert>
+                </Container>
+            )}
 
-                    <Stack gap="md" component="section" aria-labelledby="how-heading">
-                        <Title order={2} id="how-heading" className={classes.sectionTitle}>How it works</Title>
-                        <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="lg">
-                            {STEPS.map(({ icon: Icon, title, text }) => (
-                                <Stack key={title} gap={6}>
-                                    <Icon size={28} stroke={1.5} color="var(--mantine-color-mainBlue-8)" aria-hidden />
-                                    <Text fw={600}>{title}</Text>
-                                    <Text c="gray.8" fz="sm" lh={1.55}>{text}</Text>
-                                </Stack>
-                            ))}
-                        </SimpleGrid>
+            {/* What is TeamUp? Section */}
+            <GradientBackground gradient="">
+                <Box bg={theme.colors.gray[1]} py={64}>
+                    <Container>
+                        <Stack align="center" gap="lg">
+                            <Title order={2} ta="center" className={classes.sectionTitle}>What is TeamUp?</Title>
+                            <Text ta="center" size="lg" lh={1.6} maw={700}>
+                                TeamUp helps students and creators find the perfect teammates and bring ideas to life.
+                                Whether you're starting your own project or joining someone else's — you're in the right place.
+                            </Text>
+                            <Image src="/TeamUpLogo.svg" h={80} w="285" mt="lg" />
+                        </Stack>
+                    </Container>
+                </Box>
+            </GradientBackground>
+
+            {/* Final CTA Section */}
+            <GradientBackground
+                gradient="linear-gradient(0deg, rgba(55, 197, 231, 0.3) 0%,
+                rgba(255, 255, 255, 1) 100%)"
+                py={80}
+            >
+                <Container>
+                    <Stack align="center" gap="xl" py={64}>
+                        <Title order={2} ta="center" className={classes.sectionTitle}>
+                            Have an idea? Post your first project now
+                        </Title>
+                        <Button
+                            variant="filled"
+                            size="md"
+                            mt="md"
+                            onClick={() => navigate(createProjectTarget)}>
+                            Create Project
+                        </Button>
                     </Stack>
-                </Stack>
-            </Container>
+                </Container>
+            </GradientBackground>
+
         </Stack>
     );
 }

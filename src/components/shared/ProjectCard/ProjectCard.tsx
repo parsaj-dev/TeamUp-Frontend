@@ -1,8 +1,11 @@
-import { Badge, Card, Group, Stack, Text, Title } from '@mantine/core';
-import { IconBulb, IconCoffee, IconMessageCircleQuestion, IconUsers } from '@tabler/icons-react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Card, Text, Title, Group, Badge, Stack, Button, Box } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
+import { IconUsers, IconMessageCircleQuestion, IconSparkles, IconCoffee, IconBulb } from '@tabler/icons-react'; // Added icons
+import { useNavigate } from 'react-router-dom';
 import classes from './ProjectCard.module.css';
 
+// props interface for type safety
 export interface ProjectCardProps {
     id?: string;
     title?: string;
@@ -10,81 +13,131 @@ export interface ProjectCardProps {
     skills: string[];
     tags: string[];
     numOfMembers?: string;
-    /** 'looking' | 'open' | 'one-time' | 'none' */
-    mentorRequest?: string;
-    /** Why this project was recommended, from the recommendations endpoint. */
+    // Removed showFeedbackBadge, added mentorRequest
+    mentorRequest?: string; // e.g., 'looking', 'open', 'one-time'
+    // Added recommendationReasons
     recommendationReasons?: string[];
 }
 
-const MENTOR_LABELS: Record<string, { label: string; icon: React.ReactNode }> = {
-    looking: { label: 'Looking for a mentor', icon: <IconBulb size={14} aria-hidden /> },
-    open: { label: 'Open to feedback', icon: <IconMessageCircleQuestion size={14} aria-hidden /> },
-    'one-time': { label: 'One-time chat', icon: <IconCoffee size={14} aria-hidden /> },
-};
-
-/** A project summary. The whole card is one link to the project page. */
+/**
+ * ProjectCard Component (Flippable) - Updated
+ *
+ * Displays project information on the front (title, skills, tags, members, specific mentor badge).
+ * Displays AI recommendation reasons if provided.
+ * Flips on hover to show description and an Apply button on the back.
+ */
 export function ProjectCard({
-    id,
-    title = 'Untitled project',
-    description,
-    skills = [],
-    tags = [],
-    numOfMembers,
-    mentorRequest,
-    recommendationReasons = [],
-}: ProjectCardProps) {
-    const mentor = mentorRequest ? MENTOR_LABELS[mentorRequest] : undefined;
-    const shownSkills = skills.slice(0, 4);
-    const hiddenSkills = skills.length - shownSkills.length;
+                                id,
+                                title = 'Project Title',
+                                description = 'No description available.',
+                                skills = [],
+                                tags = [],
+                                numOfMembers = 'N/A',
+                                mentorRequest, // Use mentorRequest directly
+                                recommendationReasons = [], // Default to empty array
+                                ...otherProps
+                            }: ProjectCardProps) {
+    const navigate = useNavigate();
+
+    // No hover on touch devices, so we flip on tap instead of relying on :hover.
+    const isTouch = useMediaQuery('(hover: none)');
+    const [flipped, setFlipped] = useState(false);
+
+    const handleCardClick = () => {
+        if (isTouch) {
+            setFlipped((prev) => !prev);
+        }
+    };
+
+    const openProject = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (id) navigate(`/project/${id}`);
+    };
+
+    // --- Mentor Badge Logic ---
+    const MENTOR_BADGES: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
+        looking: { label: 'Looking for Mentor', color: 'mainOrange', icon: <IconBulb size={16} /> },
+        open: { label: 'Open to Feedback', color: 'mainBlue', icon: <IconMessageCircleQuestion size={16} /> },
+        'one-time': { label: 'One-time Chat', color: 'mainPurple', icon: <IconCoffee size={16} /> },
+    };
+    const renderMentorBadge = () => {
+        const badge = mentorRequest ? MENTOR_BADGES[mentorRequest] : undefined;
+        if (!badge) return null;
+        return (
+            <Badge variant="outline" color={`${badge.color}.7`} c="black" bg="var(--mantine-color-white)" leftSection={badge.icon}>
+                {badge.label}
+            </Badge>
+        );
+    };
+    // --- End Mentor Badge Logic ---
 
     return (
-        <Card
-            withBorder
-            radius="md"
-            padding="lg"
-            className={classes.card}
-            data-testid="project-card"
-            component={Link}
-            to={id ? `/project/${id}` : '#'}
+        <Box
+            className={`${classes.cardContainer} ${isTouch && flipped ? classes.flipped : ''}`}
+            onClick={handleCardClick}
+            {...otherProps}
         >
-            <Stack gap="sm" h="100%">
-                <Group justify="space-between" wrap="nowrap" gap="xs">
-                    {numOfMembers ? (
-                        <Group gap={6} wrap="nowrap">
-                            <IconUsers size={16} aria-hidden color="var(--mantine-color-gray-7)" />
-                            <Text c="gray.7" fz="sm">{numOfMembers} people</Text>
+            <Box className={classes.cardInner}>
+                {/* --- Front Face --- */}
+                <Box className={`${classes.cardFace} ${classes.cardFront}`}>
+                    <Card
+                        padding="lg"
+                        h="100%"
+                        style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', backgroundColor: 'transparent', border: 'none', boxShadow: 'none' }}>
+                        {/* Top content stack */}
+                        <Stack gap="md">
+                            <Group gap="xs">
+                                <IconUsers size={16} color="grey" />
+                                <Text c="dimmed" size="sm">{numOfMembers}</Text>
+                            </Group>
+                            <Title order={2} c="mainBlue.7" lineClamp={1}> {title} </Title>
+                            <Group gap="xs" wrap="nowrap">
+                                <Text fw={600} size="sm">Primary Skills:</Text>
+                                <Group gap={4} style={{ overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                                    {skills?.slice(0, 3).map((skill, index) => ( <Text key={skill} size="sm" fw={600}> {skill}{index < (skills.length - 1) && index < 2 ? ',' : ''} </Text> ))}
+                                    {skills?.length > 3 && <Text size="sm" fw={600}>...</Text>}
+                                </Group>
+                            </Group>
+                            <Group gap="xs" wrap="nowrap">
+                                <Group gap={4} style={{ overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                                    {tags?.slice(0, 4).map((tag) => ( <Text key={tag} size="sm"> #{tag} </Text> ))}
+                                    {tags?.length > 4 && <Text size="sm">...</Text>}
+                                </Group>
+                            </Group>
+                        </Stack>
+
+                        {/* Bottom content group (Badges) */}
+                        <Group justify="flex-start" align="center" mt="md" gap="sm">
+                            {/* Render specific mentor badge */}
+                            {renderMentorBadge()}
+
+                            {/* Render Recommendation Reasons Badges */}
+                            {recommendationReasons.length > 0 && (
+                                <Group gap={4}>
+                                    <IconSparkles size={16} color="orange" />
+                                    {recommendationReasons.map((reason, index) => (
+                                        <Badge key={index} variant="light" color="orange"> {reason} </Badge>
+                                    ))}
+                                </Group>
+                            )}
                         </Group>
-                    ) : <span />}
-                    {mentor && (
-                        <Badge variant="light" color="gray" c="gray.8" tt="none" fw={500} leftSection={mentor.icon}>
-                            {mentor.label}
-                        </Badge>
-                    )}
-                </Group>
+                    </Card>
+                </Box>
 
-                <Title order={3} fz="h4" c="mainBlue.8" lineClamp={2} className={classes.title}>{title}</Title>
-
-                {description && <Text fz="sm" c="gray.8" lineClamp={3}>{description}</Text>}
-
-                {shownSkills.length > 0 && (
-                    <Group gap={6} mt="auto">
-                        {shownSkills.map((skill) => (
-                            <Badge key={skill} variant="default" tt="none" fw={500}>{skill}</Badge>
-                        ))}
-                        {hiddenSkills > 0 && <Text fz="xs" c="gray.7">+{hiddenSkills} more</Text>}
-                    </Group>
-                )}
-
-                {tags.length > 0 && (
-                    <Text fz="xs" c="gray.7" lineClamp={1}>{tags.map((t) => `#${t}`).join('  ')}</Text>
-                )}
-
-                {recommendationReasons.length > 0 && (
-                    <Text fz="xs" c="mainBlue.8" fw={500}>Why: {recommendationReasons.join(', ')}</Text>
-                )}
-            </Stack>
-        </Card>
+                {/* --- Back Face --- */}
+                <Box className={`${classes.cardFace} ${classes.cardBack}`}>
+                    <Stack gap="sm" style={{ height: '100%' }}>
+                        <Title order={2} c="mainBlue.7" lineClamp={1}> {title} </Title>
+                        <Title order={4} c="mainBlue.7">Description</Title>
+                        <Box className={classes.descriptionText}>
+                            <Text> {description} </Text>
+                        </Box>
+                        <Group justify="flex-end" mt="auto">
+                            <Button variant="filled" onClick={openProject} disabled={!id}> Open </Button>
+                        </Group>
+                    </Stack>
+                </Box>
+            </Box>
+        </Box>
     );
 }
-
-export default ProjectCard;

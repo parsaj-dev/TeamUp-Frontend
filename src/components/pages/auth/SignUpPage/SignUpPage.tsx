@@ -253,7 +253,7 @@ export default function SignUpPage() {
     return (
         <GradientBackground className={styles.container} gradient="linear-gradient(180deg, rgba(55, 197, 231, 0.3) 0%,
                             rgba(55, 197, 231, 0.3) 35%, rgba(255, 255, 255, 1) 100%">
-            <Paper my="xl" p="clamp(16px, 4vw, 32px)" shadow="sm" w="min(600px, calc(100vw - 32px))" radius="lg">
+            <Paper my="xl" p="clamp(16px, 4vw, 32px)" shadow="sm" w="min(600px, calc(100vw - 32px))">
                 {/* Stepper Component */}
                 <Stepper
                     mx="clamp(8px, 8vw, 70px)"
@@ -275,8 +275,8 @@ export default function SignUpPage() {
 
                 {/* Title and Description */}
                 <Stack justify="flex-end" align="center" mt="xl">
-                    <Title order={2} size="clamp(1.35rem, 5vw, 30px)" fw={600} ta="center">{title}</Title>
-                    <Text size="15px" lh="1.5" ta="center">{description}</Text>
+                    <Title order={2} ta="center">{title}</Title>
+                    <Text size="md" lh="1.5" ta="center">{description}</Text>
                 </Stack>
 
                 {/* Form Fields */}
@@ -353,18 +353,18 @@ export default function SignUpPage() {
                 {/* Navigation Buttons */}
                 <Group justify="space-between" mt="xl">
                     <RoundedButton
-                        color="mainBlue.6" textColor="mainBlue.6" variant="outline" size="md" fw="400" w="110px" borderWidth="2"
+                        variant="default"
+                        size="md"
                         onClick={active === 0 ? handleCancel : handleBack}
-                        disabled={isSubmitting || (active === 1 && !!user)} // Prevent back from step 1 if logged in
-                    >
+                        disabled={isSubmitting || (active === 1 && !!user)}>
                         {active === 0 ? 'Cancel' : 'Back'}
                     </RoundedButton>
                     <RoundedButton
-                        color="mainBlue.6" textColor="white" variant="filled" size="md" fw="500" w="110px" borderWidth="2"
+                        variant="filled"
+                        size="md"
                         onClick={handleNext}
                         loading={isSubmitting}
-                        disabled={isSubmitting || (active > 0 && !user)} // Disable if on step 1/2 but not logged in
-                    >
+                        disabled={isSubmitting || (active > 0 && !user)}>
                         {active === 2 ? 'Sign Up' : 'Next'}
                     </RoundedButton>
                 </Group>

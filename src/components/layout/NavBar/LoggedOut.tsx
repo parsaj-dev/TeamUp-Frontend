@@ -1,6 +1,5 @@
-import { Button, Group, Stack, Tooltip } from "@mantine/core";
-import { Link } from "react-router-dom";
-import { useDemoLogin } from "../../../hooks/useDemoLogin";
+import { Button, Group, Stack } from "@mantine/core";
+import { useNavigate } from "react-router-dom";
 
 interface LoggedOutProps {
     // "vertical" stacks the actions full width for the mobile drawer.
@@ -9,30 +8,61 @@ interface LoggedOutProps {
 }
 
 export function LoggedOut({ orientation = 'horizontal', onNavigate }: LoggedOutProps) {
-    const demo = useDemoLogin();
-    const vertical = orientation === 'vertical';
+    const navigate = useNavigate();
 
-    const startDemo = async () => {
-        await demo.start();
+    // Wrap navigation so the drawer can close itself after a tap.
+    const go = (path: string) => {
+        navigate(path);
         onNavigate?.();
     };
 
-    const link = (to: string, label: string, variant: 'subtle' | 'default' = 'subtle') => (
-        <Button component={Link} to={to} variant={variant} color={variant === 'subtle' ? 'dark' : undefined} fw={500}
-                justify={vertical ? 'flex-start' : 'center'} fullWidth={vertical} onClick={onNavigate}>
-            {label}
-        </Button>
-    );
+    if (orientation === 'vertical') {
+        return (
+            <Stack gap="xs">
+                <Button
+                        variant="subtle"
+                        color="black"
+                        justify="flex-start"
+                        fullWidth
+                        onClick={() => go("/Discover")}>Discover</Button>
+                <Button
+                        variant="subtle"
+                        color="black"
+                        justify="flex-start"
+                        fullWidth
+                        onClick={() => go("/AboutUs")}>About</Button>
+                <Button
+                        variant="subtle"
+                        fullWidth
+                        onClick={() => go("/LogIn")}>Sign In</Button>
+                <Button
+                        variant="filled"
+                        fullWidth
+                        onClick={() => go("/SignUp")}>Sign Up</Button>
+            </Stack>
+        );
+    }
 
-    const Wrapper = vertical ? Stack : Group;
     return (
-        <Wrapper gap={vertical ? 'xs' : 'sm'} {...(vertical ? {} : { h: '100%', justify: 'flex-end', wrap: 'nowrap' as const })}>
-            {link('/discover', 'Discover')}
-            {link('/AboutUs', 'About')}
-            {link('/LogIn', 'Sign in')}
-            <Tooltip label={demo.error} opened={!!demo.error} color="red.8" multiline w={240} position={vertical ? 'bottom' : 'bottom-end'}>
-                <Button onClick={startDemo} loading={demo.isLoading} fullWidth={vertical} fw={600}>Try the demo</Button>
-            </Tooltip>
-        </Wrapper>
+        <Group h="100%" p={0} justify="flex-end" gap="xl" wrap="nowrap">
+            <Button
+                    variant="subtle"
+                    color="black"
+                    size="md"
+                    onClick={() => navigate("/Discover")}>Discover</Button>
+            <Button
+                    variant="subtle"
+                    color="black"
+                    size="md"
+                    onClick={() => navigate("/AboutUs")}>About</Button>
+            <Button
+                    variant="subtle"
+                    size="sm"
+                    onClick={() => navigate("/LogIn")}>Sign In</Button>
+            <Button
+                    variant="filled"
+                    size="sm"
+                    onClick={() => navigate("/SignUp")}>Sign Up</Button>
+        </Group>
     );
 }

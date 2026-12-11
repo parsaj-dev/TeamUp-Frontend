@@ -1,0 +1,59 @@
+.pageWrapper {
+    /* Light blue gradient background */
+    min-height: calc(100vh - var(--app-shell-header-height, 0px) - var(--app-shell-footer-height, 0px)); /* Fill viewport height */
+    padding-top: var(--mantine-spacing-xl);
+    padding-bottom: var(--mantine-spacing-xl);
+}
+
+.headerGroup {
+    margin-bottom: var(--mantine-spacing-xl);
+    padding-left: var(--mantine-spacing-md); /* Add some padding */
+    padding-right: var(--mantine-spacing-md);
+}
+
+.title {
+    font-weight: 600;
+    font-size: clamp(1.5rem, 4vw, 28px);
+    color: var(--mantine-color-black);
+}
+
+.subtitle {
+    color: var(--mantine-color-gray-6);
+}
+
+.actionButton {
+    /* Styles for Create New Project button */
+    background-color: var(--mantine-color-mainBlue-6);
+    &:hover {
+        background-color: var(--mantine-color-mainBlue-7);
+    }
+}
+
+.draftsButton {
+    /* Styles for Drafts button */
+    background-color: white;
+    color: var(--mantine-color-mainBlue-6);
+    border-color: var(--mantine-color-mainBlue-6);
+    &:hover {
+        background-color: var(--mantine-color-blue-0);
+    }
+}
+
+.menuButton {
+    /* Styles for the ... button */
+    background-color: white;
+    color: var(--mantine-color-gray-6);
+    border-color: var(--mantine-color-gray-4);
+    &:hover {
+        background-color: var(--mantine-color-gray-1);
+    }
+}
+
+.projectsGrid {
+    display: grid;
+    /* Cards aim for 450px but collapse to full width before overflowing a phone. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 450px), 1fr));
+    gap: var(--mantine-spacing-xl);
+    padding-left: var(--mantine-spacing-md); /* Add some padding */
+    padding-right: var(--mantine-spacing-md);
+}

@@ -25,14 +25,14 @@ export function ShellFooter() {
                 >
                     <img src="/TeamUpMonochrome.svg" alt="TeamUp" width={190} height={74} />
 
-                    <Group gap={50} align="flex-start" wrap="wrap">
-                        <Stack gap={5}>
+                    <Group gap={48} align="flex-start" wrap="wrap">
+                        <Stack gap={4}>
                             <Text fw={700} mb="xs" fz="sm" tt="uppercase">About</Text>
                             <Anchor component={Link} to="/AboutUs" {...linkProps}>About TeamUp</Anchor>
                             <Anchor component={Link} to="/Privacy" {...linkProps}>Privacy and terms</Anchor>
                         </Stack>
 
-                        <Stack gap={5}>
+                        <Stack gap={4}>
                             <Text fw={700} mb="xs" fz="sm" tt="uppercase">Source</Text>
                             <Anchor href="https://github.com/parsaj-dev/TeamUp-Frontend" target="_blank" rel="noopener noreferrer" {...linkProps}>Frontend repository</Anchor>
                             <Anchor href="https://github.com/parsaj-dev/TeamUp-Backend" target="_blank" rel="noopener noreferrer" {...linkProps}>Backend repository</Anchor>
